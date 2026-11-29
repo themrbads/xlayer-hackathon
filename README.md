@@ -1,22 +1,20 @@
-# X Layer hackathon project
+# Latchkey
 
-Project name: placeholder, "X Layer hackathon project". It will be named once a solution is chosen.
-
-Entry for the **X Layer TapeOut Accelerate** hackathon.
+A vault on X Layer for people who hold their own crypto. It holds funds behind rules: saved recipients only, a daily cap, capped and expiring app approvals, and a waiting period with a second key that can cancel. Entry for the **X Layer TapeOut Accelerate** hackathon.
 
 | | |
 |---|---|
-| Problem area chosen | Wallet drains, bad approvals and look-alike (poisoned) addresses |
-| Status | **Study phase. No solution chosen yet.** No application code yet. |
+| Problem area | Wallet drains, bad approvals and look-alike (poisoned) addresses |
+| Status | **Planning done, build starting.** No application code yet. The contract will be unaudited. |
 | Deadline | 7 Dec 2026, 23:59 UTC (provisional) |
 | Prize pool | 100,000 USDT |
 
 ## How we got here
 
-We did not invent a problem. We mined Reddit for real complaints that many people repeat, picked one (2026-11-29), and are studying it fully before designing anything. The full story, evidence and decisions are in the knowledge base:
+We did not invent the problem. We read 1,172 Reddit threads closely (465 were real victim incidents), counted the three parts separately and chose to build one guard for all three. The counts are a floor, the sample leans towards hardware-wallet and scam communities, and losses are unverified.
 
-- Wiki repo: https://github.com/themrbads/xlayer-hackathon-wiki (private)
-- Expected local folder: `../xlayer-hackathon-wiki` (sibling of this folder)
+- Team wiki (private, shared with the team): https://github.com/themrbads/xlayer-hackathon-wiki
+- Local folder, if you have access: `../xlayer-hackathon-wiki` (sibling of this folder)
 - Start with `wiki/agent-start-here.md`, then `wiki/status.md` and `wiki/decision-log.md`.
 
 ## What is in this repo
