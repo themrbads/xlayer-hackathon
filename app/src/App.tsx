@@ -23,6 +23,7 @@ interface View {
   tokens: Record<string, TokenInfo>;
   actions: ActionRow[];
   approvals: { token: string; spender: string; expiry: number }[];
+  policy: { processor: string; circuit: string } | null;
   now: number;
 }
 
@@ -66,9 +67,9 @@ export default function App() {
     try {
       const read = (functionName: string, args: any[] = []) =>
         client.readContract({ address: vault, abi: vaultAbi, functionName: functionName as any, args: args as any }) as Promise<any>;
-      const [owner, guardian, delay, frozen, ownerUnfreeze, guardianUnfreeze, block] = await Promise.all([
+      const [owner, guardian, delay, frozen, ownerUnfreeze, guardianUnfreeze, block, pp, pc] = await Promise.all([
         read("owner"), read("guardian"), read("delay"), read("frozen"), read("ownerUnfreeze"), read("guardianUnfreeze"),
-        client.getBlock(),
+        client.getBlock(), read("policyProcessor"), read("policyCircuit"),
       ]);
       const logs = await client.getContractEvents({ address: vault, abi: vaultAbi, fromBlock });
       const rec = new Map<string, number>();
@@ -112,6 +113,7 @@ export default function App() {
         owner, guardian, delay: Number(delay), frozen, ownerUnfreeze, guardianUnfreeze,
         recipients: [...rec].map(([address, activeAt]) => ({ address: getAddress(address), activeAt })),
         counterparties: [...counter], tokens, actions: actions.reverse(), approvals: [...appr.values()],
+        policy: pp === NATIVE ? null : { processor: pp, circuit: String(pc) },
         now: Number(block.timestamp),
       });
     } catch (e: any) {
@@ -184,6 +186,8 @@ function Create({ chainId, account, connect, setMsg, onCreated, client }: any) {
   const [minutes, setMinutes] = useState("1440");
   const [cap, setCap] = useState("1");
   const [first, setFirst] = useState("");
+  const [proc, setProc] = useState("");
+  const [circuit, setCircuit] = useState("1");
   const [busy, setBusy] = useState(false);
 
   async function create() {
@@ -194,10 +198,11 @@ function Create({ chainId, account, connect, setMsg, onCreated, client }: any) {
       if (getAddress(guardian) === account) throw new Error("The guardian must be a different wallet from yours.");
       const recips = first.split(/[\s,]+/).filter(Boolean);
       if (recips.some((r) => !viemIsAddress(r))) throw new Error("One of the saved addresses is not a full address.");
+      if (proc && !viemIsAddress(proc)) throw new Error("The TapeOut processor must be a full address, or empty.");
       await ensureChain(chainId);
       const hash = await walletFor(chainId).deployContract({
         abi: vaultAbi, bytecode: vaultBytecode, account, chain: chains[chainId as ChainId],
-        args: [account, getAddress(guardian), BigInt(Number(minutes) * 60), BigInt(7 * 24 * 3600), [NATIVE], [parseEther(cap)], recips.map(getAddress)],
+        args: [account, getAddress(guardian), BigInt(Number(minutes) * 60), BigInt(7 * 24 * 3600), [NATIVE], [parseEther(cap)], recips.map(getAddress), proc ? getAddress(proc) : NATIVE, BigInt(proc ? circuit : 0)],
       });
       const r = await client.waitForTransactionReceipt({ hash });
       onCreated(r.contractAddress, r.blockNumber);
@@ -218,6 +223,14 @@ function Create({ chainId, account, connect, setMsg, onCreated, client }: any) {
       </div>
       <label>Saved addresses to start with (optional, separated by spaces)</label>
       <input className="wide mono" value={first} onChange={(e) => setFirst(e.target.value)} placeholder="0x… 0x…" />
+      <details>
+        <summary>Optional: a TapeOut circuit as an extra rule</summary>
+        <p>A circuit on X Layer can add a limit to the fast lane. It gets two facts: is this more than half of what the vault holds, and has nothing been paid to this address before. With a NAND circuit, a big first payment waits even to a saved address. A circuit can only make the vault stricter. Leave empty to skip. Circuits exist on mainnet only.</p>
+        <div className="grid">
+          <div><label>TapeOut processor address</label><input className="wide mono" value={proc} onChange={(e) => setProc(e.target.value.trim())} placeholder="0x…" /></div>
+          <div><label>Circuit id</label><input value={circuit} onChange={(e) => setCircuit(e.target.value)} /></div>
+        </div>
+      </details>
       <div className="bar"><button className="go" disabled={busy} onClick={create}>{account ? "Create vault" : "Connect wallet first"}</button></div>
       <p className="sub">Or open a vault you were sent a link for. Paste its link into this address bar.</p>
     </>
@@ -240,6 +253,7 @@ function Dashboard({ vault, view, role, meta, busy, write, run, client, chainId 
         <tr><th>Owner</th><td className="mono">{view.owner}</td></tr>
         <tr><th>Guardian</th><td className="mono">{view.guardian}</td></tr>
         <tr><th>Wait for unusual sends</th><td>{wait(view.delay)}</td></tr>
+        <tr><th>TapeOut circuit rule</th><td className="mono">{view.policy ? `${view.policy.processor} circuit ${view.policy.circuit}` : "none"}</td></tr>
         <tr><th>Status</th><td>{view.frozen ? <span className="hl r">Frozen. Nothing can move.</span> : <span className="hl g">Active</span>}</td></tr>
       </tbody></table>
 

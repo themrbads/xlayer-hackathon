@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
+/// Optional policy circuit: a TapeOut circuit that can only make the fast lane stricter. See `policyAllows`.
+interface IProcessor {
+    function eval(uint256 id, bytes calldata inputs) external view returns (bytes memory);
+    function circuitInfo(uint256 id) external view returns (uint32 nIn, uint32 nOut, uint32 nState, uint32 gateCount);
+    function netlist(uint256 id) external view returns (bytes memory);
+}
+
 /// @title Latchkey
 /// @notice A vault for one owner and one guardian. Funds only leave quickly to saved
 /// recipients under a daily cap. Everything else waits in a delay queue that either key can cancel.
@@ -43,6 +50,12 @@ contract Latchkey {
     mapping(address => uint256) public dailyCap;                     // per token, 0 means no fast sends
     mapping(address => mapping(uint256 => uint256)) public spentOn;  // token => UTC day => amount
     mapping(address => mapping(address => uint64)) public approvalExpiry; // token => spender => time
+    mapping(address => bool) public paidBefore;                      // true once money has moved to this address
+
+    // Optional TapeOut policy circuit (processor 0 means none).
+    address public policyProcessor;
+    uint256 public policyCircuit;
+    bytes32 public policyNetlistHash; // the circuit as it was when the policy was set
 
     mapping(uint256 => Action) private _actions;
     uint256 public nextActionId;
@@ -67,6 +80,7 @@ contract Latchkey {
     event MaxApprovalDurationSet(uint64 duration);
     event GuardianSet(address indexed guardian);
     event OwnerSet(address indexed owner);
+    event PolicySet(address indexed processor, uint256 circuit, bytes32 netlistHash);
 
     // --------------------------------------------------------------- errors
     error NotOwner();
@@ -110,7 +124,9 @@ contract Latchkey {
         uint64 maxApprovalDuration_,
         address[] memory tokens_,
         uint256[] memory caps_,
-        address[] memory recipients_
+        address[] memory recipients_,
+        address policyProcessor_,
+        uint256 policyCircuit_
     ) {
         if (owner_ == address(0) || guardian_ == address(0) || owner_ == guardian_) revert BadParams();
         if (owner_ == address(this) || guardian_ == address(this)) revert BadParams();
@@ -122,6 +138,7 @@ contract Latchkey {
         delay = delay_;
         maxApprovalDuration = maxApprovalDuration_;
         nextActionId = 1; // id 0 means "nothing was queued"
+        _setPolicy(policyProcessor_, policyCircuit_);
         for (uint256 i; i < tokens_.length; i++) {
             dailyCap[tokens_[i]] = caps_[i];
             emit DailyCapSet(tokens_[i], caps_[i]);
@@ -168,7 +185,7 @@ contract Latchkey {
         external onlyOwner notFrozen nonReentrant returns (bool sent, uint256 id)
     {
         if (amount == 0) revert BadParams();
-        if (isActiveRecipient(to) && _fitsCap(token, amount)) {
+        if (isActiveRecipient(to) && _fitsCap(token, amount) && policyAllows(token, to, amount)) {
             spentOn[token][_today()] += amount;
             _transfer(token, to, amount);
             emit Sent(token, to, amount);
@@ -185,7 +202,8 @@ contract Latchkey {
         external onlyOwner notFrozen nonReentrant returns (bool granted, uint256 id)
     {
         _checkApproval(token, amount, duration);
-        if (isActiveRecipient(spender) && duration <= maxApprovalDuration && _fitsCap(token, amount)) {
+        if (isActiveRecipient(spender) && duration <= maxApprovalDuration && _fitsCap(token, amount)
+            && policyAllows(token, spender, amount)) {
             spentOn[token][_today()] += amount;
             _approve(token, spender, amount, duration);
             return (true, 0);
@@ -309,12 +327,37 @@ contract Latchkey {
         emit GuardianSet(g);
     }
 
+    /// @param processor a TapeOut processor, or address(0) to remove the policy
+    function setPolicy(address processor, uint256 circuit) external onlySelf {
+        _setPolicy(processor, circuit);
+    }
+
     function setOwner(address o) external onlySelf {
         if (o == address(0) || o == guardian || o == address(this)) revert BadParams();
         owner = o;
         ownerUnfreeze = false;
         guardianUnfreeze = false;
         emit OwnerSet(o);
+    }
+
+    // ---------------------------------------------------------------- policy
+    /// @notice Asks the policy circuit whether the fast lane may be used. With no policy this is always true.
+    /// The circuit gets one byte of inputs. Bit 0: the amount is more than half of what the vault holds of
+    /// that asset. Bit 1: nothing has been paid to this address before. Output bit 0 equal to 1 allows the
+    /// fast lane. The fast lane also needs the saved address and the daily cap, so a circuit can only add
+    /// limits. It can never open anything up. If the circuit fails or has changed, the answer is no, and
+    /// the send simply waits in the queue.
+    function policyAllows(address token, address to, uint256 amount) public view returns (bool) {
+        address p = policyProcessor;
+        if (p == address(0)) return true;
+        uint256 held = token == address(0) ? address(this).balance : _balanceOf(token);
+        uint8 bits = (amount > held / 2 ? 1 : 0) | (paidBefore[to] ? 0 : 2);
+        try IProcessor(p).netlist(policyCircuit) returns (bytes memory nl) {
+            if (keccak256(nl) != policyNetlistHash) return false;
+        } catch { return false; }
+        try IProcessor(p).eval(policyCircuit, abi.encodePacked(bits)) returns (bytes memory out) {
+            return out.length > 0 && (uint8(out[0]) & 1) == 1;
+        } catch { return false; }
     }
 
     // ---------------------------------------------------------------- views
@@ -327,6 +370,25 @@ contract Latchkey {
     // ------------------------------------------------------------- internals
     function _today() private view returns (uint256) {
         return block.timestamp / 1 days;
+    }
+
+    function _setPolicy(address processor, uint256 circuit) private {
+        if (processor == address(0)) {
+            policyProcessor = address(0); policyCircuit = 0; policyNetlistHash = bytes32(0);
+            emit PolicySet(address(0), 0, bytes32(0));
+            return;
+        }
+        if (processor.code.length == 0) revert BadParams();
+        (uint32 nIn, uint32 nOut, uint32 nState,) = IProcessor(processor).circuitInfo(circuit);
+        if (nIn > 8 || nOut != 1 || nState != 0) revert BadParams(); // one byte in, one bit out, no memory
+        bytes32 h = keccak256(IProcessor(processor).netlist(circuit));
+        policyProcessor = processor; policyCircuit = circuit; policyNetlistHash = h;
+        emit PolicySet(processor, circuit, h);
+    }
+
+    function _balanceOf(address token) private view returns (uint256 b) {
+        (bool ok, bytes memory ret) = token.staticcall(abi.encodeWithSelector(0x70a08231, address(this)));
+        if (ok && ret.length >= 32) b = abi.decode(ret, (uint256));
     }
 
     function _fitsCap(address token, uint256 amount) private view returns (bool) {
@@ -354,6 +416,7 @@ contract Latchkey {
     }
 
     function _transfer(address token, address to, uint256 amount) private {
+        paidBefore[to] = true;
         if (token == address(0)) {
             (bool ok,) = to.call{value: amount}("");
             if (!ok) revert TransferFailed();

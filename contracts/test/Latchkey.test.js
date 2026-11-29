@@ -18,7 +18,8 @@ async function deploy() {
     owner.address, guardian.address, DELAY, 7 * DAY,
     [NATIVE, await usdc.getAddress(), await usdt.getAddress()],
     [e(1), e(1000), e(1000)],
-    [friend.address]
+    [friend.address],
+    NATIVE, 0
   );
   await owner.sendTransaction({ to: await vault.getAddress(), value: e(10) });
   await usdc.mint(await vault.getAddress(), e(5000));
@@ -46,9 +47,9 @@ describe("Latchkey", () => {
     it("refuses the same key twice, a zero key and a bad delay", async () => {
       const [a, b] = await ethers.getSigners();
       const V = await ethers.getContractFactory("Latchkey");
-      await expect(V.deploy(a.address, a.address, DELAY, DAY, [], [], [])).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, ethers.ZeroAddress, DELAY, DAY, [], [], [])).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, b.address, 5, DAY, [], [], [])).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, a.address, DELAY, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, ethers.ZeroAddress, DELAY, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, 5, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
     });
     it("takes deposits of the native coin", async () => {
       const { vault } = await loadFixture(deploy);
@@ -332,6 +333,73 @@ describe("Latchkey", () => {
     it("random calls and unknown functions do nothing", async () => {
       const { vault, owner } = await loadFixture(deploy);
       await expect(owner.sendTransaction({ to: await vault.getAddress(), data: "0xdeadbeef" })).to.be.reverted;
+    });
+  });
+
+  describe("policy circuit (TapeOut)", () => {
+    const NAND = 0b0111; // output is 1 unless both inputs are 1
+    async function withPolicy(table = NAND, info = [2, 1, 0]) {
+      const base = await loadFixture(deploy);
+      const proc = await (await ethers.getContractFactory("MockProcessor")).deploy();
+      await proc.set(1, table, ...info, "0x1234");
+      const Vault = await ethers.getContractFactory("Latchkey");
+      const vault = await Vault.deploy(base.owner.address, base.guardian.address, DELAY, 7 * DAY, [NATIVE], [e(100)], [base.friend.address],
+        await proc.getAddress(), 1);
+      await base.owner.sendTransaction({ to: await vault.getAddress(), value: e(10) });
+      return { ...base, vault, proc };
+    }
+    it("a big first payment to a new address waits even though the address is saved and under the cap", async () => {
+      const { vault, owner, friend } = await withPolicy();
+      const id = await queuedId(vault.connect(owner).send(NATIVE, friend.address, e(8))); // more than half of 10, first payment
+      expect(id).to.be.gt(0n);
+    });
+    it("a small first payment goes through, and a big one goes through once the address has been paid before", async () => {
+      const { vault, owner, friend } = await withPolicy();
+      await expect(vault.connect(owner).send(NATIVE, friend.address, e(1))).to.changeEtherBalance(friend, e(1));
+      expect(await vault.paidBefore(friend.address)).to.equal(true);
+      await expect(vault.connect(owner).send(NATIVE, friend.address, e(6))).to.changeEtherBalance(friend, e(6));
+    });
+    it("a circuit can only add limits: an always-yes circuit does not open the fast lane", async () => {
+      const { vault, owner, stranger } = await withPolicy(0b1111);
+      const id = await queuedId(vault.connect(owner).send(NATIVE, stranger.address, e(0.1)));
+      expect(id).to.be.gt(0n); // not saved, still waits
+    });
+    it("fails closed: a broken circuit, or one whose netlist changed, sends everything to the queue", async () => {
+      const { vault, owner, friend, proc } = await withPolicy(0b1111);
+      await expect(vault.connect(owner).send(NATIVE, friend.address, e(0.1))).to.changeEtherBalance(friend, e(0.1));
+      await proc.setNetlist(1, "0x9999");
+      expect(await vault.policyAllows(NATIVE, friend.address, 1)).to.equal(false);
+      await proc.setNetlist(1, "0x1234");
+      await proc.setBroken(1, true);
+      expect(await vault.policyAllows(NATIVE, friend.address, 1)).to.equal(false);
+      const id = await queuedId(vault.connect(owner).send(NATIVE, friend.address, e(0.1)));
+      expect(id).to.be.gt(0n);
+    });
+    it("refuses a circuit with the wrong shape or a processor with no code", async () => {
+      const [a, b, c] = await ethers.getSigners();
+      const proc = await (await ethers.getContractFactory("MockProcessor")).deploy();
+      await proc.set(1, NAND, 2, 2, 0, "0x01"); // two outputs
+      await proc.set(2, NAND, 2, 1, 1, "0x01"); // has memory
+      const V = await ethers.getContractFactory("Latchkey");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 1)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 2)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], c.address, 1)).to.be.revertedWithCustomError(V, "BadParams");
+    });
+    it("the policy can only be changed through the queue", async () => {
+      const { vault, owner, proc } = await withPolicy();
+      await expect(vault.connect(owner).setPolicy(ethers.ZeroAddress, 0)).to.be.revertedWithCustomError(vault, "NotSelf");
+      const data = vault.interface.encodeFunctionData("setPolicy", [ethers.ZeroAddress, 0]);
+      const id = await queuedId(vault.connect(owner).queueConfig(data));
+      await time.increase(DELAY);
+      await vault.execute(id);
+      expect(await vault.policyProcessor()).to.equal(ethers.ZeroAddress);
+    });
+    it("is also asked for approvals", async () => {
+      const { vault, friend } = await withPolicy();
+      const tok = await (await ethers.getContractFactory("MockToken")).deploy(false);
+      await tok.mint(await vault.getAddress(), e(100));
+      expect(await vault.policyAllows(await tok.getAddress(), friend.address, e(60))).to.equal(false); // big, first payment
+      expect(await vault.policyAllows(await tok.getAddress(), friend.address, e(10))).to.equal(true);
     });
   });
 });
