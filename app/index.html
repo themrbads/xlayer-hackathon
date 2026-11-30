@@ -169,33 +169,62 @@
   <div class="wrap">
     <div class="head">
       <p class="tag rv">The problem</p>
-      <h2 id="h-problem" data-split>Crypto cannot be undone. <span class="dim">Three ways it goes wrong in seconds.</span></h2>
+      <h2 id="h-problem" data-split>Crypto cannot be undone, and it goes wrong in <span class="hl">seconds</span>.</h2>
       <p class="sec-lead rv">There is no bank to call. These are real people, quoted word for word from public Reddit posts, with usernames left out.</p>
     </div>
-    <div class="probs">
-<article class="card prob rv" style="--d:0.00s">
-  <span class="idx" aria-hidden="true">01</span><h3>Wallet drain</h3><p>A thief gets the key, or tricks the owner into one bad action, and sends everything out in a single go.</p>
-  <p class="said">In their words, on Reddit</p>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/"><p>“The "ledger security officer" said he was securing my account and sent me an email to put in my passphrase. … Seconds later my account was 100% drained and the phone line disconnected.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Feb 2026</figcaption></figure>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/"><p>“I tried to transfer all my crypto back to my exchange but it was too late, they drained my account within five minutes.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Jul 2026</figcaption></figure>
-  <p class="answer"><b>Latchkey:</b> only saved addresses get fast money, up to a daily cap. The rest waits.</p>
-</article>
-<article class="card prob rv" style="--d:0.09s">
-  <span class="idx" aria-hidden="true">02</span><h3>Bad approval</h3><p>You tap “approve” on a fake site. That lets a scammer take your tokens later, often with no limit.</p>
-  <p class="said">In their words, on Reddit</p>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/Metamask/comments/10w501g/"><p>“I connected to the site and approved some "approval" transaction after which all my AVAX was gone. … If I had been forewarned by Metamask that the "approval" transaction was actually taking all my AVAX, I would not have allowed the transaction to happen.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/Metamask/comments/10w501g/" target="_blank" rel="noopener noreferrer nofollow">r/Metamask</a> · Feb 2023</figcaption></figure>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/"><p>“He first sent me 1 USDT and asked for a small test send to make it look real. The moment my 400 USDT arrived, his contract drained it within seconds.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/" target="_blank" rel="noopener noreferrer nofollow">r/CryptoHelp</a> · Nov 2026</figcaption></figure>
-  <p class="answer"><b>Latchkey:</b> unlimited approvals are refused. Every approval has a maximum and an end date.</p>
-</article>
-<article class="card prob rv" style="--d:0.18s">
-  <span class="idx" aria-hidden="true">03</span><h3>Look-alike address</h3><p>A scammer sends a tiny payment from an address that starts and ends like one you use. Later you copy it from your history.</p>
-  <p class="said">In their words, on Reddit</p>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/"><p>“I copy/pasted the recipient address (ERC20) from a previous transaction. The pasted address that then appeared was similar to the desired one but different in the middle. I didn't notice because the first and last 4 chars are the same, and sent it.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · May 2025</figcaption></figure>
-<figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/18254ft/"><p>“Few minutes pass, no money to my other wallet. I start looking into it. The address I copied from the Ledger app, is not created by me.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/18254ft/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Nov 2023</figcaption></figure>
-  <p class="answer"><b>Latchkey:</b> a new address is not saved, so the payment waits. The app also shows both addresses side by side.</p>
-</article>
+
+    <div class="tabbed rv" id="probs">
+      <div class="pane" id="p-drain" aria-label="Wallet drain">
+        <div class="log">
+          <h3 class="pane-h">Wallet drain</h3>
+          <p class="what">A thief gets the key, or tricks the owner into one bad action, and sends everything out in a single go.</p>
+          <div class="rec lead-row"><span class="no" aria-hidden="true">01</span><div><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/"><p>“I tried to transfer all my crypto back to my exchange but it was too late, <mark>they drained my account within five minutes.</mark>”</p></blockquote><a class="src" href="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/ledgerwallet · Jul 2026 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+          <div class="rec"><span class="no" aria-hidden="true">02</span><div><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/"><p>“The "ledger security officer" said he was securing my account and sent me an email to put in my passphrase. … <mark>Seconds later my account was 100% drained</mark> and the phone line disconnected.”</p></blockquote><a class="src" href="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/ledgerwallet · Feb 2026 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+        </div>
+        <aside class="ans"><div><small>What Latchkey does</small><p>Only saved addresses get fast money, up to a daily cap. The rest waits.</p></div><a class="src src-dark" href="#attacks"><i aria-hidden="true"></i>See the attack test ↓</a></aside>
+      </div>
+      <div class="pane" id="p-approval" aria-label="Bad approval">
+        <div class="log">
+          <h3 class="pane-h">Bad approval</h3>
+          <p class="what">You tap “approve” on a fake site. That lets a scammer take your tokens later, often with no limit.</p>
+          <div class="rec lead-row"><span class="no" aria-hidden="true">03</span><div><blockquote cite="https://www.reddit.com/r/Metamask/comments/10w501g/"><p>“I connected to the site and approved some "approval" transaction after which all my AVAX was gone. … If I had been forewarned by Metamask that the "approval" transaction was actually taking all my AVAX, <mark>I would not have allowed the transaction to happen.</mark>”</p></blockquote><a class="src" href="https://www.reddit.com/r/Metamask/comments/10w501g/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/Metamask · Feb 2023 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+          <div class="rec"><span class="no" aria-hidden="true">04</span><div><blockquote cite="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/"><p>“He first sent me 1 USDT and asked for a small test send to make it look real. <mark>The moment my 400 USDT arrived, his contract drained it within seconds.</mark>”</p></blockquote><a class="src" href="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/CryptoHelp · Nov 2026 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+        </div>
+        <aside class="ans"><div><small>What Latchkey does</small><p>Unlimited approvals are refused. Every approval has a maximum and an end date.</p></div><a class="src src-dark" href="#attacks"><i aria-hidden="true"></i>See the attack test ↓</a></aside>
+      </div>
+      <div class="pane" id="p-lookalike" aria-label="Look-alike address">
+        <div class="log">
+          <h3 class="pane-h">Look-alike address</h3>
+          <p class="what">A scammer sends a tiny payment from an address that starts and ends like one you use. Later you copy it from your history.</p>
+          <div class="rec lead-row"><span class="no" aria-hidden="true">05</span><div><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/18254ft/"><p>“Few minutes pass, no money to my other wallet. I start looking into it. <mark>The address I copied from the Ledger app, is not created by me.</mark>”</p></blockquote><a class="src" href="https://www.reddit.com/r/ledgerwallet/comments/18254ft/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/ledgerwallet · Nov 2023 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+          <div class="rec"><span class="no" aria-hidden="true">06</span><div><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/"><p>“I copy/pasted the recipient address (ERC20) from a previous transaction. The pasted address that then appeared was similar to the desired one but different in the middle. <mark>I didn't notice because the first and last 4 chars are the same</mark>, and sent it.”</p></blockquote><a class="src" href="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/" target="_blank" rel="noopener noreferrer nofollow"><i aria-hidden="true"></i>r/ledgerwallet · May 2025 <span aria-hidden="true">↗</span><span class="sr"> (opens the original post)</span></a></div></div>
+        </div>
+        <aside class="ans"><div><small>What Latchkey does</small><p>A new address is not saved, so the payment waits. The app also shows both addresses side by side.</p></div><a class="src src-dark" href="#attacks"><i aria-hidden="true"></i>See the attack test ↓</a></aside>
+      </div>
     </div>
-    <p class="evidence rv">Where this comes from: we read 1,172 Reddit threads. About 465 described a real incident, and in about 323 of those the money was not recovered. These are rough keyword counts from one source, not audited statistics. Quotes can include some words cut with &ldquo;&hellip;&rdquo;. Amounts are what the posters said, not checked. Many threads come from hardware-wallet communities, so they show up more often than other kinds.</p>
+    <p class="quote-note rv">Quoted as posted. Usernames removed. Each link opens the original post.</p>
+
+    <figure class="ruler card rv" aria-labelledby="ruler-h">
+      <figcaption id="ruler-h"><span class="said">Time to loss</span><span class="ruler-note">Where the posters’ own time words fall, from seconds to 24 hours.</span></figcaption>
+      <ol class="rl">
+        <li class="rl-q" style="--x:3%; --h:176px"><b class="when">Seconds</b><q>Seconds later my account was 100% drained</q></li>
+        <li class="rl-q" style="--x:8%; --h:104px"><b class="when">Seconds</b><q>…his contract drained it within seconds</q></li>
+        <li class="rl-q" style="--x:29%; --h:44px"><b class="when">Minutes</b><q>…they drained my account within five minutes</q></li>
+        <li class="rl-lk"><b class="when">Up to 24 hours</b><span class="rl-t">Latchkey’s waiting line</span><span class="rl-by"> · up to 24 h by default</span></li>
+      </ol>
+      <div class="rl-axis" aria-hidden="true"><span style="--x:0%">Seconds</span><span style="--x:25%">Minutes</span><span style="--x:50%">Hours</span><span class="end">24 h</span></div>
+      <p class="ruler-fine">Placement follows each phrase (seconds, minutes). It is not measured data. Only three of the six quotes state a time.</p>
+    </figure>
+
+    <div class="study card rv" id="study">
+      <p class="said">Where this comes from</p>
+      <div class="bars" role="list">
+        <div class="b" role="listitem"><span class="bl">Reddit threads read</span><div class="t"><i style="--w:100%"></i></div><span class="n">1,172</span></div>
+        <div class="b" role="listitem"><span class="bl">Described a real incident</span><div class="t"><i style="--w:39.7%"></i></div><span class="n">~465</span></div>
+        <div class="b" role="listitem"><span class="bl">Money not recovered<span class="sub"> (of those)</span></span><div class="t"><i style="--w:27.6%"></i></div><span class="n">~323</span></div>
+      </div>
+      <p class="evidence">Rough keyword counts from one source, not audited statistics. Quotes can include some words cut with &ldquo;&hellip;&rdquo;. Amounts are what the posters said, not checked. Many threads come from hardware-wallet communities, so they show up more often than other kinds.</p>
+    </div>
   </div>
 </section>
 
