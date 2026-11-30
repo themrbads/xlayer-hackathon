@@ -1,0 +1,89 @@
+/* Overview: status card, waiting card, guardian "was it you?" screen, money card, freeze sheet. */
+
+/* ---------- status card (Protected / waiting / frozen) */
+.lk-status-body { flex: 1; min-width: 220px; display: grid; gap: 8px; }
+.lk-status-body > p { color: var(--ink-2); }
+.lk-hero-ic.wait { background: var(--latch); }
+.lk-hero-top .lk-hero-in { flex-wrap: nowrap; align-items: flex-start; }
+.lk-hero-top .lk-hero-ic { margin-top: 2px; }
+@media (max-width: 560px) { .lk-hero-top .lk-hero-ic { width: 44px; height: 44px; border-radius: 14px; } .lk-hero-top .lk-hero-ic svg { width: 24px; height: 24px; } }
+.lk-status-agree { color: var(--ink-2); font-size: var(--t-sm); margin: 0; }
+.lk-cover { margin-top: 4px; }
+.lk-cover-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.lk-cover h4 { font: 700 var(--t-sm) var(--font-ui); color: var(--ink); margin-bottom: 6px; }
+.lk-cover ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.lk-cover li { position: relative; padding-left: 20px; line-height: 1.4; }
+.lk-cover li::before { position: absolute; left: 0; top: 0; font-weight: 800; }
+.lk-cover .yes li::before { content: "\2713"; color: var(--safe-ink); }
+.lk-cover .no li::before { content: "\2715"; color: var(--danger-ink); }
+@media (max-width: 560px) { .lk-cover-cols { grid-template-columns: 1fr; } }
+
+/* ---------- waiting card */
+.lk-wc { display: grid; gap: 14px; }
+.lk-ringrow { display: flex; align-items: center; gap: 16px; }
+.lk-ringrow .lk-ring { flex: none; }
+.lk-ringtx { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.lk-ringtx b { font: 700 var(--t-xl)/1.2 var(--font-ui); letter-spacing: -.01em; }
+.lk-ringtx span { color: var(--ink-2); font-size: var(--t-sm); }
+.lk-wc h3.lk-wc-head { font: 600 var(--t-xl)/1.25 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.lk-linkbtn { justify-self: start; min-height: 32px; padding: 0; border: 0; background: none; color: var(--latch-ink); font: 600 var(--t-sm) var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (pointer: coarse) { .lk-linkbtn { min-height: 44px; } }
+.lk-linkbtn:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-sm); }
+.lk-fulladdr { display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); }
+.lk-fulladdr small { color: var(--ink-3); font-size: var(--t-xs); }
+
+.lk-facts { display: grid; margin: 0; }
+.lk-facts > div { display: grid; grid-template-columns: 140px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: var(--t-md); }
+.lk-facts dt { color: var(--ink-3); font-weight: 600; font-size: var(--t-sm); }
+.lk-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lk-facts dd b { font-weight: 700; }
+@media (max-width: 560px) { .lk-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+.lk-tagline { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lk-mono { font: 500 var(--t-md) var(--font-mono); }
+
+.lk-result { display: grid; gap: 8px; }
+.lk-result h3 { font: 600 var(--t-xl) var(--font-display); }
+.lk-result p { color: var(--ink-2); }
+.lk-left-note { color: var(--ink-2); font-size: var(--t-sm); padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-2); }
+
+/* ---------- guardian: was it you? */
+.lk-home, .lk-gwrap, .lk-wc, .lk-gcard, .lk-money, .lk-coin { grid-template-columns: minmax(0, 1fr); }
+.lk-gwrap { display: grid; gap: 12px; }
+.lk-gcard { display: grid; gap: 14px; }
+.lk-gcard h2 { font: 600 var(--t-2xl)/1.15 var(--font-display); letter-spacing: -.015em; }
+.lk-gcard .lk-ringrow { padding-bottom: 2px; }
+.lk-gcard p.lk-sub { margin: 0; }
+.lk-gbar { display: grid; gap: 8px; padding: 10px 0 0; }
+.lk-gbar-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lk-gbar .lk-btn { min-height: 48px; justify-content: center; padding-inline: 10px; gap: 6px; white-space: normal; text-align: center; line-height: 1.15; }
+.lk-gbar .lk-btn-ghost { min-height: 44px; }
+@media (max-width: 700px) {
+  /* above the phone's own bottom bar (about 64px plus the safe area); sticky, so it never covers content */
+  .lk-gbar { position: sticky; z-index: 20; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); padding: 10px; margin: 0 -2px; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(10px); box-shadow: var(--plate-hi); }
+}
+@media (min-width: 701px) { .lk-gbar { justify-items: start; } .lk-gbar-row { grid-template-columns: repeat(2, max-content); } .lk-gbar .lk-btn { padding-inline: 20px; } }
+@media (max-width: 340px) { .lk-gbar-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- money card */
+.lk-money { display: grid; gap: 18px; }
+.lk-coin { display: grid; gap: 10px; }
+.lk-coin-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
+.lk-coin .lk-meter i.held { background: var(--ink-3); }
+.lk-nums { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--ink-3); font-size: var(--t-sm); }
+.lk-nums b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.lk-held-note { font-size: var(--t-sm); color: var(--ink-2); margin: 0; }
+
+/* ---------- freeze sheet */
+.lk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lk-two > div { padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); }
+.lk-two b { display: block; margin-bottom: 6px; color: var(--ink); font-size: var(--t-sm); }
+.lk-two .stops { border-color: var(--danger-line); background: var(--danger-bg); }
+.lk-two ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: var(--t-sm); color: var(--ink); }
+.lk-two li { position: relative; padding-left: 18px; line-height: 1.35; }
+.lk-two li::before { position: absolute; left: 0; font-weight: 800; }
+.lk-two .stops li::before { content: "\2715"; color: var(--danger-ink); }
+.lk-two .keeps li::before { content: "\2713"; color: var(--safe-ink); }
+@media (max-width: 560px) { .lk-two { grid-template-columns: 1fr; } }
+.lk-sheet-line { color: var(--ink); font-weight: 600; }
+/* the display font turns "0x" into "0X"; addresses read better in the mono face */
+.lk-wc-head .mono { font: 600 .92em var(--font-mono); letter-spacing: -.02em; }

@@ -10,6 +10,7 @@ export const erc20 = [
   { type: "function", name: "symbol", stateMutability: "view", inputs: [], outputs: [{ type: "string" }] },
   { type: "function", name: "decimals", stateMutability: "view", inputs: [], outputs: [{ type: "uint8" }] },
   { type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "allowance", stateMutability: "view", inputs: [{ type: "address" }, { type: "address" }], outputs: [{ type: "uint256" }] },
 ] as const;
 
 // Event history is kept in this browser so a returning visit only reads the blocks since last time.
@@ -17,7 +18,7 @@ const keep = (chain: number | undefined, vault: string, from: bigint) => `lk-log
 const dump = (v: unknown) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? { $big: x.toString() } : x));
 const load_ = (s: string) => JSON.parse(s, (_, x) => (x && typeof x === "object" && "$big" in x ? BigInt(x.$big) : x));
 
-const SHOWN = new Set(["Sent", "Queued", "Executed", "Cancelled", "Frozen", "Unfrozen", "RecipientAdded", "RecipientRemoved", "ApprovalSet", "ApprovalRevoked", "Deposited"]);
+const SHOWN = new Set(["Sent", "Queued", "Executed", "Cancelled", "Frozen", "Unfrozen", "RecipientAdded", "RecipientRemoved", "ApprovalSet", "ApprovalRevoked", "Deposited", "UnfreezeRequested", "DelaySet", "DailyCapSet", "GuardianSet", "OwnerSet"]);
 
 export function useVault(client: PublicClient, vault: Address | "", fromBlock: bigint) {
   const [view, setView] = useState<View | null>(null);
@@ -47,7 +48,7 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
       }
       const rec = new Map<string, number>(), counter = new Set<string>(), ids: bigint[] = [];
       const tokenSet = new Set<string>([NATIVE]);
-      const appr = new Map<string, { token: string; spender: string; expiry: number }>();
+      const appr = new Map<string, { token: string; spender: string; expiry: number; amount: bigint; left: bigint }>();
       for (const l of c.logs) {
         const a = l.args;
         switch (l.eventName) {
@@ -56,7 +57,7 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
           case "DailyCapSet": tokenSet.add(a.token); break;
           case "Sent": counter.add(a.to); tokenSet.add(a.token); break;
           case "Queued": ids.push(a.id); if (a.token) tokenSet.add(a.token); break; // a queued address is not trusted until money actually went there
-          case "ApprovalSet": appr.set(a.token + a.spender, { token: a.token, spender: a.spender, expiry: Number(a.expiry) }); break;
+          case "ApprovalSet": appr.set(a.token + a.spender, { token: a.token, spender: a.spender, expiry: Number(a.expiry), amount: a.amount, left: a.amount }); break;
           case "ApprovalRevoked": appr.delete(a.token + a.spender); break;
         }
       }
@@ -79,9 +80,15 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
         return { id, kind: Number(a.kind), token: a.token, to: a.to, amount: a.amount, duration: a.duration, data: a.data, eta: Number(a.eta), done: a.done, cancelled: a.cancelled };
       }));
 
+      // how much of each approval is still unspent: the token itself knows (the used part is what the app pulled)
+      await Promise.all([...appr.values()].map(async (p) => {
+        try { p.left = (await client.readContract({ address: p.token as Address, abi: erc20, functionName: "allowance", args: [vault, p.spender as Address] })) as bigint; } catch { /* keep the full amount */ }
+      }));
+
       // the newest events, with their times (blocks are looked up once and remembered)
-      const shown = c.logs.filter((l) => SHOWN.has(l.eventName)).slice(-40).reverse();
-      const need = [...new Set(shown.map((l) => l.blockNumber as bigint))].filter((b) => !c.times.has(b)).slice(0, 25);
+      const shown = c.logs.filter((l) => SHOWN.has(l.eventName)).slice(-60).reverse();
+      const lastFreeze = [...c.logs].reverse().find((l) => l.eventName === "Frozen");
+      const need = [...new Set([...shown.map((l) => l.blockNumber as bigint), ...(lastFreeze ? [lastFreeze.blockNumber as bigint] : [])])].filter((b) => !c.times.has(b)).slice(0, 30);
       await Promise.all(need.map(async (b) => { try { c.times.set(b, Number((await client.getBlock({ blockNumber: b })).timestamp)); } catch { /* shown without a time */ } }));
       const activity: ActivityItem[] = shown.map((l) => ({ key: `${l.transactionHash}-${l.logIndex}`, name: l.eventName, args: l.args, block: l.blockNumber, time: c.times.get(l.blockNumber) }));
 
@@ -90,7 +97,8 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
         recipients: [...rec].map(([address, activeAt]) => ({ address: getAddress(address), activeAt })),
         counterparties: [...counter], tokens, actions: actions.reverse(), approvals: [...appr.values()],
         policy: pp === NATIVE ? null : { processor: pp, circuit: String(pc) },
-        activity, now: Number(block.timestamp), readAt: Date.now(),
+        activity, frozenBy: frozen && lastFreeze ? { by: lastFreeze.args.by, time: c.times.get(lastFreeze.blockNumber) } : undefined,
+        now: Number(block.timestamp), readAt: Date.now(),
       });
       setError(null);
     } catch (e: any) {

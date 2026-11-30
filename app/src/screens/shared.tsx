@@ -1,35 +1,113 @@
 import { useEffect, useMemo, useState } from "react";
 import { parseUnits, isAddress as viemIsAddress } from "viem";
+import type { ReactNode } from "react";
 import { checkAddress, diffMask, isAddress } from "../lookalike";
-import { grouped } from "../ui/format";
-import { Banner, Button, Select, TextInput } from "../ui/components";
-import { NATIVE, short, wait, when, type TokenMeta } from "../words";
+import { Button, GroupedAddress, Select, TextInput } from "../ui/components";
+import { Icon, type IconName } from "../ui/icons";
+import { NATIVE, short, wait, type TokenMeta } from "../words";
+import "./send.css";
 import { erc20 } from "../useVault";
 import { useV } from "../ctx";
 import type { View } from "../types";
 
-/** The verdict on an address someone is about to use. This is the look-alike guard. */
-export function AddressVerdict({ target, known, view, now }: { target: string; known: string[]; view: View; now: number }) {
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** "2 minutes" -> "2 minute", so it can sit before "wait": "Start the 2 minute wait". */
+export const waitAdj = (seconds: number) => wait(seconds).replace(/s$/, "");
+
+/** Time left as a short countdown: "23h 40m", "12m 05s", "40s". */
+export function countdown(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+  if (s >= 86400) { const d = Math.floor(s / 86400), hh = Math.floor((s % 86400) / 3600); return `${d}d ${hh}h`; }
+  if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+  if (m > 0) return `${m}m ${String(x).padStart(2, "0")}s`;
+  return `${x}s`;
+}
+
+type Use = "send" | "save" | "other";
+
+/** Four answers to "is this the right address": saved, looks like one you know, new, could not check.
+ *  `use` says what the address is for, so the words about waiting stay true. `loading` is for vault data still arriving. */
+export function AddressVerdict({ target, known, view, now, use = "other", loading }: { target: string; known: string[]; view: View; now: number; use?: Use; loading?: boolean }) {
+  const { names } = useV();
   if (!target) return null;
   const r = checkAddress(target, known);
-  if (r.verdict === "invalid") return <Banner tone="danger" title="That is not a full address">An address starts with 0x and has 40 more characters.</Banner>;
-  const rec = view.recipients.find((x) => x.address.toLowerCase() === target.toLowerCase());
+  if (r.verdict === "invalid") return <Verdict tone="danger" mark="!" title="That is not a full address">An address starts with 0x and has 40 more characters.</Verdict>;
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const saved = (a: string) => view.recipients.find((x) => same(x.address, a));
+  const nameOf = (a: string) => names.get(a);
+
   if (r.verdict === "saved") {
-    if (rec && rec.activeAt > now) return <Banner tone="wait" title="Saved, but not active yet">It becomes active {when(rec.activeAt)}. Until then a send waits.</Banner>;
-    return <Banner tone="safe" title="Known address">It is saved, or money has gone there before.</Banner>;
-  }
-  if (r.verdict === "lookalike" && r.closest) {
-    const mask = diffMask(target, r.closest.address);
-    const line = (a: string) => { let i = 0; return grouped(a).map((c, k) => { const s = i; i += 4; return <span key={k} className="lk-cmp-g">{[...c].map((ch, j) => mask[s + j] ? ch : <mark key={j}>{ch}</mark>)}</span>; }); };
+    const rec = saved(target), nm = nameOf(target);
+    if (rec && rec.activeAt > now) {
+      return (
+        <Verdict tone="wait" mark="clock" title={`${nm ?? "This address"} is saved, but still getting ready`}>
+          Ready in {countdown(rec.activeAt - now)}. Until then a send to it waits {wait(view.delay)}.
+        </Verdict>
+      );
+    }
+    if (rec) {
+      return (
+        <Verdict tone="safe" mark="check" title={nm ? `${nm}. A saved address.` : "A saved address"}>
+          {use === "save" ? "It is already saved." : "It can go right away, within today's limit."}
+        </Verdict>
+      );
+    }
     return (
-      <Banner tone="danger" title="Careful: this looks like an address you know, but it is different">
-        It matches the first {r.closest.start} and last {r.closest.end} characters. Scammers copy the ends so you will not look at the middle.
-        <div className="lk-cmp"><span>You entered</span><div>{line(target)}</div><span>You know</span><div>{line(r.closest.address)}</div></div>
-      </Banner>
+      <Verdict tone="neutral" mark="info" title={nm ? `${nm}. You sent money here before.` : "You sent money here before"}>
+        {use === "send" ? `It is not saved, so a send still waits ${wait(view.delay)}.` : "It is not saved."}
+      </Verdict>
     );
   }
-  return <Banner tone="wait" title="New address">Nothing has been sent here before. A send will wait {wait(view.delay)}, and either key can cancel it.</Banner>;
+
+  if (r.verdict === "lookalike" && r.closest) {
+    const near = r.closest.address, nm = nameOf(near), isSaved = !!saved(near);
+    const mask = diffMask(target, near);
+    const kind = isSaved ? "a saved address" : "an address you sent to before";
+    return (
+      <Verdict tone="danger" mark="!" title="Careful: this looks like an address you know, but it is different">
+        <p>It looks like {nm && <b>{nm}</b>}{nm ? ", " : ""}{kind}. It matches the first {r.closest.start} and last {r.closest.end} characters.
+        Scammers copy the ends so you will not look at the middle. Do not go on until you have compared them.</p>
+        <div className="lk-vd-cmp">
+          <div><span className="lk-vd-who">You entered</span><GroupedAddress address={target.toLowerCase()} mark={mask} /></div>
+          <div><span className="lk-vd-who">{nm ?? "You know"}</span><GroupedAddress address={near.toLowerCase()} mark={mask} /></div>
+        </div>
+        <p className="lk-vd-key"><mark>highlighted</mark> and underlined = different</p>
+      </Verdict>
+    );
+  }
+
+  const cannot = loading || known.length === 0;
+  if (cannot) {
+    return (
+      <Verdict tone="neutral" mark="?" title="We could not check this one">
+        {loading
+          ? "The vault is still loading, so we could not compare this with the addresses you know. Wait a moment, or compare it with a second source first."
+          : "You have no saved addresses yet, and nothing has been sent out, so there is nothing to compare this with. Compare it with a second source before you go on."}
+        {use === "send" && ` A send to it waits ${wait(view.delay)}.`}
+      </Verdict>
+    );
+  }
+
+  const passed = `Checked against ${plural(known.length, "address", "addresses")} you know. No look-alike found.`;
+  const body = use === "send"
+    ? `Not in your saved list, and that is fine. A send to it waits ${wait(view.delay)}, and either key can cancel it. Check it with the person another way.`
+    : use === "save"
+      ? `It will wait ${wait(view.delay)} before it works as the fast lane. Check it with the person another way.`
+      : "Nothing has been sent here before. Check it with the person another way.";
+  return <Verdict tone="wait" mark="info" title="A new address">{body}<span className="lk-vd-pass"><Icon name="check" size={14} /> {passed}</span></Verdict>;
 }
+
+function Verdict({ tone, mark, title, children }: { tone: "safe" | "wait" | "danger" | "neutral"; mark: string; title: string; children?: ReactNode }) {
+  const icon = mark in iconMark ? <Icon name={iconMark[mark]} size={16} /> : mark;
+  return (
+    <div className={`lk-vd lk-vd-${tone}`} role={tone === "danger" ? "alert" : "status"}>
+      <span className="lk-vd-ic" aria-hidden>{icon}</span>
+      <div className="lk-vd-tx"><b>{title}</b>{children && <div className="lk-vd-body">{children}</div>}</div>
+    </div>
+  );
+}
+const iconMark: Record<string, IconName> = { clock: "clock", check: "check", info: "info" };
 
 export function useToken(pick: string, custom: string) {
   const { view, client } = useV();

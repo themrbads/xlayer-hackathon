@@ -13,9 +13,10 @@ export interface View {
   counterparties: string[];
   tokens: Record<string, TokenInfo>;
   actions: ActionRow[];
-  approvals: { token: string; spender: string; expiry: number }[];
+  approvals: { token: string; spender: string; expiry: number; amount: bigint; left: bigint }[];
   policy: { processor: string; circuit: string } | null;
   activity: ActivityItem[];
+  frozenBy?: { by: string; time?: number };   // who froze it last, read from the history
   now: number;        // chain time at the last read
   readAt: number;     // browser time at the last read, so the clock can tick between reads
 }
