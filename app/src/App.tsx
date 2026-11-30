@@ -19,6 +19,8 @@ import { Rules } from "./screens/Rules";
 import "./app.css";
 
 const params = new URLSearchParams(location.search);
+const tabs0: Tab[] = ["home", "send", "approvals", "people", "activity", "rules"];
+const startTab = tabs0.find((t) => t === params.get("tab")) ?? "home"; // lets the landing page link straight to a tab
 const pickChain = (): ChainId => (Number(params.get("n")) === 196 ? 196 : Number(params.get("n")) === 31337 ? 31337 : 1952);
 
 export default function App() {
@@ -32,7 +34,7 @@ function Shell() {
   const [fromBlock, setFromBlock] = useState<bigint>(BigInt(params.get("b") || 0));
   const [account, setAccount] = useState<Address | "">("");
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<Tab>("home");
+  const [tab, setTab] = useState<Tab>(startTab);
   const client = useMemo(() => publicFor(chainId), [chainId]);
   const { view, error, reload } = useVault(client, vault, fromBlock);
   const now = useChainNow(view);
