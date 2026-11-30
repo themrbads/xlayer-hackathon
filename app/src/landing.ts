@@ -31,39 +31,10 @@ document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
   });
 });
 
-// Motion below the hero. Only when the page allows animation (the inline script sets .anim).
+// Motion below the hero: one quiet fade-up, on the product screens as they come into view. The hero is the
+// page's only orchestrated moment; everything else sits still. Only when the page allows animation (.anim).
 if (root.classList.contains("anim")) {
-  // headlines: each letter blurs in, in turn. The heading keeps its full text for readers and search.
-  document.querySelectorAll<HTMLElement>("[data-split]").forEach((h) => {
-    h.setAttribute("aria-label", (h.textContent ?? "").replace(/\s+/g, " ").trim());
-    let i = 0;
-    const walk = (node: Node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === Node.TEXT_NODE) {
-          const frag = document.createDocumentFragment();
-          (n.textContent ?? "").split(/(\s+)/).forEach((part) => {
-            if (!part) return;
-            if (/^\s+$/.test(part)) { frag.append(" "); return; }
-            const word = document.createElement("span");
-            word.className = "w";
-            word.setAttribute("aria-hidden", "true");
-            for (const ch of part) {
-              const c = document.createElement("span");
-              c.className = "c";
-              c.style.setProperty("--i", String(i++));
-              c.textContent = ch;
-              word.append(c);
-            }
-            frag.append(word);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === Node.ELEMENT_NODE) walk(n);
-      });
-    };
-    walk(h);
-  });
-
-  const targets = document.querySelectorAll<HTMLElement>("[data-split], .rv, .fan");
+  const targets = document.querySelectorAll<HTMLElement>(".rv");
   if (!("IntersectionObserver" in window)) targets.forEach((t) => t.classList.add("in"));
   else {
     const io = new IntersectionObserver((entries) => {
