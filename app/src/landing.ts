@@ -73,15 +73,15 @@ if (root.classList.contains("anim")) {
   }
 }
 
-// the little hold clock in the "everything else waits" card counts down like the real one
-const mini = document.querySelector<HTMLElement>("[data-count]");
-if (mini) {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const from = performance.now();
-  const tick = () => {
-    const s = Math.max(0, 86399 - Math.floor((performance.now() - from) / 1000));
-    mini.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
-  };
-  tick();
-  window.setInterval(tick, 1000);
+// "How it works" stepper: one step open at a time. Without script every step stays visible (see landing.css).
+const steps = document.getElementById("steps");
+if (steps) {
+  const items = [...steps.querySelectorAll<HTMLElement>(".step")];
+  const open = (i: number) => items.forEach((li, k) => {
+    if (k === i) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    li.querySelector("button")?.setAttribute("aria-expanded", String(k === i));
+  });
+  items.forEach((li, i) => li.querySelector("button")?.addEventListener("click", () => open(i)));
+  steps.classList.add("on");
+  open(0);
 }

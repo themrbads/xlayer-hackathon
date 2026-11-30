@@ -204,46 +204,65 @@
     <div class="head">
       <p class="tag rv">How it works</p>
       <h2 id="h-how" data-split>A fast lane for people you trust. <span class="dim">A waiting line for everything else.</span></h2>
-      <p class="sec-lead rv">Small pieces of the real screens are below. Names and addresses in them are made up.</p>
+      <p class="sec-lead rv">Four steps, in order. The screens are the real app, cropped, from a practice vault on a test network. Anything drawn on top says so.</p>
     </div>
-    <div class="bento">
-      <article class="card bt bt-3 rv">
-        <div class="ui-wrap"><div class="ui" aria-hidden="true">
-          <div class="ui-row"><span class="av">M</span><div><b>Mum</b><span class="mono">0x3f2a&hellip;9c1d</span></div><span class="chip chip-safe">Fast lane</span></div>
-          <div class="ui-row"><span class="av">R</span><div><b>Rent</b><span class="mono">0xa81c&hellip;44be</span></div><span class="chip chip-safe">Fast lane</span></div>
-          <div class="ui-row is-new"><span class="av">+</span><div><b>New address</b><span class="mono">0x77d0&hellip;e5a2</span></div><span class="chip chip-hold">Usable in 24 h</span></div>
-        </div></div>
-        <div><h3>Save the people you pay</h3><p>List your regular addresses and set a daily cap. Money to a saved address, within the cap, goes right away. A new address only counts as saved after the waiting time.</p><p class="ill">Illustration</p></div>
-      </article>
-      <article class="card bt bt-3 rv" style="--d:.08s">
-        <div class="ui-wrap"><div class="ring-ui" aria-hidden="true">
-          <div class="ring"><svg viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="70"/><circle class="pr" cx="80" cy="80" r="70"/></svg><div class="in"><span>Held for</span><b data-count>23:59:59</b></div></div>
-          <p class="ring-line"><b>500 USDT</b> to 0x77d0&hellip;e5a2 <span class="chip chip-hold">Waiting</span></p>
-        </div></div>
-        <div><h3>Everything else waits</h3><p>A new address, a big amount or a new approval goes into a waiting line. The wait is 24 hours by default and 2 minutes in our demo.</p><p class="ill">Illustration</p></div>
-      </article>
-      <article class="card bt bt-2 rv">
-        <div class="ui-wrap"><div class="phone" aria-hidden="true">
-          <div class="bar"><i></i>Latchkey &middot; now</div>
-          <p>A send of <b>500 USDT</b> to a new address is waiting.</p>
-          <div class="acts"><span class="pill-btn">Cancel it</span><span class="pill-btn alt">Let it run</span></div>
-        </div></div>
-        <div><h3>A second key can stop it</h3><p>The guardian gets a Telegram message and can cancel from a phone.</p><p class="ill">Illustration</p></div>
-      </article>
-      <article class="card bt bt-2 rv" style="--d:.08s">
-        <div class="ui-wrap"><div class="freeze-ui" aria-hidden="true">
-          <div class="sw"><div><b>Frozen</b><span>Nothing can leave</span></div><span class="toggle"></span></div>
-          <div class="need"><span class="keys"><i>1</i><i>2</i></span>Unfreezing needs both keys</div>
-        </div></div>
-        <div><h3>Freeze with one tap</h3><p>Either key freezes everything. A thief with one key cannot unfreeze it.</p><p class="ill">Illustration</p></div>
-      </article>
-      <article class="card bt bt-2 rv" style="--d:.16s">
-        <div class="ui-wrap"><div class="cmp" aria-hidden="true">
-          <div class="a"><small>Your friend</small><code>3f2a 91c4 <em>7e40 d95a 62f1</em> a7d8 9c1d</code></div>
-          <div class="a"><small>Looks the same</small><code>3f2a 91c4 <em>2b7e 08f3 e6a1</em> a7d8 9c1d</code></div>
-        </div></div>
-        <div><h3>Look-alikes get caught</h3><p>Same start, same end, different middle. The app lines both up so the difference shows.</p><p class="ill">Illustration</p></div>
-      </article>
+    <div class="steps rv" id="steps">
+      <ol class="step-list">
+        <li class="step" aria-current="step">
+          <button type="button" aria-controls="shot-1"><span class="n">01</span><b>Save the people you pay</b><p>List your regular addresses and a daily limit. Money to a saved address, inside the limit, goes right away.</p></button>
+          <figure class="shot" id="shot-1">
+            <div class="frame"><div class="window"><div class="pic"><img src="./img/how-1-protected.webp" width="960" height="460" alt="The real Latchkey overview: a green Protected banner saying money leaves fast only to a saved address, up to a daily limit, and a card showing 0.6 OKB left of today's limit" loading="lazy"></div></div></div>
+            <figcaption><span class="badge"><i></i>Real screen &middot; practice vault &middot; test coins</span></figcaption>
+          </figure>
+        </li>
+        <li class="step">
+          <button type="button" aria-controls="shot-2"><span class="n">02</span><b>Everything else waits</b><p>A new address, a big amount or a new approval goes into a waiting line. The wait is 24 hours by default and 2 minutes in our demo.</p></button>
+          <figure class="shot" id="shot-2">
+            <div class="frame"><div class="window"><div class="pic"><img src="./img/how-2-waiting.webp" width="960" height="460" alt="The real Latchkey overview with a send of 1 OKB held by the latch, a countdown ring reading 01:59 and a Cancel it button" loading="lazy"></div></div></div>
+            <figcaption><span class="badge"><i></i>Real screen &middot; practice vault &middot; test coins</span></figcaption>
+          </figure>
+        </li>
+        <li class="step">
+          <button type="button" aria-controls="shot-3"><span class="n">03</span><b>The second key is told</b><p>The guardian gets a Telegram message with a link, and opens it in a wallet on their phone.</p></button>
+          <figure class="shot" id="shot-3">
+            <div class="frame"><div class="window"><div class="pic"><img src="./img/how-2-waiting.webp" width="960" height="460" alt="The real Latchkey overview with a send held by the latch" loading="lazy"></div></div>
+              <div class="floatcard"><small>Telegram &middot; now</small><p><b>ACTION WAITING</b> in your vault. Send 1 OKB to 0x90F7&hellip;b906. It runs in 2 minutes unless someone cancels it.</p><span class="lnk">Open: (link to the app)</span></div></div>
+            <figcaption><span class="badge hold"><i></i>Real screen + drawn alert &middot; wording follows what the watcher sends</span></figcaption>
+          </figure>
+        </li>
+        <li class="step">
+          <button type="button" aria-controls="shot-4"><span class="n">04</span><b>One tap stops it</b><p>Either key can cancel before the wait ends. Either key can freeze everything.</p></button>
+          <figure class="shot" id="shot-4">
+            <div class="frame"><div class="window"><div class="pic"><img src="./img/how-2-waiting.webp" width="960" height="460" alt="The real Latchkey overview with the Cancel it and Freeze everything buttons marked" loading="lazy">
+              <span class="hl" style="left:19.4%;top:36%;width:11.7%;height:8.2%"></span><span class="hl" style="left:35.7%;top:88.6%;width:20.8%;height:10.6%"></span></div></div>
+              <span class="hl-tag" style="left:32.8%;top:40.1%">Either key can cancel</span><span class="hl-tag" style="left:58%;top:93.9%">Either key can freeze</span></div>
+            <figcaption><span class="badge hold"><i></i>Real screen + drawn marks</span></figcaption>
+          </figure>
+        </li>
+      </ol>
+    </div>
+
+    <div class="alike rv">
+      <div class="alike-t">
+        <h3>Look-alikes get caught</h3>
+        <p>The scammer's address starts and ends like your friend's, so the eye stops there. Latchkey lines both up and marks the part that differs.</p>
+        <span class="badge hold"><i></i>Drawn example &middot; addresses made up</span>
+      </div>
+      <figure class="diff card" aria-label="Two addresses lined up. The first 4 and last 4 characters match, the 32 in between do not.">
+        <div class="dl"><span class="lab">Your friend</span><code class="grid10"><span class="pfx">0x</span><span class="g">3f2a</span><span class="g x">91c4</span><span class="g x">7e40</span><span class="g x">d95a</span><span class="g x">62f1</span><span class="g x">a7d8</span><span class="g x">0b3e</span><span class="g x">5c92</span><span class="g x">e8d1</span><span class="g">9c1d</span></code></div>
+        <div class="dl"><span class="lab">Pasted</span><code class="grid10"><span class="pfx">0x</span><span class="g">3f2a</span><span class="g x">5d08</span><span class="g x">b21e</span><span class="g x">4af7</span><span class="g x">c936</span><span class="g x">08e5</span><span class="g x">d2b4</span><span class="g x">71fa</span><span class="g x">06c3</span><span class="g">9c1d</span></code></div>
+        <div class="dl br" aria-hidden="true"><span class="lab"></span><span class="grid10"><span class="pfx"></span><span class="b-same">same</span><span class="b-diff">different &middot; the part you never read</span><span class="b-same">same</span></span></div>
+      </figure>
+    </div>
+
+    <div class="try rv">
+      <div class="try-head"><h3>Try these steps yourself <span>(about 3 minutes)</span></h3><p>The demo vault&rsquo;s keys are throwaway, so there you can look but not act. Steps 2 and 4 need your own practice vault on the test network.</p></div>
+      <div class="tryit">
+        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=people"><span class="k">01</span><b>Look at the saved addresses</b><span class="s">See who is on the fast lane. In the demo vault.</span></a>
+        <a href="./app/?n=1952"><span class="k">02</span><b>Send to a new address</b><span class="s">Make a practice vault, send, and watch it wait 2 minutes.</span></a>
+        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=send"><span class="k">03</span><b>Paste a look-alike</b><span class="s">Copy a saved address, change the middle, paste it. See the warning. In the demo vault.</span></a>
+        <a href="./app/?n=1952"><span class="k">04</span><b>Cancel it as the guardian</b><span class="s">In your own vault, with the guardian wallet. The money stays.</span></a>
+      </div>
     </div>
   </div>
 </section>
