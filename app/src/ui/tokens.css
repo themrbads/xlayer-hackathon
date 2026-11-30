@@ -1,19 +1,19 @@
 /* Latchkey design tokens. One place for colour, type, space, shape and motion.
    Idea behind the look: the product is a latch that holds a door for a set time, so the
-   interface is warm paper and ink, with one hot colour (latch orange) used only where
+   interface is white paper and ink, with one hot colour (latch orange) used only where
    something is held, waiting or needs a decision. Green means safe, red means stop. */
 
 :root {
   /* paper and ink */
-  --bg: #f4efe4;
-  --surface: #fffdf8;
-  --surface-2: #ece5d6;
-  --surface-3: #e2d9c6;
-  --line: #ddd4c0;
-  --line-strong: #bfb399;
-  --ink: #14171c;
-  --ink-2: #474b53;
-  --ink-3: #767a82;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f6f3;
+  --surface-3: #eceee9;
+  --line: #e8e8e4;
+  --line-strong: #d0d0c9;
+  --ink: #12151a;
+  --ink-2: #454a52;
+  --ink-3: #6f747c;
   --on-ink: #fbf8f1;
 
   /* the hot colour: a latch that is holding */
@@ -35,14 +35,14 @@
   --guard-ink: #26308f;
   --guard-bg: #dfe2fb;
   --guard-line: #aeb5f0;
-  --note-bg: #f3ecd3;
-  --note-line: #dccb8c;
+  --note-bg: #fbf6e3;
+  --note-line: #e9dfac;
 
   --focus: 0 0 0 3px color-mix(in srgb, var(--latch) 45%, transparent);
 
   /* type */
-  --font-display: "Anybody", "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-ui: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-ui: var(--font-display);
   --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   --t-xs: 12px; --t-sm: 13.5px; --t-md: 15.5px; --t-lg: 18px; --t-xl: 22px; --t-2xl: 30px;
   --t-3xl: clamp(34px, 5vw, 48px); --t-hero: clamp(42px, 8.2vw, 88px);
