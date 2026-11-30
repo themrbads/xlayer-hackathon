@@ -97,7 +97,7 @@ function Shell() {
   // phone bar: the few things people do. The guardian has no Send. Everything else sits under More.
   const bar: { id: Tab | "more"; label: string; icon: IconName; count?: number }[] = [
     { id: "home", label: "Overview", icon: "home", count: waiting },
-    ...(role !== "guardian" ? [{ id: "send" as Tab, label: "Send", icon: "send" as IconName }] : []),
+    ...(role === "owner" ? [{ id: "send" as Tab, label: "Send", icon: "send" as IconName }] : []),
     { id: "approvals", label: "Approvals", icon: "key" },
     { id: "more", label: "More", icon: "more" },
   ];
