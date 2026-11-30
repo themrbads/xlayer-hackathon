@@ -1,0 +1,11 @@
+{
+  "chainId": 1952,
+  "vault": "0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338",
+  "fromBlock": 47564093,
+  "deployTx": "0xac94b804b060efb7fdfe0fad4cf941b965bb380c68759428eef88a3624004dc9",
+  "owner": "0x506586b511deCF50Cdf6Aa01ECa6e7Ce0eb9E95a",
+  "guardian": "0x82B8201534Ff768e0fCa4ec2e7d0547FD54Bce21",
+  "delaySeconds": 120,
+  "dailyCapOKB": "0.02",
+  "note": "Demo vault with throwaway keys and test money. Unaudited."
+}
