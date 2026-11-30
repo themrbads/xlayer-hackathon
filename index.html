@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Latchkey: a crypto vault that makes thieves wait</title>
 <meta name="description" content="Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.">
 <link rel="canonical" href="https://themrbads.github.io/xlayer-hackathon/">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Latchkey">
 <meta property="og:locale" content="en_US">
@@ -27,16 +28,15 @@
 <link rel="manifest" href="./site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,500..900&family=Onest:wght@400..700&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..800&family=Spline+Sans+Mono:wght@400;500;600&display=swap">
 <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")}catch(e){}</script>
-<script>try{var t=localStorage.getItem("lk-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/themrbads/xlayer-hackathon"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this like a bank freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends."}}, {"@type": "Question", "name": "Who holds the keys?", "acceptedAnswer": {"@type": "Answer", "text": "You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key."}}, {"@type": "Question", "name": "What happens if I lose the guardian key?", "acceptedAnswer": {"@type": "Answer", "text": "The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly."}}, {"@type": "Question", "name": "Is it safe to use today?", "acceptedAnswer": {"@type": "Answer", "text": "No. The contract is not audited and the demo runs on the X Layer test network with free test money. Do not put real savings in it."}}, {"@type": "Question", "name": "Which coins does it hold?", "acceptedAnswer": {"@type": "Answer", "text": "The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can."}}, {"@type": "Question", "name": "How does the guardian find out something is waiting?", "acceptedAnswer": {"@type": "Answer", "text": "A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel."}}, {"@type": "Question", "name": "What is the TapeOut circuit rule?", "acceptedAnswer": {"@type": "Answer", "text": "An optional extra check. A vault can name one TapeOut circuit that gets two facts about a send. It can only make the vault stricter, never looser. We tested it on a copy of X Layer mainnet, but it is not live on the test network."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB."}}]}</script>
-  <script type="module" crossorigin src="./assets/main-CYn8cn_7.js"></script>
+  <script type="module" crossorigin src="./assets/main-B15a1LcW.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/tokens-DaPwiVAs.js">
   <link rel="stylesheet" crossorigin href="./assets/tokens-B7ehK9xF.css">
-  <link rel="stylesheet" crossorigin href="./assets/main-Dngx5kPo.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-D1PyDIlF.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -45,22 +45,16 @@
   <div class="top-in">
     <a class="brand" href="./" aria-label="Latchkey home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#14171c"/><rect x="12" y="24" width="40" height="16" rx="8" fill="#2a2f37"/><rect x="26" y="26" width="26" height="12" rx="6" fill="#e8501a"/><circle cx="19" cy="32" r="3" fill="#fbf8f1"/></svg><span>Latchkey</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#how">How it works</a><a href="#attacks">Proof</a><a href="#limits">Limits</a><a href="#demo">Demo</a><a href="#faq">FAQ</a>
+      <a href="#how">How it works</a><a href="#rules">Rules</a><a href="#attacks">Proof</a><a href="#demo">Status</a><a href="#faq">FAQ</a>
     </nav>
     <div class="top-act">
       <a class="status" href="#limits"><i aria-hidden="true"></i>Test network</a>
-      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
-        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
-        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>
-      </button>
       <a class="btn btn-small" href="./app/">Open the app</a>
     </div>
   </div>
 </header>
 
 <main id="main">
-
-<div class="night" id="night">
 
 <section class="stage" id="stage" aria-labelledby="h-hero">
   <div class="floor" aria-hidden="true"></div>
@@ -90,14 +84,14 @@
 
         <!-- the plate, filled in once the latch shuts -->
         <g id="solid">
-          <rect id="plate-fill" x="180" y="165" width="600" height="190" rx="52" fill="#f1ece1" opacity="1"/>
+          <rect id="plate-fill" x="180" y="165" width="600" height="190" rx="52" fill="#eceee9" opacity="1"/>
           <g clip-path="url(#plate-clip)"><rect id="sheen-bar" x="-200" y="150" width="170" height="220" fill="url(#sheen)" opacity="0" transform="skewX(-18)"/></g>
-          <rect id="slot-fill" x="216" y="200" width="528" height="120" rx="60" fill="#0a0b0d" opacity="1"/>
-          <rect id="pocket-fill" x="636" y="212" width="96" height="96" rx="44" fill="#000" opacity="1"/>
+          <rect id="slot-fill" x="216" y="200" width="528" height="120" rx="60" fill="#14171c" opacity="1"/>
+          <rect id="pocket-fill" x="636" y="212" width="96" height="96" rx="44" fill="#05060a" opacity="1"/>
         </g>
 
         <!-- construction lines, drawn in the wake of the light -->
-        <g id="bp" fill="none" stroke="#f1ece1" stroke-width="1" vector-effect="non-scaling-stroke">
+        <g id="bp" fill="none" stroke="#12151a" stroke-width="1" vector-effect="non-scaling-stroke">
           <g class="reg" stroke-opacity=".5">
             <path d="M150 135v-26h26M810 135v-26h-26M150 385v26h26M810 385v26h-26" vector-effect="non-scaling-stroke"/>
           </g>
@@ -122,7 +116,7 @@
           </g>
         </g>
 
-        <g id="labels" class="lbl" fill="#f1ece1">
+        <g id="labels" class="lbl" fill="#12151a">
           <text id="t-hold" x="480" y="100" text-anchor="middle">HOLD <tspan id="hero-clock">23:59:59</tspan></text>
           <text id="t-k1" x="158" y="430" text-anchor="end">KEY 01<tspan class="dim"> · OWNER</tspan></text>
           <text id="t-k2" x="802" y="430" text-anchor="start">KEY 02<tspan class="dim"> · GUARDIAN CANCELS</tspan></text>
@@ -157,12 +151,11 @@
   </div>
 </section>
 
-
 <section class="sec" id="problem" aria-labelledby="h-problem">
   <div class="wrap">
     <div class="head">
-      <p class="no" aria-hidden="true">01</p>
-      <h2 id="h-problem">Crypto cannot be undone, and it goes wrong in <span class="hl">seconds</span>.</h2>
+      <p class="eyebrow">The problem</p>
+      <h2 id="h-problem">Crypto cannot be undone, and it goes wrong in <span class="mk">seconds</span>.</h2>
       <p class="sec-lead">There is no bank to call. These are real people, quoted word for word from public Reddit posts, with usernames left out.</p>
     </div>
 
@@ -197,6 +190,7 @@
     </div>
     <p class="quote-note">Quoted as posted. Usernames removed. Each link opens the original post.</p>
 
+    <div class="evidence-grid">
     <figure class="ruler card" aria-labelledby="ruler-h">
       <figcaption id="ruler-h"><span class="said">Time to loss</span><span class="ruler-note">Where the posters’ own time words fall, from seconds to 24 hours.</span></figcaption>
       <ol class="rl">
@@ -218,17 +212,14 @@
       </div>
       <p class="evidence">Rough keyword counts from one source, not audited statistics. Quotes can include some words cut with &ldquo;&hellip;&rdquo;. Amounts are what the posters said, not checked. Many threads come from hardware-wallet communities, so they show up more often than other kinds.</p>
     </div>
+    </div>
   </div>
 </section>
 
-</div>
-
-<div class="sheet">
-
-<section class="sec" id="how" aria-labelledby="h-how">
+<section class="sec band" id="how" aria-labelledby="h-how">
   <div class="wrap">
     <div class="head">
-      <p class="no" aria-hidden="true">02</p>
+      <p class="eyebrow">How it works</p>
       <h2 id="h-how">People you trust get a fast lane, <span class="dim">and everyone else waits in line.</span></h2>
       <p class="sec-lead">Four steps, in order. The screens are the real app, cropped, from a practice vault on a test network. Anything drawn on top says so.</p>
     </div>
@@ -268,9 +259,9 @@
       </ol>
     </div>
 
+    <div class="subhead"><h3>Look-alikes get caught</h3></div>
     <div class="alike rv">
       <div class="alike-t">
-        <h3>Look-alikes get caught</h3>
         <p>The scammer's address starts and ends like your friend's, so the eye stops there. Latchkey lines both up and marks the part that differs.</p>
         <span class="badge hold"><i></i>Drawn example &middot; addresses made up</span>
       </div>
@@ -281,41 +272,34 @@
       </figure>
     </div>
 
-    <div class="try rv">
-      <div class="try-head"><h3>Try these steps yourself <span>(about 3 minutes)</span></h3><p>The demo vault&rsquo;s keys are throwaway, so there you can look but not act. Steps 2 and 4 need your own practice vault on the test network.</p></div>
-      <div class="tryit">
-        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=people"><span class="k">01</span><b>Look at the saved addresses</b><span class="s">See who is on the fast lane. In the demo vault.</span></a>
-        <a href="./app/?n=1952"><span class="k">02</span><b>Send to a new address</b><span class="s">Make a practice vault, send, and watch it wait 2 minutes.</span></a>
-        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=send"><span class="k">03</span><b>Paste a look-alike</b><span class="s">Copy a saved address, change the middle, paste it. See the warning. In the demo vault.</span></a>
-        <a href="./app/?n=1952"><span class="k">04</span><b>Cancel it as the guardian</b><span class="s">In your own vault, with the guardian wallet. The money stays.</span></a>
-      </div>
-    </div>
   </div>
 </section>
 
 <section class="sec" id="rules" aria-labelledby="h-rules">
   <div class="wrap">
     <div class="head">
-      <p class="no" aria-hidden="true">03</p>
-      <h2 id="h-rules">The contract enforces eight rules, <span class="dim">so nobody has to take our word for it.</span></h2>
+      <p class="eyebrow">The rules</p>
+      <h2 id="h-rules">Eight rules, enforced by the contract.</h2>
+      <p class="sec-lead">So nobody has to take our word for it. Try the first two yourself below, then read all eight.</p>
     </div>
     <div class="try">
-      <form class="ctl" id="tr-form" aria-labelledby="tr-h">
+      <form class="ctl card" id="tr-form" aria-labelledby="tr-h">
+        <p class="label">Try it</p>
         <h3 id="tr-h">Try a send</h3>
-        <label>Pay
+        <label><span class="label">Pay</span>
           <select id="tr-rec">
             <option value="mum">Mum (saved)</option>
             <option value="new">A new address</option>
             <option value="fake">A look-alike of Mum</option>
           </select>
         </label>
-        <label>Amount (USDT)
+        <label><span class="label">Amount (USDT)</span>
           <input id="tr-amt" type="number" min="0" max="100000" step="any" value="120" inputmode="decimal">
         </label>
         <button class="btn btn-primary" type="submit">Send</button>
         <p class="nt">A simulation of the rules, not the live vault. Demo settings: daily cap 500 USDT, wait 2 minutes. Nothing is sent. <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the live demo vault</a>.</p>
       </form>
-      <div class="trace">
+      <div class="trace card">
         <ol id="tr-list">
           <li><span class="d" aria-hidden="true"></span><div><b>Is the address saved?</b><small>rule 1</small></div><span class="v"></span></li>
           <li><span class="d" aria-hidden="true"></span><div><b>Is it inside today&rsquo;s cap?</b><small>rule 2</small></div><span class="v"></span></li>
@@ -345,12 +329,12 @@
   </div>
 </section>
 
-<section class="sec" id="attacks" aria-labelledby="h-attacks">
+<section class="sec band" id="attacks" aria-labelledby="h-attacks">
   <div class="wrap">
     <div class="head">
-      <p class="no" aria-hidden="true">04</p>
+      <p class="eyebrow">Proof</p>
       <h2 id="h-attacks">Three attacks, <span class="dim">played against the vault in our tests.</span></h2>
-      <p class="sec-lead">Each card is an automated test that plays an attack against the vault and checks that the money stays. The contract has 41 tests in all, and seven of them are attacks. Below the cards: one attack replayed step by step, the real test run, and what none of it proves.</p>
+      <p class="sec-lead">Each card is an automated test that plays an attack against the vault and checks that the money stays. The contract has 41 tests in all, and seven of them are attacks. Below: one attack replayed step by step, the real test run, and what none of it proves.</p>
     </div>
     <div class="attacks">
 <article class="card atk">
@@ -376,7 +360,7 @@
         <p>A thief holds the owner key. Press the button to play the test step by step. The money in the vault never changes.</p>
       </div>
       <div class="pf-replay" data-replay>
-        <div class="pf-vault">
+        <div class="pf-vault card">
           <small>Stolen owner key</small>
           <div class="pf-amt" aria-label="5,000 USDT in the vault">5,000<i>USDT</i></div>
           <div class="pf-st" data-st aria-live="polite"><span class="ok">In the vault: 5,000 USDT</span><span class="ok">Safe at the end</span></div>
@@ -415,7 +399,7 @@
           <span class="more">… and 34 more tests: setup, saved addresses, the waiting line, approvals, freeze, settings, the TapeOut rule. Not shown here, all passing.</span>
           <span class="sum">41 passing (7s) · <a href="https://github.com/themrbads/xlayer-hackathon/blob/210bc7429c9e1c61bcc5501027e171e0a8fee33a/contracts/test/Latchkey.test.js" target="_blank" rel="noopener noreferrer">open the test file ↗</a></span>
         </div>
-        <div class="pf-card" role="group" aria-labelledby="pf-card-h">
+        <div class="pf-card card" role="group" aria-labelledby="pf-card-h">
           <div class="h"><b id="pf-card-h">Demo vault</b><span class="chip chip-hold">Test network · unaudited</span></div>
           <dl>
             <dt>Address</dt><dd><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span> <button class="pf-copy" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" aria-label="Copy the demo vault address">Copy</button></dd>
@@ -439,13 +423,13 @@
 
 <section class="sec" id="demo" aria-labelledby="h-demo">
   <div class="wrap">
-    <div class="head head-c">
-      <p class="no" aria-hidden="true">05</p>
+    <div class="head">
+      <p class="eyebrow">Where it stands</p>
       <h2 id="h-demo">What runs today, <span class="dim">and what does not yet.</span></h2>
       <p class="sec-lead">We say plainly which parts run today. Judges and users should not have to guess.</p>
     </div>
     <div class="stack">
-      <div class="chain rv" id="chain" data-rpc="https://testrpc.xlayer.tech/terigon" data-vault="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" hidden>
+      <div class="chain card rv" id="chain" data-rpc="https://testrpc.xlayer.tech/terigon" data-vault="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" hidden>
         <p class="hd"><i class="pulse" aria-hidden="true"></i><span id="ch-when">Reading the X Layer test network</span></p>
         <div class="nums">
           <div><small>latest block</small><b id="ch-block">–</b></div>
@@ -456,20 +440,8 @@
         <p class="state" id="ch-state"></p>
       </div>
 
-      <div class="demo-bar rv">
-        <div>
-          <p class="k">Demo vault on the X Layer test network (chain 1952)</p>
-          <p class="addr mono" id="demo-addr">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</p>
-          <p class="fine">Throwaway keys and free test money. Open it, look around, then make your own.</p>
-        </div>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the demo vault</a>
-          <button class="btn btn-ghost" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">Copy address</button>
-        </div>
-      </div>
-
       <div class="duo">
-        <section class="ledger rv" aria-labelledby="h-ledger">
+        <section class="ledger card rv" aria-labelledby="h-ledger">
           <div class="lt"><h3 id="h-ledger">What is live</h3><span>updated <time datetime="2026-11-30">30 Nov 2026</time></span></div>
           <div class="grp">
             <h4>Live</h4>
@@ -496,7 +468,7 @@
           <p class="lt-note">Each date is when that row was last changed or checked.</p>
         </section>
 
-        <aside class="recpt rv" style="--d:.08s" aria-labelledby="h-recpt">
+        <aside class="recpt card rv" style="--d:.08s" aria-labelledby="h-recpt">
           <h3 id="h-recpt">TapeOut circuit rule</h3>
           <dl>
             <div class="ln"><dt>Where it ran</dt><dd>copy of X Layer mainnet</dd></div>
@@ -509,7 +481,7 @@
         </aside>
       </div>
 
-      <section class="log rv" aria-labelledby="h-log">
+      <section class="log card rv" aria-labelledby="h-log">
         <h3 id="h-log">What changed</h3>
         <ol class="clog">
           <li><time datetime="2026-11-30">30 Nov 2026</time><div><b>Landing page and app screens redesigned</b><p>New hero, new app look, a design system page.</p></div></li>
@@ -530,15 +502,17 @@
   </div>
 </section>
 
-<section class="sec" id="who" aria-labelledby="h-who">
-  <div class="wrap two">
+<section class="sec band" id="who" aria-labelledby="h-who">
+  <div class="wrap">
+    <div class="head"><p class="eyebrow">Who it is for</p><h2>Who it is for, <span class="dim">and how it could earn.</span></h2></div>
+    <div class="two">
     <article class="card">
-      <p class="eyebrow">Who it is for</p>
+      <p class="label">The people</p>
       <h3 id="h-who">People who hold their own crypto</h3>
       <p>The Reddit threads we read were full of people who lost money with no way back, including some who used a hardware wallet. Small teams and families who share funds are a second group. We have not measured that group.</p>
     </article>
     <article class="card">
-      <p class="eyebrow">How it could earn</p>
+      <p class="label">The business</p>
       <h3>Ideas, not results</h3>
       <p class="assume"><strong>Assumption.</strong> We have no users and no pricing evidence yet.</p>
       <ul class="plain">
@@ -547,14 +521,20 @@
         <li>A kit for wallets and exchanges that want to add it.</li>
       </ul>
     </article>
+    </div>
   </div>
 </section>
 
-<section class="sec" id="limits" aria-labelledby="h-limits" style="padding-top:0">
+<section class="sec" id="faq" aria-labelledby="h-faq">
   <div class="wrap">
-    <div class="limits">
-      <p class="tag tag-warn">Read this first</p>
-      <h2 id="h-limits" style="font-size:clamp(26px,3.4vw,40px)">What Latchkey does not do</h2>
+    <div class="head">
+      <p class="eyebrow">Before you rely on it</p>
+      <h2 id="h-faq">Limits, <span class="dim">and questions people ask.</span></h2>
+    </div>
+    <div class="faq-grid">
+      <div class="limits" id="limits">
+        <p class="tag-warn">Read this first</p>
+        <h3>What Latchkey does not do</h3>
       <ul>
         <li><strong>It is not audited.</strong> An audit is a paid expert review. Until then, do not put real savings in it.</li>
         <li><strong>It holds the native coin and standard tokens only.</strong> No NFTs.</li>
@@ -562,16 +542,7 @@
         <li><strong>If a thief gets both keys, it cannot help.</strong></li>
         <li><strong>The demo uses test money on a test network.</strong></li>
       </ul>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="faq" aria-labelledby="h-faq" style="padding-top:0">
-  <div class="wrap faq-wrap">
-    <div class="head head-c">
-      <p class="no" aria-hidden="true">06</p>
-      <h2 id="h-faq">Questions <span class="dim">people ask.</span></h2>
-    </div>
+      </div>
     <div class="faq">
 <details><summary>Is this like a bank freeze?</summary><p>Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends.</p></details>
 <details><summary>Who holds the keys?</summary><p>You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key.</p></details>
@@ -582,22 +553,40 @@
 <details><summary>What is the TapeOut circuit rule?</summary><p>An optional extra check. A vault can name one TapeOut circuit that gets two facts about a send. It can only make the vault stricter, never looser. We tested it on a copy of X Layer mainnet, but it is not live on the test network.</p></details>
 <details><summary>Does it cost anything?</summary><p>The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB.</p></details>
     </div>
+    </div>
   </div>
 </section>
 
-<div class="wrap final-wrap">
-  <section class="final" aria-labelledby="h-final">
-    <h2 id="h-final">See the wait <span class="dim">for yourself.</span></h2>
-    <p class="sec-lead">Open the demo vault, or make your own with free test money. It takes a few minutes.</p>
-    <div class="cta-row cta-center">
-      <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Try the demo vault</a>
-      <a class="btn btn-ghost" href="./app/">Create your own vault</a>
+<section class="sec band" id="try" aria-labelledby="h-final">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Try it</p>
+      <h2 id="h-final">See the wait <span class="dim">for yourself.</span></h2>
+      <p class="sec-lead">About three minutes. The demo vault&rsquo;s keys are throwaway, so there you can look but not act. Steps 2 and 4 need your own practice vault on the test network, made with free test money.</p>
     </div>
-    <p class="trust"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>.</p>
-  </section>
-</div>
+    <div class="try-end">
+      <div class="tryit rv">
+        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=people"><span class="k">01</span><b>Look at the saved addresses</b><span class="s">See who is on the fast lane. In the demo vault.</span></a>
+        <a href="./app/?n=1952"><span class="k">02</span><b>Send to a new address</b><span class="s">Make a practice vault, send, and watch it wait 2 minutes.</span></a>
+        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=send"><span class="k">03</span><b>Paste a look-alike</b><span class="s">Copy a saved address, change the middle, paste it. See the warning. In the demo vault.</span></a>
+        <a href="./app/?n=1952"><span class="k">04</span><b>Cancel it as the guardian</b><span class="s">In your own vault, with the guardian wallet. The money stays.</span></a>
+      </div>
+      <div class="demo-bar card rv">
+        <div>
+          <p class="k">Demo vault on the X Layer test network (chain 1952)</p>
+          <p class="addr mono" id="demo-addr">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</p>
+          <p class="fine">Throwaway keys and free test money. Open it, look around, then make your own.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the demo vault</a>
+          <button class="btn btn-ghost" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">Copy address</button>
+        </div>
+      </div>
+      <p class="trust"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>.</p>
+    </div>
+  </div>
+</section>
 
-</div>
 </main>
 
 <footer class="foot sheet-foot">
