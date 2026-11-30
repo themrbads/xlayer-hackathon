@@ -2,7 +2,7 @@
    a plate, and an orange bolt that slides in. */
 .stage {
   --st-bg: #ffffff; --st-ink: #12151a; --st-dim: #5a5f67; --st-hot: #e8501a; --st-hot-hi: #ff6a33;
-  --font-wide: "Anybody", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-wide: var(--font-display);
   position: relative; isolation: isolate; overflow: hidden; color: var(--st-ink); background: var(--st-bg);
   min-height: min(100svh, 940px); display: flex; flex-direction: column; justify-content: center;
   padding-block: 40px 108px;
@@ -35,7 +35,7 @@
 /* the words */
 .stage-copy { display: grid; justify-items: center; text-align: center; gap: clamp(10px, 2vh, 18px); max-width: 980px; }
 .kicker { font: 500 15px/1.3 var(--font-ui); color: var(--st-dim); }
-.stage h1 { font-family: var(--font-wide); font-stretch: 118%; font-weight: 800; font-size: clamp(23px, 6vw, 66px); line-height: 1; letter-spacing: -.03em; color: var(--st-ink); }
+.stage h1 { font-family: var(--font-wide); font-weight: 700; font-size: clamp(28px, 7.4vw, 84px); line-height: 1.02; letter-spacing: -.03em; color: var(--st-ink); }
 .stage h1 .ln { display: block; white-space: nowrap; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
 .stage h1 .ln > span { display: block; }
 .stage h1 em { font-style: normal; color: var(--st-hot); }
