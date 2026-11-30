@@ -2,6 +2,7 @@
 import "./hero";
 import "./trace";
 import "./replay";
+import "./chainstrip";
 
 // Links shared before the landing page existed (/?v=...&n=...) opened the app: keep them working.
 if (new URLSearchParams(location.search).has("v")) location.replace(`./app/${location.search}`);
