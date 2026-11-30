@@ -126,9 +126,4 @@ function boot(stage: HTMLElement, svg: SVGSVGElement) {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) { t0 = performance.now() - current * 1000; } run(); });
     document.getElementById("replay")?.addEventListener("click", () => { clockFrom = 0; t0 = performance.now(); run(); });
   }
-
-  // the header turns dark while the night (hero and problem section) is under it
-  const top = document.querySelector(".top");
-  new IntersectionObserver(([e]) => top?.classList.toggle("on-stage", e.isIntersecting), { rootMargin: "-62px 0px 0px 0px" }).observe(document.getElementById("night") ?? stage);
-  top?.classList.add("on-stage");
 }

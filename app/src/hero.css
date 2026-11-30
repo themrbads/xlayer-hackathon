@@ -1,25 +1,25 @@
-/* Hero stage. Always dark, whatever the page theme: it is a lit room, and the light is the point.
-   Colours here are the stage's own: ink black, warm white, and the latch orange turned up. */
+/* Hero stage, on the same white as the rest of the page. The scene is a drawing: ink lines on white,
+   a plate, and an orange bolt that slides in. */
 .stage {
-  --st-bg: #07080a; --st-ink: #f1ece1; --st-dim: rgba(241, 236, 225, .58); --st-hot: #ff5a1f; --st-hot-hi: #ff7a3f;
+  --st-bg: #ffffff; --st-ink: #12151a; --st-dim: #5a5f67; --st-hot: #e8501a; --st-hot-hi: #ff6a33;
   --font-wide: "Anybody", "Archivo", "Helvetica Neue", Arial, sans-serif;
   position: relative; isolation: isolate; overflow: hidden; color: var(--st-ink); background: var(--st-bg);
   min-height: min(100svh, 940px); display: flex; flex-direction: column; justify-content: center;
-  padding-block: 88px 108px;
+  padding-block: 40px 108px;
 }
 .stage a { color: inherit; }
 
 /* the room: a perspective floor that drifts toward you, and a warm haze that follows the light */
 .floor { position: absolute; z-index: -3; left: -30%; right: -30%; bottom: 0; height: 64%; pointer-events: none;
-  background-image: linear-gradient(rgba(241, 236, 225, .075) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 236, 225, .075) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(18, 21, 26, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(18, 21, 26, .06) 1px, transparent 1px);
   background-size: 76px 76px; background-position: center calc(var(--cam, 0) * 76px);
   transform: perspective(560px) rotateX(63deg); transform-origin: 50% 100%;
   -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 82%); mask-image: linear-gradient(to top, #000 0%, transparent 82%); }
 .haze { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: var(--haze, 0);
-  background: radial-gradient(46% 38% at 50% 40%, rgba(255, 90, 31, .26), transparent 72%), radial-gradient(90% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, .75)); }
+  background: radial-gradient(46% 38% at 50% 40%, rgba(232, 80, 26, .14), transparent 72%); }
 .curtain { position: absolute; z-index: -1; top: 0; bottom: 0; left: var(--pocket-x, 50%); width: 2px; transform: translateX(-50%); opacity: 0; pointer-events: none;
-  background: linear-gradient(transparent, rgba(255, 150, 100, .95) 28%, #fff 50%, rgba(255, 150, 100, .95) 72%, transparent);
-  box-shadow: 0 0 36px 8px rgba(255, 90, 31, .55); }
+  background: linear-gradient(transparent, rgba(232, 80, 26, .6) 28%, #e8501a 50%, rgba(232, 80, 26, .6) 72%, transparent);
+  box-shadow: 0 0 30px 6px rgba(232, 80, 26, .35); }
 
 .stage-in { display: grid; justify-items: center; gap: clamp(8px, 2.4vh, 28px); }
 
@@ -38,22 +38,24 @@
 .stage h1 { font-family: var(--font-wide); font-stretch: 118%; font-weight: 800; font-size: clamp(23px, 6vw, 66px); line-height: 1; letter-spacing: -.03em; color: var(--st-ink); }
 .stage h1 .ln { display: block; white-space: nowrap; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
 .stage h1 .ln > span { display: block; }
-.stage h1 em { font-style: normal; color: var(--st-hot); text-shadow: 0 0 .5em rgba(255, 90, 31, .55), 0 0 1.6em rgba(255, 90, 31, .35); }
+.stage h1 em { font-style: normal; color: var(--st-hot); }
 .stage .lead { max-width: 52ch; margin: 0; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.5; color: var(--st-dim); }
 .stage .cta-row { justify-content: center; margin-top: 6px; }
-.btn-hot, .btn-line { min-height: 52px; border-radius: 999px; padding: 0 26px; font-weight: 600; }
-.btn-hot { background: var(--st-hot); color: #160a04; border-color: transparent; box-shadow: 0 0 0 0 rgba(255, 90, 31, .5), 0 10px 30px -10px rgba(255, 90, 31, .7); }
-.btn-hot:hover { color: #160a04; background: var(--st-hot-hi); transform: translateY(-1px); box-shadow: 0 0 0 6px rgba(255, 90, 31, .18), 0 14px 36px -10px rgba(255, 90, 31, .85); }
-.btn-line { background: transparent; color: var(--st-ink); border: 1px solid rgba(241, 236, 225, .32); }
-.btn-line:hover { color: var(--st-ink); border-color: var(--st-ink); background: rgba(241, 236, 225, .07); }
+.btn-hot, .btn-line { min-height: 52px; border-radius: 12px; padding: 0 26px; font-weight: 600; }
+.btn-hot { background: #d9440f; color: #fff; border-color: transparent; box-shadow: 0 1px 2px rgba(18, 21, 26, .2), 0 10px 24px -12px rgba(232, 80, 26, .7); }
+.stage .btn-hot, .stage .btn-hot:hover { color: #fff; }
+.btn-hot:hover { background: #c43c0a; transform: translateY(-1px); }
+.btn-line { background: #fff; color: var(--st-ink); border: 1px solid var(--p-line-2); }
+.stage .btn-line, .stage .btn-line:hover { color: var(--st-ink); }
+.btn-line:hover { border-color: var(--st-ink); }
 .stage :focus-visible { outline: 2px solid var(--st-hot-hi); outline-offset: 3px; box-shadow: none; }
 
-.stage-foot { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px 22px; margin-inline: auto;
-  font: 500 12px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--st-dim); border-top: 1px solid rgba(241, 236, 225, .1); }
+.stage-foot { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px 22px; margin-inline: auto;
+  font: 500 12px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--st-dim); border-top: 1px solid var(--p-line); }
 .stage-foot .trust { margin: 0; font: inherit; color: inherit; display: flex; flex-wrap: wrap; gap: 2px 14px; }
 @media (min-width: 641px) { .stage-foot .trust { gap: 2px 0; } .stage-foot .trust span + span::before { content: "·"; margin-inline: 14px; opacity: .55; } }
 .stage-foot .trust strong { color: var(--st-ink); font-weight: 500; }
-.stage-foot a { text-decoration-color: rgba(241, 236, 225, .35); }
+.stage-foot a { text-decoration-color: rgba(18, 21, 26, .3); }
 .replay { all: unset; cursor: pointer; font: inherit; letter-spacing: .14em; text-transform: uppercase; padding: 6px 2px; color: var(--st-dim); }
 .replay:hover { color: var(--st-ink); }
 .replay:focus-visible { outline: 2px solid var(--st-hot-hi); outline-offset: 3px; }
@@ -66,16 +68,8 @@
 .stage.free h1 .ln { overflow: visible; }
 .anim .stage:not(.s-f) .stage-foot { pointer-events: none; }
 
-/* the floating menu turns dark while the stage is on screen */
-.top.on-stage .top-in { background: rgba(14, 15, 18, .62); border-color: rgba(241, 236, 225, .14); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
-.top.on-stage .brand, .top.on-stage .nav a, .top.on-stage .theme { color: #f1ece1; }
-.top.on-stage .nav a { opacity: .74; } .top.on-stage .nav a:hover { opacity: 1; background: rgba(241, 236, 225, .1); }
-.top.on-stage .status { color: #ffb08e; } .top.on-stage .status:hover { color: #f1ece1; background: rgba(241, 236, 225, .1); }
-.top.on-stage .theme:hover { background: rgba(241, 236, 225, .1); }
-.top.on-stage .btn-small { background: #f1ece1; color: #14110e; }
-
 @media (max-width: 640px) {
-  .stage { min-height: 0; padding-block: 84px 132px; }
+  .stage { min-height: 0; padding-block: 32px 132px; }
   .art { width: 100%; }
   .lbl { display: none; }
   .hold-chip { display: block; }
