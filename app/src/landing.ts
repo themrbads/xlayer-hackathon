@@ -58,3 +58,41 @@ if (steps) {
   steps.classList.add("on");
   open(0);
 }
+
+// Problem section: tabs pick the problem. Without script all three panes stay in view, one under the other.
+const probs = document.getElementById("probs");
+if (probs) {
+  const panes = [...probs.querySelectorAll<HTMLElement>(".pane")];
+  const list = document.createElement("div");
+  list.className = "tabs";
+  list.setAttribute("role", "tablist");
+  list.setAttribute("aria-label", "Three ways it goes wrong");
+  const tabs = panes.map((pane, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.id = `t-${pane.id}`;
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-controls", pane.id);
+    b.textContent = pane.getAttribute("aria-label") ?? "";
+    pane.setAttribute("role", "tabpanel");
+    pane.setAttribute("aria-labelledby", b.id);
+    b.addEventListener("click", () => pick(i));
+    b.addEventListener("keydown", (e) => {
+      const to = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i + tabs.length - 1) % tabs.length : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      pick(to);
+      tabs[to].focus();
+    });
+    list.append(b);
+    return b;
+  });
+  function pick(n: number) {
+    tabs.forEach((b, i) => { b.setAttribute("aria-selected", String(i === n)); b.tabIndex = i === n ? 0 : -1; });
+    panes.forEach((p, i) => p.classList.toggle("on", i === n));
+  }
+  pick(0);
+  panes.forEach((p) => p.removeAttribute("aria-label"));
+  probs.prepend(list);
+  probs.classList.add("js");
+}
