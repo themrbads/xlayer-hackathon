@@ -157,7 +157,7 @@
 <div class="sheet">
 
 <div class="wrap">
-  <div class="strip rv" aria-label="Facts about this build">
+  <div class="strip" aria-label="Facts about this build">
     <div><b>41</b><span>automated contract tests, including the three attacks</span></div>
     <div><b>2 keys</b><span>owner and guardian. We never hold either</span></div>
     <div><b>24 h</b><span>default wait for anything unusual (2 min in the demo)</span></div>
@@ -168,46 +168,46 @@
 <section class="sec" id="problem" aria-labelledby="h-problem">
   <div class="wrap">
     <div class="head">
-      <p class="tag rv">The problem</p>
-      <h2 id="h-problem" data-split>Crypto cannot be undone. <span class="dim">Three ways it goes wrong in seconds.</span></h2>
-      <p class="sec-lead rv">There is no bank to call. These are real people, quoted word for word from public Reddit posts, with usernames left out.</p>
+      <p class="no" aria-hidden="true">01</p>
+      <h2 id="h-problem">Crypto cannot be undone, <span class="dim">and here are three ways it goes wrong in seconds.</span></h2>
+      <p class="sec-lead">There is no bank to call. These are real people, quoted word for word from public Reddit posts, with usernames left out.</p>
     </div>
     <div class="probs">
-<article class="card prob rv" style="--d:0.00s">
-  <span class="idx" aria-hidden="true">01</span><h3>Wallet drain</h3><p>A thief gets the key, or tricks the owner into one bad action, and sends everything out in a single go.</p>
+<article class="card prob">
+  <h3>Wallet drain</h3><p>A thief gets the key, or tricks the owner into one bad action, and sends everything out in a single go.</p>
   <p class="said">In their words, on Reddit</p>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/"><p>“The "ledger security officer" said he was securing my account and sent me an email to put in my passphrase. … Seconds later my account was 100% drained and the phone line disconnected.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Feb 2026</figcaption></figure>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/"><p>“I tried to transfer all my crypto back to my exchange but it was too late, they drained my account within five minutes.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1v0hr5m/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Jul 2026</figcaption></figure>
   <p class="answer"><b>Latchkey:</b> only saved addresses get fast money, up to a daily cap. The rest waits.</p>
 </article>
-<article class="card prob rv" style="--d:0.09s">
-  <span class="idx" aria-hidden="true">02</span><h3>Bad approval</h3><p>You tap “approve” on a fake site. That lets a scammer take your tokens later, often with no limit.</p>
+<article class="card prob">
+  <h3>Bad approval</h3><p>You tap “approve” on a fake site. That lets a scammer take your tokens later, often with no limit.</p>
   <p class="said">In their words, on Reddit</p>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/Metamask/comments/10w501g/"><p>“I connected to the site and approved some "approval" transaction after which all my AVAX was gone. … If I had been forewarned by Metamask that the "approval" transaction was actually taking all my AVAX, I would not have allowed the transaction to happen.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/Metamask/comments/10w501g/" target="_blank" rel="noopener noreferrer nofollow">r/Metamask</a> · Feb 2023</figcaption></figure>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/"><p>“He first sent me 1 USDT and asked for a small test send to make it look real. The moment my 400 USDT arrived, his contract drained it within seconds.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/" target="_blank" rel="noopener noreferrer nofollow">r/CryptoHelp</a> · Nov 2026</figcaption></figure>
   <p class="answer"><b>Latchkey:</b> unlimited approvals are refused. Every approval has a maximum and an end date.</p>
 </article>
-<article class="card prob rv" style="--d:0.18s">
-  <span class="idx" aria-hidden="true">03</span><h3>Look-alike address</h3><p>A scammer sends a tiny payment from an address that starts and ends like one you use. Later you copy it from your history.</p>
+<article class="card prob">
+  <h3>Look-alike address</h3><p>A scammer sends a tiny payment from an address that starts and ends like one you use. Later you copy it from your history.</p>
   <p class="said">In their words, on Reddit</p>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/"><p>“I copy/pasted the recipient address (ERC20) from a previous transaction. The pasted address that then appeared was similar to the desired one but different in the middle. I didn't notice because the first and last 4 chars are the same, and sent it.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · May 2025</figcaption></figure>
 <figure class="quote"><blockquote cite="https://www.reddit.com/r/ledgerwallet/comments/18254ft/"><p>“Few minutes pass, no money to my other wallet. I start looking into it. The address I copied from the Ledger app, is not created by me.”</p></blockquote><figcaption><a href="https://www.reddit.com/r/ledgerwallet/comments/18254ft/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet</a> · Nov 2023</figcaption></figure>
   <p class="answer"><b>Latchkey:</b> a new address is not saved, so the payment waits. The app also shows both addresses side by side.</p>
 </article>
     </div>
-    <p class="evidence rv">Where this comes from: we read 1,172 Reddit threads. About 465 described a real incident, and in about 323 of those the money was not recovered. These are rough keyword counts from one source, not audited statistics. Quotes can include some words cut with &ldquo;&hellip;&rdquo;. Amounts are what the posters said, not checked. Many threads come from hardware-wallet communities, so they show up more often than other kinds.</p>
+    <p class="evidence">Where this comes from: we read 1,172 Reddit threads. About 465 described a real incident, and in about 323 of those the money was not recovered. These are rough keyword counts from one source, not audited statistics. Quotes can include some words cut with &ldquo;&hellip;&rdquo;. Amounts are what the posters said, not checked. Many threads come from hardware-wallet communities, so they show up more often than other kinds.</p>
   </div>
 </section>
 
 <section class="sec" id="how" aria-labelledby="h-how">
   <div class="wrap">
     <div class="head">
-      <p class="tag rv">How it works</p>
-      <h2 id="h-how" data-split>A fast lane for people you trust. <span class="dim">A waiting line for everything else.</span></h2>
-      <p class="sec-lead rv">Small pieces of the real screens are below. Names and addresses in them are made up.</p>
+      <p class="no" aria-hidden="true">02</p>
+      <h2 id="h-how">People you trust get a fast lane, <span class="dim">and everyone else waits in line.</span></h2>
+      <p class="sec-lead">Small pieces of the real screens are below. Names and addresses in them are made up.</p>
     </div>
-    <div class="bento">
-      <article class="card bt bt-3 rv">
+    <div class="bento rv">
+      <article class="card bt bt-3">
         <div class="ui-wrap"><div class="ui" aria-hidden="true">
           <div class="ui-row"><span class="av">M</span><div><b>Mum</b><span class="mono">0x3f2a&hellip;9c1d</span></div><span class="chip chip-safe">Fast lane</span></div>
           <div class="ui-row"><span class="av">R</span><div><b>Rent</b><span class="mono">0xa81c&hellip;44be</span></div><span class="chip chip-safe">Fast lane</span></div>
@@ -215,14 +215,14 @@
         </div></div>
         <div><h3>Save the people you pay</h3><p>List your regular addresses and set a daily cap. Money to a saved address, within the cap, goes right away. A new address only counts as saved after the waiting time.</p><p class="ill">Illustration</p></div>
       </article>
-      <article class="card bt bt-3 rv" style="--d:.08s">
+      <article class="card bt bt-3">
         <div class="ui-wrap"><div class="ring-ui" aria-hidden="true">
           <div class="ring"><svg viewBox="0 0 160 160"><circle class="tr" cx="80" cy="80" r="70"/><circle class="pr" cx="80" cy="80" r="70"/></svg><div class="in"><span>Held for</span><b data-count>23:59:59</b></div></div>
           <p class="ring-line"><b>500 USDT</b> to 0x77d0&hellip;e5a2 <span class="chip chip-hold">Waiting</span></p>
         </div></div>
         <div><h3>Everything else waits</h3><p>A new address, a big amount or a new approval goes into a waiting line. The wait is 24 hours by default and 2 minutes in our demo.</p><p class="ill">Illustration</p></div>
       </article>
-      <article class="card bt bt-2 rv">
+      <article class="card bt bt-2">
         <div class="ui-wrap"><div class="phone" aria-hidden="true">
           <div class="bar"><i></i>Latchkey &middot; now</div>
           <p>A send of <b>500 USDT</b> to a new address is waiting.</p>
@@ -230,14 +230,14 @@
         </div></div>
         <div><h3>A second key can stop it</h3><p>The guardian gets a Telegram message and can cancel from a phone.</p><p class="ill">Illustration</p></div>
       </article>
-      <article class="card bt bt-2 rv" style="--d:.08s">
+      <article class="card bt bt-2">
         <div class="ui-wrap"><div class="freeze-ui" aria-hidden="true">
           <div class="sw"><div><b>Frozen</b><span>Nothing can leave</span></div><span class="toggle"></span></div>
           <div class="need"><span class="keys"><i>1</i><i>2</i></span>Unfreezing needs both keys</div>
         </div></div>
         <div><h3>Freeze with one tap</h3><p>Either key freezes everything. A thief with one key cannot unfreeze it.</p><p class="ill">Illustration</p></div>
       </article>
-      <article class="card bt bt-2 rv" style="--d:.16s">
+      <article class="card bt bt-2">
         <div class="ui-wrap"><div class="cmp" aria-hidden="true">
           <div class="a"><small>Your friend</small><code>3f2a 91c4 <em>7e40 d95a 62f1</em> a7d8 9c1d</code></div>
           <div class="a"><small>Looks the same</small><code>3f2a 91c4 <em>2b7e 08f3 e6a1</em> a7d8 9c1d</code></div>
@@ -251,8 +251,8 @@
 <section class="sec" id="rules" aria-labelledby="h-rules">
   <div class="wrap">
     <div class="head">
-      <p class="tag rv">The rules inside the vault</p>
-      <h2 id="h-rules" data-split>Eight rules. <span class="dim">Each one is checked by the contract, not by us.</span></h2>
+      <p class="no" aria-hidden="true">03</p>
+      <h2 id="h-rules">The contract enforces eight rules, <span class="dim">so nobody has to take our word for it.</span></h2>
     </div>
     <div class="decide">
 <figure class="diagram">
@@ -294,14 +294,14 @@
       <figcaption>Figure. The one decision the vault makes on every send.</figcaption>
     </figure>
       <dl class="rules">
-<div class="rule rv" style="--d:0.00s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></span><dt>Saved addresses</dt><dd>A new address becomes usable only after the waiting time. Either key can remove one.</dd></div>
-<div class="rule rv" style="--d:0.07s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></span><dt>Daily cap per coin</dt><dd>The most that can leave quickly each day. It resets at midnight UTC.</dd></div>
-<div class="rule rv" style="--d:0.00s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span><dt>Safe approvals</dt><dd>Every approval has a maximum and an end date. Unlimited is refused.</dd></div>
-<div class="rule rv" style="--d:0.07s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></span><dt>Waiting line</dt><dd>Anything unusual waits. Either key can cancel. After the wait anyone can run it, for 7 days.</dd></div>
-<div class="rule rv" style="--d:0.00s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span><dt>Freeze</dt><dd>Either key freezes the vault in one step. Unfreezing needs both keys.</dd></div>
-<div class="rule rv" style="--d:0.07s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></span><dt>Rule changes wait too</dt><dd>Raising the cap or changing the guardian goes through the waiting line. Making things stricter is instant.</dd></div>
-<div class="rule rv" style="--d:0.00s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19l2-5L17 4l3 3L10 17z"/><path d="M4 4l16 16"/></svg></span><dt>No signature spending</dt><dd>Some scams get you to sign a message that spends money later. The vault does not accept such signatures.</dd></div>
-<div class="rule rv" style="--d:0.07s"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h5M3 15h5M8 6h5a6 6 0 0 1 0 12H8z"/><circle cx="20.5" cy="12" r="1.2"/></svg></span><dt>Optional TapeOut circuit</dt><dd>One circuit can add a check on fast sends. It can only make the vault stricter. If it fails, sends wait.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></svg></span><dt>Saved addresses</dt><dd>A new address becomes usable only after the waiting time. Either key can remove one.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/></svg></span><dt>Daily cap per coin</dt><dd>The most that can leave quickly each day. It resets at midnight UTC.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></span><dt>Safe approvals</dt><dd>Every approval has a maximum and an end date. Unlimited is refused.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg></span><dt>Waiting line</dt><dd>Anything unusual waits. Either key can cancel. After the wait anyone can run it, for 7 days.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/></svg></span><dt>Freeze</dt><dd>Either key freezes the vault in one step. Unfreezing needs both keys.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg></span><dt>Rule changes wait too</dt><dd>Raising the cap or changing the guardian goes through the waiting line. Making things stricter is instant.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19l2-5L17 4l3 3L10 17z"/><path d="M4 4l16 16"/></svg></span><dt>No signature spending</dt><dd>Some scams get you to sign a message that spends money later. The vault does not accept such signatures.</dd></div>
+<div class="rule"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h5M3 15h5M8 6h5a6 6 0 0 1 0 12H8z"/><circle cx="20.5" cy="12" r="1.2"/></svg></span><dt>Optional TapeOut circuit</dt><dd>One circuit can add a check on fast sends. It can only make the vault stricter. If it fails, sends wait.</dd></div>
       </dl>
     </div>
   </div>
@@ -310,29 +310,29 @@
 <section class="sec" id="attacks" aria-labelledby="h-attacks">
   <div class="wrap">
     <div class="head">
-      <p class="tag rv">Proof, from our tests</p>
-      <h2 id="h-attacks" data-split>The three attacks, <span class="dim">and where each one stops.</span></h2>
-      <p class="sec-lead rv">Each card is an automated test that plays an attack against the vault and checks that the money stays. The contract has 41 tests in all, and seven of them are attacks. Below the cards: one attack replayed step by step, the real test run, and what none of it proves.</p>
+      <p class="no" aria-hidden="true">04</p>
+      <h2 id="h-attacks">Three attacks, <span class="dim">played against the vault in our tests.</span></h2>
+      <p class="sec-lead">Each card is an automated test that plays an attack against the vault and checks that the money stays. The contract has 41 tests in all, and seven of them are attacks. Below the cards: one attack replayed step by step, the real test run, and what none of it proves.</p>
     </div>
     <div class="attacks">
-<article class="card atk rv" style="--d:0.00s">
+<article class="card atk">
 <blockquote class="atk-q" cite="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/"><p>“I didn't notice because the first and last 4 chars are the same”</p><a href="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet · May 2025</a></blockquote>
 <h3>Look-alike address</h3>
 <dl><div><dt>The thief tries</dt><dd>You copy an address that looks like a friend’s. The middle is different.</dd></div><div><dt>Latchkey does</dt><dd>The address is not saved, so the send waits. The guardian sees “500 USDT to a new address” and cancels.</dd></div></dl>
 <p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: look-alike address</span></p></article>
-<article class="card atk rv" style="--d:0.09s">
+<article class="card atk">
 <blockquote class="atk-q" cite="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/"><p>“The moment my 400 USDT arrived, his contract drained it within seconds.”</p><a href="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/" target="_blank" rel="noopener noreferrer nofollow">r/CryptoHelp · Nov 2026</a></blockquote>
 <h3>Drainer approval</h3>
 <dl><div><dt>The thief tries</dt><dd>A fake site asks for unlimited spending on your tokens.</dd></div><div><dt>Latchkey does</dt><dd>Unlimited is refused. A limited approval needs a maximum and an end date, and it counts against the daily cap.</dd></div></dl>
 <p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: drainer approval</span></p></article>
-<article class="card atk rv" style="--d:0.18s">
+<article class="card atk">
 <blockquote class="atk-q" cite="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/"><p>“Seconds later my account was 100% drained”</p><a href="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet · Feb 2026</a></blockquote>
 <h3>Stolen owner key</h3>
 <dl><div><dt>The thief tries</dt><dd>Empty the vault to a new address.</dd></div><div><dt>Latchkey does</dt><dd>The new address must wait. The guardian freezes the vault. The thief cannot unfreeze it alone.</dd></div></dl>
 <p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: stolen owner key</span></p></article>
     </div>
 
-    <div class="pf-block rv" id="replay">
+    <div class="pf-block" id="replay">
       <div class="pf-bh">
         <h3>Watch the stolen-key attack, one move at a time</h3>
         <p>A thief holds the owner key. Press the button to play the test step by step. The money in the vault never changes.</p>
@@ -357,7 +357,7 @@
       <p class="fine">Follows the test “stolen owner key: the thief's address and withdrawal wait, the guardian freezes, funds stay”. The amounts and the order are the test's. The wording is ours.</p>
     </div>
 
-    <div class="pf-block pf-run rv">
+    <div class="pf-block pf-run">
       <div class="pf-bh">
         <h3>The real test run, and the contract behind it</h3>
         <p>Output from running the tests on 30 Nov 2026. Anyone can run them again and read the same lines.</p>
@@ -402,9 +402,9 @@
 <section class="sec" id="demo" aria-labelledby="h-demo">
   <div class="wrap">
     <div class="head head-c">
-      <p class="tag rv">Built on X Layer</p>
-      <h2 id="h-demo" data-split>What is live, <span class="dim">and what is not.</span></h2>
-      <p class="sec-lead rv">We say plainly which parts run today. Judges and users should not have to guess.</p>
+      <p class="no" aria-hidden="true">05</p>
+      <h2 id="h-demo">What runs today, <span class="dim">and what does not yet.</span></h2>
+      <p class="sec-lead">We say plainly which parts run today. Judges and users should not have to guess.</p>
     </div>
     <div class="fan">
 <div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></span><b>X Layer</b><span>The chain it runs on. Demo vault is live on the test network.</span></div>
@@ -414,7 +414,7 @@
 <div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><b>Open source</b><span>Contract, app and alerts, all in one public repo.</span></div>
     </div>
     <div class="live">
-      <article class="card rv">
+      <article class="card">
         <h3>Demo vault <span class="chip chip-safe">Live on the test network</span></h3>
         <p>A real vault on the X Layer test network (chain 1952). The owner and guardian are throwaway keys holding free test money. Open it, look around, then make your own.</p>
         <p class="addr" id="demo-addr"><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span></p>
@@ -428,7 +428,7 @@
           <li>The contract has 41 tests, and the app has a walk-through test in real Chrome.</li>
         </ul>
       </article>
-      <article class="card rv" style="--d:.08s">
+      <article class="card">
         <h3>TapeOut circuit rule <span class="chip chip-hold">Tested, not live</span></h3>
         <p>On a copy of X Layer mainnet we ran the vault against the real TapeOut NAND and XOR circuits. With the NAND circuit, a big first payment waits and a small one goes through. One check costs about 70,700 gas.</p>
         <p>It is not live in the demo because TapeOut is not on the X Layer test network. It is a simple limit run through a circuit, not a new kind of check.</p>
@@ -443,13 +443,13 @@
 
 <section class="sec" id="who" aria-labelledby="h-who">
   <div class="wrap two">
-    <article class="card rv">
-      <p class="tag">Who it is for</p>
+    <article class="card">
+      <p class="eyebrow">Who it is for</p>
       <h3 id="h-who">People who hold their own crypto</h3>
       <p>The Reddit threads we read were full of people who lost money with no way back, including some who used a hardware wallet. Small teams and families who share funds are a second group. We have not measured that group.</p>
     </article>
-    <article class="card rv" style="--d:.08s">
-      <p class="tag">How it could earn</p>
+    <article class="card">
+      <p class="eyebrow">How it could earn</p>
       <h3>Ideas, not results</h3>
       <p class="assume"><strong>Assumption.</strong> We have no users and no pricing evidence yet.</p>
       <ul class="plain">
@@ -463,7 +463,7 @@
 
 <section class="sec" id="limits" aria-labelledby="h-limits" style="padding-top:0">
   <div class="wrap">
-    <div class="limits rv">
+    <div class="limits">
       <p class="tag tag-warn">Read this first</p>
       <h2 id="h-limits" style="font-size:clamp(26px,3.4vw,40px)">What Latchkey does not do</h2>
       <ul>
@@ -480,10 +480,10 @@
 <section class="sec" id="faq" aria-labelledby="h-faq" style="padding-top:0">
   <div class="wrap faq-wrap">
     <div class="head head-c">
-      <p class="tag rv">FAQ</p>
-      <h2 id="h-faq" data-split>Questions <span class="dim">people ask.</span></h2>
+      <p class="no" aria-hidden="true">06</p>
+      <h2 id="h-faq">Questions <span class="dim">people ask.</span></h2>
     </div>
-    <div class="faq rv">
+    <div class="faq">
 <details><summary>Is this like a bank freeze?</summary><p>Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends.</p></details>
 <details><summary>Who holds the keys?</summary><p>You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key.</p></details>
 <details><summary>What happens if I lose the guardian key?</summary><p>The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly.</p></details>
@@ -497,8 +497,8 @@
 </section>
 
 <div class="wrap final-wrap">
-  <section class="final rv" aria-labelledby="h-final">
-    <h2 id="h-final" data-split>See the wait <span class="dim">for yourself.</span></h2>
+  <section class="final" aria-labelledby="h-final">
+    <h2 id="h-final">See the wait <span class="dim">for yourself.</span></h2>
     <p class="sec-lead">Open the demo vault, or make your own with free test money. It takes a few minutes.</p>
     <div class="cta-row cta-center">
       <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Try the demo vault</a>
