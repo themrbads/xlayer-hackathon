@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAddress, isAddress as viemIsAddress, parseEther, parseUnits, type Address } from "viem";
 import { vaultAbi, vaultBytecode } from "./vault";
 import { chains, ensureChain, publicFor, walletFor, type ChainId } from "./chain";
 import { checkAddress, chunks, diffMask, isAddress } from "./lookalike";
+import { readInPieces } from "./logs";
 import { NATIVE, amountText, describeAction, short, wait, when, type TokenMeta } from "./words";
 
 const erc20 = [
@@ -33,6 +34,7 @@ const GRACE = 7 * 24 * 3600;
 export default function App() {
   const [chainId, setChainId] = useState<ChainId>((Number(params.get("n")) === 196 ? 196 : Number(params.get("n")) === 31337 ? 31337 : 1952) as ChainId);
   const [vault, setVault] = useState<Address | "">((params.get("v") as Address) || "");
+  const logCache = useRef<{ vault?: string; from?: bigint; next: bigint; logs: any[] }>({ next: 0n, logs: [] });
   const [fromBlock, setFromBlock] = useState<bigint>(BigInt(params.get("b") || 0));
   const [account, setAccount] = useState<Address | "">("");
   const [view, setView] = useState<View | null>(null);
@@ -71,7 +73,15 @@ export default function App() {
         read("owner"), read("guardian"), read("delay"), read("frozen"), read("ownerUnfreeze"), read("guardianUnfreeze"),
         client.getBlock(), read("policyProcessor"), read("policyCircuit"),
       ]);
-      const logs = await client.getContractEvents({ address: vault, abi: vaultAbi, fromBlock });
+      const cache = logCache.current;
+      if (cache.vault !== vault || cache.from !== fromBlock) { cache.vault = vault; cache.from = fromBlock; cache.next = fromBlock; cache.logs = []; }
+      const head = block.number;
+      if (head >= cache.next) {
+        const fresh = await readInPieces((a, b) => client.getContractEvents({ address: vault, abi: vaultAbi, fromBlock: a, toBlock: b }) as Promise<any[]>, cache.next, head);
+        cache.logs = cache.logs.concat(fresh);
+        cache.next = head + 1n;
+      }
+      const logs = cache.logs;
       const rec = new Map<string, number>();
       const tokenSet = new Set<string>([NATIVE]);
       const counter = new Set<string>();
