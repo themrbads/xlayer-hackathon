@@ -85,3 +85,5 @@
 .lk-two .keeps li::before { content: "\2713"; color: var(--safe-ink); }
 @media (max-width: 560px) { .lk-two { grid-template-columns: 1fr; } }
 .lk-sheet-line { color: var(--ink); font-weight: 600; }
+/* the display font turns "0x" into "0X"; addresses read better in the mono face */
+.lk-wc-head .mono { font: 600 .92em var(--font-mono); letter-spacing: -.02em; }

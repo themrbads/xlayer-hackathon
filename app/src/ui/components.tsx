@@ -293,8 +293,8 @@ export function BottomBar<T extends string>({ items, value, onChange, label }: {
   return (
     <nav className="lk-bar" aria-label={label}>
       {items.map((i) => (
-        <button key={i.id} className={cx("lk-bar-i", i.id === value && "on")} aria-current={i.id === value ? "page" : undefined} onClick={() => onChange(i.id)}>
-          <span className="lk-bar-ic"><Icon name={i.icon} size={22} />{!!i.count && <span className="lk-bar-n" aria-label={`${i.count} waiting`}>{i.count}</span>}</span>
+        <button key={i.id} className={cx("lk-bar-i", i.id === value && "on")} aria-label={i.count ? `${i.label}, ${i.count} waiting` : undefined} aria-current={i.id === value ? "page" : undefined} onClick={() => onChange(i.id)}>
+          <span className="lk-bar-ic"><Icon name={i.icon} size={22} />{!!i.count && <span className="lk-bar-n" aria-hidden="true">{i.count}</span>}</span>
           <span>{i.label}</span>
         </button>
       ))}

@@ -270,7 +270,7 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
             <span>{ready ? "The wait is over. Either key can still cancel it." : `In ${span(remaining)}. Either key can cancel it before then.`}</span>
           </div>
         </div>
-        <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head}</h3>
+        <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head.split(/(0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4})/).map((t, i) => (i % 2 ? <span key={i} className="mono">{t}</span> : t))}</h3>
         {cfg?.old && cfg.next && <p className="lk-sub"><b>{cfg.old}</b> → <b>{cfg.next}</b>{cfg.loosens ? " This gives a thief more room." : ""}</p>}
         {k !== "change" && <FullAddress a={a} />}
         <dl className="lk-facts">
