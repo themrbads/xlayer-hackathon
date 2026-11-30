@@ -1,5 +1,6 @@
 // Landing page behaviour: theme toggle, copy buttons. The hero opening lives in hero.ts.
 import "./hero";
+import "./trace";
 import "./replay";
 
 // Links shared before the landing page existed (/?v=...&n=...) opened the app: keep them working.
