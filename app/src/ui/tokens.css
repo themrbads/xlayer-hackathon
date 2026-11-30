@@ -1,19 +1,19 @@
 /* Latchkey design tokens. One place for colour, type, space, shape and motion.
    Idea behind the look: the product is a latch that holds a door for a set time, so the
-   interface is warm paper and ink, with one hot colour (latch orange) used only where
+   interface is white paper and ink, with one hot colour (latch orange) used only where
    something is held, waiting or needs a decision. Green means safe, red means stop. */
 
 :root {
   /* paper and ink */
-  --bg: #f4efe4;
-  --surface: #fffdf8;
-  --surface-2: #ece5d6;
-  --surface-3: #e2d9c6;
-  --line: #ddd4c0;
-  --line-strong: #bfb399;
-  --ink: #14171c;
-  --ink-2: #474b53;
-  --ink-3: #767a82;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6f6f3;
+  --surface-3: #eceee9;
+  --line: #e8e8e4;
+  --line-strong: #d0d0c9;
+  --ink: #12151a;
+  --ink-2: #454a52;
+  --ink-3: #6f747c;
   --on-ink: #fbf8f1;
 
   /* the hot colour: a latch that is holding */
@@ -35,8 +35,8 @@
   --guard-ink: #26308f;
   --guard-bg: #dfe2fb;
   --guard-line: #aeb5f0;
-  --note-bg: #f3ecd3;
-  --note-line: #dccb8c;
+  --note-bg: #fbf6e3;
+  --note-line: #e9dfac;
 
   --focus: 0 0 0 3px color-mix(in srgb, var(--latch) 45%, transparent);
 

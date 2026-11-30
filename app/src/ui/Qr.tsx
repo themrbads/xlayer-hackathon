@@ -15,7 +15,7 @@ export function Qr({ text, size = 200, label }: { text: string; size?: number; l
   grid.forEach((row, y) => row.forEach((dark, x) => { if (dark) d += `M${x + QUIET} ${y + QUIET}h1v1h-1z`; }));
   return (
     <svg role="img" aria-label={label} width={size} height={size} viewBox={`0 0 ${n} ${n}`} shapeRendering="crispEdges">
-      <rect width={n} height={n} fill="#fffdf8" />
+      <rect width={n} height={n} fill="#ffffff" />
       <path d={d} fill="#14171c" />
     </svg>
   );

@@ -11,7 +11,7 @@ import "./design.css";
 try { const t = localStorage.getItem("lk-theme"); if (t) document.documentElement.dataset.theme = t; } catch { /* private mode */ }
 
 const swatches: { group: string; items: [string, string, string][] }[] = [
-  { group: "Paper and ink", items: [["--bg", "Page", "Warm paper behind everything"], ["--surface", "Plate", "Cards and inputs"], ["--surface-2", "Inset", "Wells, tabs, chips"], ["--line", "Line", "Hairlines"], ["--ink", "Ink", "Text and primary buttons"], ["--ink-2", "Ink 2", "Body copy"], ["--ink-3", "Ink 3", "Hints and labels"]] },
+  { group: "Paper and ink", items: [["--bg", "Page", "White behind everything"], ["--surface", "Plate", "Cards and inputs"], ["--surface-2", "Inset", "Wells, tabs, chips"], ["--line", "Line", "Hairlines"], ["--ink", "Ink", "Text and primary buttons"], ["--ink-2", "Ink 2", "Body copy"], ["--ink-3", "Ink 3", "Hints and labels"]] },
   { group: "Meaning", items: [["--latch", "Latch", "Held, waiting, needs a decision"], ["--safe", "Safe", "Protected, done, allowed"], ["--danger", "Stop", "Frozen, cancel, refuse"], ["--guard", "Guardian", "The second key"]] },
 ];
 const type: [string, string, string][] = [["Display 48", "var(--t-3xl)", "var(--font-display)"], ["Title 30", "var(--t-2xl)", "var(--font-display)"], ["Heading 22", "var(--t-xl)", "var(--font-display)"], ["Body 15.5", "var(--t-md)", "var(--font-ui)"], ["Small 13.5", "var(--t-sm)", "var(--font-ui)"], ["Address 14", "14px", "var(--font-mono)"]];
@@ -32,7 +32,7 @@ function Sheet() {
       <main>
         <div className="ds-hero">
           <h1>One idea, used everywhere: the latch.</h1>
-          <p>Latchkey holds money for a set time, so the interface is warm paper and ink with one hot colour, latch orange, used only where something is held or needs a decision. Green means safe. Red means stop. Violet-blue marks the guardian's key. If a screen needs a new colour, the idea is wrong, not the palette.</p>
+          <p>Latchkey holds money for a set time, so the interface is white paper and ink with one hot colour, latch orange, used only where something is held or needs a decision. Green means safe. Red means stop. Violet-blue marks the guardian's key. If a screen needs a new colour, the idea is wrong, not the palette.</p>
           <nav aria-label="Sections">{["Colour", "Type", "Space and shape", "Buttons", "Fields", "Feedback", "Data", "Signature", "Icons"].map((s) => <a key={s} href={`#${s.toLowerCase().replace(/ /g, "-")}`}>{s}</a>)}</nav>
         </div>
 
