@@ -312,20 +312,90 @@
     <div class="head">
       <p class="no" aria-hidden="true">04</p>
       <h2 id="h-attacks">Three attacks, <span class="dim">played against the vault in our tests.</span></h2>
-      <p class="sec-lead">Each card is an automated test that plays the attack against the vault and checks that the money stays. The contract has 41 such tests.</p>
+      <p class="sec-lead">Each card is an automated test that plays an attack against the vault and checks that the money stays. The contract has 41 tests in all, and seven of them are attacks. Below the cards: one attack replayed step by step, the real test run, and what none of it proves.</p>
     </div>
     <div class="attacks">
-<article class="card atk"><h3>Look-alike address</h3>
+<article class="card atk">
+<blockquote class="atk-q" cite="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/"><p>“I didn't notice because the first and last 4 chars are the same”</p><a href="https://www.reddit.com/r/ledgerwallet/comments/1ku7kbj/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet · May 2025</a></blockquote>
+<h3>Look-alike address</h3>
 <dl><div><dt>The thief tries</dt><dd>You copy an address that looks like a friend’s. The middle is different.</dd></div><div><dt>Latchkey does</dt><dd>The address is not saved, so the send waits. The guardian sees “500 USDT to a new address” and cancels.</dd></div></dl>
-<p class="out"><span>Money after the test</span><span class="chip chip-safe">Safe</span></p></article>
-<article class="card atk"><h3>Drainer approval</h3>
+<p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: look-alike address</span></p></article>
+<article class="card atk">
+<blockquote class="atk-q" cite="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/"><p>“The moment my 400 USDT arrived, his contract drained it within seconds.”</p><a href="https://www.reddit.com/r/CryptoHelp/comments/1xntsna/" target="_blank" rel="noopener noreferrer nofollow">r/CryptoHelp · Nov 2026</a></blockquote>
+<h3>Drainer approval</h3>
 <dl><div><dt>The thief tries</dt><dd>A fake site asks for unlimited spending on your tokens.</dd></div><div><dt>Latchkey does</dt><dd>Unlimited is refused. A limited approval needs a maximum and an end date, and it counts against the daily cap.</dd></div></dl>
-<p class="out"><span>Money after the test</span><span class="chip chip-safe">Safe</span></p></article>
-<article class="card atk"><h3>Stolen owner key</h3>
+<p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: drainer approval</span></p></article>
+<article class="card atk">
+<blockquote class="atk-q" cite="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/"><p>“Seconds later my account was 100% drained”</p><a href="https://www.reddit.com/r/ledgerwallet/comments/1r0hgbd/" target="_blank" rel="noopener noreferrer nofollow">r/ledgerwallet · Feb 2026</a></blockquote>
+<h3>Stolen owner key</h3>
 <dl><div><dt>The thief tries</dt><dd>Empty the vault to a new address.</dd></div><div><dt>Latchkey does</dt><dd>The new address must wait. The guardian freezes the vault. The thief cannot unfreeze it alone.</dd></div></dl>
-<p class="out"><span>Money after the test</span><span class="chip chip-safe">Safe</span></p></article>
+<p class="out"><span class="pf-test"><span aria-hidden="true">✔</span> test passes: stolen owner key</span></p></article>
     </div>
-    <p class="fine">If a thief gets both keys, none of this helps. See the limits below.</p>
+
+    <div class="pf-block" id="replay">
+      <div class="pf-bh">
+        <h3>Watch the stolen-key attack, one move at a time</h3>
+        <p>A thief holds the owner key. Press the button to play the test step by step. The money in the vault never changes.</p>
+      </div>
+      <div class="pf-replay" data-replay>
+        <div class="pf-vault">
+          <small>Stolen owner key</small>
+          <div class="pf-amt" aria-label="5,000 USDT in the vault">5,000<i>USDT</i></div>
+          <div class="pf-st" data-st aria-live="polite"><span class="ok">In the vault: 5,000 USDT</span><span class="ok">Safe at the end</span></div>
+          <div class="pf-btns" data-btns hidden><button class="pf-go" type="button" data-next>Start the attack</button><button class="pf-reset" type="button" data-reset hidden>Reset</button><span class="pf-prog" data-prog></span></div>
+        </div>
+        <ol class="pf-log">
+          <li class="pf-empty" data-empty hidden><div><b>Six moves, in the order the test runs them</b><span>Press “Start the attack”. Each move by the thief or the guardian lands here, and the number on the left never changes.</span></div></li>
+          <li data-who="thief" data-state="Address waiting" data-tone="hold"><i>1</i><div><em>Thief</em><b>Uses the stolen owner key to add their own address</b><span>A new address has to wait before it counts as saved.</span></div></li>
+          <li data-who="thief" data-state="Send waiting" data-tone="hold"><i>2</i><div><em>Thief</em><b>Asks to send 5,000 USDT to it</b><span>The address is not saved yet, so the send goes into the waiting line.</span></div></li>
+          <li data-who="thief" data-state="Guardian change waiting" data-tone="hold"><i>3</i><div><em>Thief</em><b>Asks to make themselves the guardian</b><span>Changing the guardian waits too.</span></div></li>
+          <li data-who="guardian" data-state="Frozen" data-tone="stop"><i>4</i><div><em>Guardian</em><b>Gets the alert and freezes the vault</b><span>Either key can freeze at once.</span></div></li>
+          <li data-who="vault" data-state="Frozen" data-tone="stop"><i>5</i><div><em>Vault</em><b>The wait ends, and nobody can run the waiting items</b><span>Both stop, because the vault is frozen.</span></div></li>
+          <li data-who="guardian" data-state="Safe" data-tone="ok"><i>6</i><div><em>Guardian</em><b>Cancels both and removes the thief’s address</b><span>The guardian is still the guardian. 5,000 USDT is still in the vault.</span></div></li>
+        </ol>
+      </div>
+      <p class="fine">Follows the test “stolen owner key: the thief's address and withdrawal wait, the guardian freezes, funds stay”. The amounts and the order are the test's. The wording is ours.</p>
+    </div>
+
+    <div class="pf-block pf-run">
+      <div class="pf-bh">
+        <h3>The real test run, and the contract behind it</h3>
+        <p>Output from running the tests on 30 Nov 2026. Anyone can run them again and read the same lines.</p>
+      </div>
+      <div class="pf-grid">
+        <div class="pf-term" role="region" aria-label="Test run output">
+          <span class="cmd">$ <b>npx hardhat test</b> test/Latchkey.test.js</span>
+          <span class="grp">Latchkey</span>
+          <span class="grp g2">attacks from the Reddit threads</span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> look-alike address: the send waits, the guardian cancels, nothing is lost <span class="t">(39ms)</span></span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> drainer approval: an unlimited request is refused and a capped one expires <span class="t">(42ms)</span></span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> stolen owner key: the thief's address and withdrawal wait, the guardian freezes, funds stay <span class="t">(112ms)</span></span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> stolen owner key: a thief cannot raise the cap and drain fast</span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> stolen guardian key alone cannot move funds <span class="t">(49ms)</span></span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> an off-chain signature cannot authorise anything: the vault has no ERC-1271</span>
+          <span class="l"><span class="ok" aria-hidden="true">✔</span> random calls and unknown functions do nothing</span>
+          <span class="more">… and 34 more tests: setup, saved addresses, the waiting line, approvals, freeze, settings, the TapeOut rule. Not shown here, all passing.</span>
+          <span class="sum">41 passing (7s) · <a href="https://github.com/themrbads/xlayer-hackathon/blob/210bc7429c9e1c61bcc5501027e171e0a8fee33a/contracts/test/Latchkey.test.js" target="_blank" rel="noopener noreferrer">open the test file ↗</a></span>
+        </div>
+        <div class="pf-card" role="group" aria-labelledby="pf-card-h">
+          <div class="h"><b id="pf-card-h">Demo vault</b><span class="chip chip-hold">Test network · unaudited</span></div>
+          <dl>
+            <dt>Address</dt><dd><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span> <button class="pf-copy" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" aria-label="Copy the demo vault address">Copy</button></dd>
+            <dt>Chain</dt><dd>X Layer test network (1952)</dd>
+            <dt>Compiler</dt><dd>Solidity 0.8.24, EVM paris</dd>
+            <dt>Source code</dt><dd><a href="https://github.com/themrbads/xlayer-hackathon/blob/210bc7429c9e1c61bcc5501027e171e0a8fee33a/contracts/contracts/Latchkey.sol" target="_blank" rel="noopener noreferrer">Latchkey.sol on GitHub ↗</a> at the tested commit</dd>
+            <dt>Audit</dt><dd><span class="chip chip-stop">None</span> A paid expert review. Not done.</dd>
+            <dt>Tests</dt><dd>41 passing, last run 30 Nov 2026</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="pf-scope" role="group" aria-label="What the tests do and do not prove">
+        <p class="pf-lede">Tests show the contract does what we wrote. They do not show that what we wrote is right, and they are not an audit.</p>
+        <div><h4>What the tests show</h4><ul><li>The seven attack tests in the log stop where we say.</li><li>The rules work as written, for the cases we thought of.</li></ul></div>
+        <div><h4>What they do not show</h4><ul><li>That nobody can find a case we missed. That is what an audit is for.</li><li>That a thief with both keys is stopped. They are not. <a href="#limits">See the limits.</a></li></ul></div>
+      </div>
+    </div>
   </div>
 </section>
 
