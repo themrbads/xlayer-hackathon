@@ -30,3 +30,58 @@ document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
     window.setTimeout(() => { btn.textContent = label; }, 1800);
   });
 });
+
+// Motion below the hero. Only when the page allows animation (the inline script sets .anim).
+if (root.classList.contains("anim")) {
+  // headlines: each letter blurs in, in turn. The heading keeps its full text for readers and search.
+  document.querySelectorAll<HTMLElement>("[data-split]").forEach((h) => {
+    h.setAttribute("aria-label", (h.textContent ?? "").replace(/\s+/g, " ").trim());
+    let i = 0;
+    const walk = (node: Node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === Node.TEXT_NODE) {
+          const frag = document.createDocumentFragment();
+          (n.textContent ?? "").split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.append(" "); return; }
+            const word = document.createElement("span");
+            word.className = "w";
+            word.setAttribute("aria-hidden", "true");
+            for (const ch of part) {
+              const c = document.createElement("span");
+              c.className = "c";
+              c.style.setProperty("--i", String(i++));
+              c.textContent = ch;
+              word.append(c);
+            }
+            frag.append(word);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === Node.ELEMENT_NODE) walk(n);
+      });
+    };
+    walk(h);
+  });
+
+  const targets = document.querySelectorAll<HTMLElement>("[data-split], .rv, .fan");
+  if (!("IntersectionObserver" in window)) targets.forEach((t) => t.classList.add("in"));
+  else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    targets.forEach((t) => io.observe(t));
+  }
+}
+
+// the little hold clock in the "everything else waits" card counts down like the real one
+const mini = document.querySelector<HTMLElement>("[data-count]");
+if (mini) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const from = performance.now();
+  const tick = () => {
+    const s = Math.max(0, 86399 - Math.floor((performance.now() - from) / 1000));
+    mini.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`;
+  };
+  tick();
+  window.setInterval(tick, 1000);
+}

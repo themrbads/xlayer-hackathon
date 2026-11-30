@@ -5,7 +5,7 @@
   --font-wide: "Anybody", "Archivo", "Helvetica Neue", Arial, sans-serif;
   position: relative; isolation: isolate; overflow: hidden; color: var(--st-ink); background: var(--st-bg);
   min-height: min(100svh, 940px); display: flex; flex-direction: column; justify-content: center;
-  padding-block: clamp(16px, 3vh, 36px) 76px;
+  padding-block: 88px 108px;
 }
 .stage a { color: inherit; }
 
@@ -24,7 +24,7 @@
 .stage-in { display: grid; justify-items: center; gap: clamp(8px, 2.4vh, 28px); }
 
 /* the drawing */
-.art { margin: 0; width: min(780px, 100%, max(340px, calc((100svh - 520px) * 1.92))); position: relative; }
+.art { margin: 0; width: min(780px, 100%, max(340px, calc((100svh - 600px) * 1.92))); position: relative; }
 .art svg { display: block; width: 100%; height: auto; overflow: visible; }
 .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .lbl text { font: 500 15px/1 var(--font-mono); letter-spacing: .16em; }
@@ -48,7 +48,7 @@
 .btn-line:hover { color: var(--st-ink); border-color: var(--st-ink); background: rgba(241, 236, 225, .07); }
 .stage :focus-visible { outline: 2px solid var(--st-hot-hi); outline-offset: 3px; box-shadow: none; }
 
-.stage-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px 22px; margin-inline: auto;
+.stage-foot { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px 22px; margin-inline: auto;
   font: 500 12px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--st-dim); border-top: 1px solid rgba(241, 236, 225, .1); }
 .stage-foot .trust { margin: 0; font: inherit; color: inherit; }
 .stage-foot .trust strong { color: var(--st-ink); font-weight: 500; }
@@ -65,16 +65,15 @@
 .stage.free h1 .ln { overflow: visible; }
 .anim .stage:not(.s-f) .stage-foot { pointer-events: none; }
 
-/* the header sits on the stage while it is in view */
-.top.on-stage { background: #07080a; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: rgba(241, 236, 225, .1); }
-.top.on-stage .brand, .top.on-stage .nav a { color: #f1ece1; }
-.top.on-stage .nav a { opacity: .72; } .top.on-stage .nav a:hover { opacity: 1; }
-.top.on-stage .theme { background: transparent; border-color: rgba(241, 236, 225, .25); color: #f1ece1; }
+/* the floating menu turns dark while the stage is on screen */
+.top.on-stage .top-in { background: rgba(14, 15, 18, .62); border-color: rgba(241, 236, 225, .14); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
+.top.on-stage .brand, .top.on-stage .nav a, .top.on-stage .theme { color: #f1ece1; }
+.top.on-stage .nav a { opacity: .74; } .top.on-stage .nav a:hover { opacity: 1; background: rgba(241, 236, 225, .1); }
+.top.on-stage .theme:hover { background: rgba(241, 236, 225, .1); }
 .top.on-stage .btn-small { background: #f1ece1; color: #14110e; }
-.brand { font-family: "Anybody", "Archivo", var(--font-ui); font-stretch: 125%; font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
 
 @media (max-width: 640px) {
-  .stage { min-height: 0; padding-block: 12px 96px; }
+  .stage { min-height: 0; padding-block: 84px 132px; }
   .art { width: 100%; }
   .lbl { display: none; }
   .hold-chip { display: block; }

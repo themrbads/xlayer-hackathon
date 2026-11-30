@@ -107,7 +107,7 @@ function boot(stage: HTMLElement, svg: SVGSVGElement) {
 
   measure();
   addEventListener("resize", () => { measure(); render(current); });
-  let current = animated ? 0 : END;
+  let current = seek > 0 ? seek : animated ? 0 : END;
   let t0 = performance.now(), raf = 0, visible = true;
 
   const frame = (now: number) => {
