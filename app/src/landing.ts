@@ -1,4 +1,5 @@
-// Landing page behaviour: theme toggle, the hero hold animation, copy buttons.
+// Landing page behaviour: theme toggle, copy buttons. The hero opening lives in hero.ts.
+import "./hero";
 
 // Links shared before the landing page existed (/?v=...&n=...) opened the app: keep them working.
 if (new URLSearchParams(location.search).has("v")) location.replace(`./app/${location.search}`);
@@ -16,33 +17,6 @@ themeBtn?.addEventListener("click", () => {
   try { localStorage.setItem("lk-theme", next); } catch { /* private window: ignore */ }
   paintTheme();
 });
-
-// Hero: a bolt slides shut and a hold counts down from 23:59:59. Every cycle the bolt
-// opens for a moment and the hold starts again.
-const bolt = document.getElementById("hero-bolt");
-const clock = document.getElementById("hero-clock");
-const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const START = 24 * 3600 - 1;
-const CYCLE = 14;
-const pad = (n: number) => String(n).padStart(2, "0");
-const show = (s: number) => { if (clock) clock.textContent = `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
-if (bolt && clock && !still) {
-  let left = START;
-  let tick = 0;
-  show(left);
-  bolt.classList.add("is-open");
-  window.setTimeout(() => bolt.classList.remove("is-open"), 450);
-  window.setInterval(() => {
-    tick += 1;
-    if (tick % CYCLE === 0) {
-      bolt.classList.add("is-open");
-      window.setTimeout(() => { left = START; show(left); bolt.classList.remove("is-open"); }, 900);
-      return;
-    }
-    left -= 1;
-    show(left);
-  }, 1000);
-}
 
 document.querySelectorAll<HTMLElement>("[data-copy]").forEach((btn) => {
   const label = btn.textContent;
