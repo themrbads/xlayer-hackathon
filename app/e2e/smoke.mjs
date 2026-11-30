@@ -4,8 +4,9 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 
-const RPC = "http://127.0.0.1:8545";
-const APP = "http://127.0.0.1:4173/app/?n=31337";
+// The app always talks to :8545. RPC and APP can point elsewhere (a worktree uses its own ports), the page is redirected.
+const RPC = process.env.RPC || "http://127.0.0.1:8545";
+const APP = process.env.APP || "http://127.0.0.1:4173/app/?n=31337";
 const rpc = (method, params = []) => fetch(RPC, { method: "POST", headers: { "content-type": "application/json" },
   body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }).then((r) => r.json()).then((j) => j.result);
 
@@ -15,9 +16,10 @@ const poisoned = (friend.slice(0, 7) + "0".repeat(29) + friend.slice(-6)).toLowe
 
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } });
+await page.route("http://127.0.0.1:8545/**", (r) => r.continue({ url: RPC }));
 await page.exposeFunction("nodeRpc", (m, p) => rpc(m, p));
 await page.addInitScript(({ owner }) => {
-  window.__acct = owner;
+  window.__acct = sessionStorage.getItem("acct") || owner; // survives a reload, so the page can be opened as the guardian
   window.ethereum = {
     request: async ({ method, params }) => {
       if (method === "eth_requestAccounts" || method === "eth_accounts") return [window.__acct];
@@ -36,11 +38,12 @@ const see = (t) => page.getByText(t, { exact: false }).first().waitFor({ timeout
 const button = (t) => page.getByRole("button", { name: t });
 const tab = (t) => page.getByRole("tab", { name: t }).click();
 // the page remembers which vault is open in its address, so a reload keeps it; only the wallet changes
-const asAccount = async (a) => { await page.evaluate((x) => { window.__acct = x; }, a); await page.reload(); await see("Money in the vault"); };
+const asAccount = async (a) => { await page.evaluate((x) => sessionStorage.setItem("acct", x), a); await page.reload(); await see("Money in the vault"); };
 
 // 1. create a vault with a 2 minute wait, a 1 OKB cap and one saved address
 await page.goto(APP);
 await page.getByLabel("Guardian wallet address").fill(guardian);
+await page.getByLabel("Yes, this is the address in my wallet").check();
 await button("Next: rules").click();
 await page.getByText("2 min", { exact: true }).click();
 await page.getByLabel("Daily limit for the fast lane").fill("1");
@@ -68,20 +71,22 @@ await shot("3-lookalike");
 // 4. send within the cap goes out now
 await page.getByLabel("Send to").fill(friend);
 await page.getByLabel("Amount").fill("0.4");
-await see("This goes out right away");
-await button("Review").click();
+await see("Goes right away");
+await button(/^Send 0.4 OKB now/).click();
+await see("Check before you send");
 await button("Send now").click();
 await see("Send done");
 const sent = BigInt(await rpc("eth_getBalance", [friend, "latest"]));
 await page.getByText("Check before you send").waitFor({ state: "hidden", timeout: T });
-await page.waitForFunction(() => document.querySelector('input[placeholder="0x…"]')?.value === "");
+await button("Send another").click();
 assert.ok(sent >= 4n * 10n ** 17n, "friend received 0.4 OKB");
 
 // 5. send to an unknown address waits, and the guardian cancels it
 await page.getByLabel("Send to").fill(stranger);
 await page.getByLabel("Amount").fill("1");
 await see("This will wait").catch(async (e) => { await shot("fail"); throw e; });
-await button("Review").click();
+await button(/^Start the .* wait/).click();
+await see("Check before you send");
 await button("Start the wait").click();
 await page.getByText("Check before you send").waitFor({ state: "hidden", timeout: T });
 await tab(/^Overview/);
@@ -90,12 +95,14 @@ await shot("4-waiting");
 const before = BigInt(await rpc("eth_getBalance", [vault, "latest"]));
 await asAccount(guardian);
 await see("Held by the latch");
-await button("Cancel it").click();
+await button("Stop this send").first().click();
+await page.getByRole("dialog").getByRole("button", { name: "Stop this send" }).click();
 await see("Cancel done");
 assert.equal(BigInt(await rpc("eth_getBalance", [vault, "latest"])), before, "vault balance unchanged after cancel");
 
 // 6. guardian freezes
 await button("Freeze everything").click();
+await page.getByRole("dialog").getByRole("button", { name: "Freeze everything" }).click();
 await page.getByRole("heading", { name: "Frozen" }).waitFor({ timeout: T });
 await shot("5-frozen");
 
