@@ -5,7 +5,7 @@ import {
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from "react";
 import { Icon, type IconName } from "./icons";
-import { clock, grouped } from "./format";
+import { clock, grouped, timeOfDay } from "./format";
 import "./tokens.css";
 import "./components.css";
 
@@ -189,12 +189,12 @@ export function AddressChip({ address, explorer, label, you }: { address: string
 
 // -------------------------------------------------------------- Hold ring
 /** The signature component. A ring that drains while something is held, and turns green when it can run. */
-export function HoldRing({ remaining, total, size = 120, caption }: { remaining: number; total: number; size?: number; caption?: string }) {
+export function HoldRing({ remaining, total, size = 120, caption, at }: { remaining: number; total: number; size?: number; caption?: string; at?: number }) {
   const ready = remaining <= 0;
   const r = 52, c = 2 * Math.PI * r;
   const frac = ready ? 1 : Math.max(0, Math.min(1, remaining / Math.max(1, total)));
   return (
-    <div className={cx("lk-ring", ready && "ready")} style={{ width: size, height: size }} role="timer" aria-label={ready ? "Ready to run" : `${clock(remaining)} left`}>
+    <div className={cx("lk-ring", ready && "ready")} style={{ width: size, height: size }} role="timer" aria-live="off" aria-label={ready ? "Ready to run" : at ? `Can run at ${timeOfDay(at)}, ${clock(remaining)} left` : `${clock(remaining)} left`}>
       <svg viewBox="0 0 120 120" width={size} height={size}>
         <circle cx="60" cy="60" r={r} className="lk-ring-track" />
         <circle cx="60" cy="60" r={r} className="lk-ring-bar" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} transform="rotate(-90 60 60)" />
@@ -242,25 +242,33 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
 }
 
 // ------------------------------------------------------------------- Toast
-interface ToastItem { id: number; tone: Tone; text: ReactNode; href?: string }
+interface ToastItem { id: number; tone: Tone; text: ReactNode; href?: string; n: number }
 const ToastCtx = createContext<(tone: Tone, text: ReactNode, href?: string) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
+/** One toast at a time per message: the same words again become "×2" instead of a second card. At most three show. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const drop = useCallback((id: number) => { clearTimeout(timers.current.get(id)); timers.current.delete(id); setItems((x) => x.filter((i) => i.id !== id)); }, []);
+  const arm = useCallback((id: number) => { clearTimeout(timers.current.get(id)); timers.current.set(id, setTimeout(() => drop(id), 7000)); }, [drop]);
   const push = useCallback((tone: Tone, text: ReactNode, href?: string) => {
-    const id = Date.now() + Math.random();
-    setItems((x) => [...x.slice(-2), { id, tone, text, href }]);
-    setTimeout(() => setItems((x) => x.filter((i) => i.id !== id)), 7000);
-  }, []);
+    setItems((x) => {
+      const same = typeof text === "string" ? x.find((i) => i.tone === tone && i.text === text) : undefined;
+      if (same) { arm(same.id); return x.map((i) => (i === same ? { ...i, n: i.n + 1, href: href ?? i.href } : i)); }
+      const id = Date.now() + Math.random();
+      arm(id);
+      return [...x.slice(-2), { id, tone, text, href, n: 1 }];
+    });
+  }, [arm]);
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="lk-toasts" aria-live="polite">
+      <div className="lk-toasts" role="status" aria-live="polite">
         {items.map((t) => (
           <div key={t.id} className={cx("lk-toast", `lk-toast-${t.tone}`)}>
-            <Icon name={bannerIcon[t.tone]} size={18} /><span>{t.text}</span>
+            <Icon name={bannerIcon[t.tone]} size={18} /><span>{t.text}{t.n > 1 && <b className="lk-toast-n"> ×{t.n}</b>}</span>
             {t.href && <a href={t.href} target="_blank" rel="noreferrer">View</a>}
-            <button aria-label="Dismiss" onClick={() => setItems((x) => x.filter((i) => i.id !== t.id))}><Icon name="x" size={14} /></button>
+            <button aria-label="Dismiss" onClick={() => drop(t.id)}><Icon name="x" size={14} /></button>
           </div>
         ))}
       </div>
@@ -276,4 +284,34 @@ export function ThemeToggle() {
     try { localStorage.setItem("lk-theme", next); } catch { /* private mode */ }
   };
   return <IconButton icon={dark ? "sun" : "moon"} label={dark ? "Light mode" : "Dark mode"} onClick={flip} />;
+}
+
+// ---------------------------------------------------------------- Bottom bar
+export interface BarItem<T extends string> { id: T; label: string; icon: IconName; count?: number }
+/** The phone navigation: the few things people do, always within reach of a thumb. CSS shows it only on narrow screens. */
+export function BottomBar<T extends string>({ items, value, onChange, label }: { items: BarItem<T>[]; value: T | null; onChange: (v: T) => void; label: string }) {
+  return (
+    <nav className="lk-bar" aria-label={label}>
+      {items.map((i) => (
+        <button key={i.id} className={cx("lk-bar-i", i.id === value && "on")} aria-current={i.id === value ? "page" : undefined} onClick={() => onChange(i.id)}>
+          <span className="lk-bar-ic"><Icon name={i.icon} size={22} />{!!i.count && <span className="lk-bar-n" aria-label={`${i.count} waiting`}>{i.count}</span>}</span>
+          <span>{i.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** An address in groups of four, with the ends bold, for places where the whole address must be checked. */
+export function GroupedAddress({ address, mark }: { address: string; mark?: boolean[] }) {
+  let at = 0;
+  return (
+    <span className="lk-grouped mono">
+      {grouped(address).map((g, i, all) => {
+        const start = at; at += g.length;
+        const edge = i === 0 || i === all.length - 1;
+        return <span key={i} className={cx("lk-grp", edge && !mark && "lk-grp-edge")}>{mark ? [...g].map((ch, j) => (mark[start + j] ? ch : <mark key={j}>{ch}</mark>)) : g}</span>;
+      })}
+    </span>
+  );
 }
