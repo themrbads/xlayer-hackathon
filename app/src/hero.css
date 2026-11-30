@@ -1,0 +1,83 @@
+/* Hero stage. Always dark, whatever the page theme: it is a lit room, and the light is the point.
+   Colours here are the stage's own: ink black, warm white, and the latch orange turned up. */
+.stage {
+  --st-bg: #07080a; --st-ink: #f1ece1; --st-dim: rgba(241, 236, 225, .58); --st-hot: #ff5a1f; --st-hot-hi: #ff7a3f;
+  --font-wide: "Anybody", "Archivo", "Helvetica Neue", Arial, sans-serif;
+  position: relative; isolation: isolate; overflow: hidden; color: var(--st-ink); background: var(--st-bg);
+  min-height: min(100svh, 940px); display: flex; flex-direction: column; justify-content: center;
+  padding-block: 88px 108px;
+}
+.stage a { color: inherit; }
+
+/* the room: a perspective floor that drifts toward you, and a warm haze that follows the light */
+.floor { position: absolute; z-index: -3; left: -30%; right: -30%; bottom: 0; height: 64%; pointer-events: none;
+  background-image: linear-gradient(rgba(241, 236, 225, .075) 1px, transparent 1px), linear-gradient(90deg, rgba(241, 236, 225, .075) 1px, transparent 1px);
+  background-size: 76px 76px; background-position: center calc(var(--cam, 0) * 76px);
+  transform: perspective(560px) rotateX(63deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 82%); mask-image: linear-gradient(to top, #000 0%, transparent 82%); }
+.haze { position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: var(--haze, 0);
+  background: radial-gradient(46% 38% at 50% 40%, rgba(255, 90, 31, .26), transparent 72%), radial-gradient(90% 70% at 50% 50%, transparent 55%, rgba(0, 0, 0, .75)); }
+.curtain { position: absolute; z-index: -1; top: 0; bottom: 0; left: var(--pocket-x, 50%); width: 2px; transform: translateX(-50%); opacity: 0; pointer-events: none;
+  background: linear-gradient(transparent, rgba(255, 150, 100, .95) 28%, #fff 50%, rgba(255, 150, 100, .95) 72%, transparent);
+  box-shadow: 0 0 36px 8px rgba(255, 90, 31, .55); }
+
+.stage-in { display: grid; justify-items: center; gap: clamp(8px, 2.4vh, 28px); }
+
+/* the drawing */
+.art { margin: 0; width: min(780px, 100%, max(340px, calc((100svh - 600px) * 1.92))); position: relative; }
+.art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.lbl text { font: 500 15px/1 var(--font-mono); letter-spacing: .16em; }
+.lbl .dim { fill-opacity: .55; }
+.hold-chip { display: none; margin: 6px auto 0; text-align: center; font: 500 13px var(--font-mono); letter-spacing: .16em; color: var(--st-dim); }
+.hold-chip b { color: var(--st-ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+/* the words */
+.stage-copy { display: grid; justify-items: center; text-align: center; gap: clamp(10px, 2vh, 18px); max-width: 980px; }
+.kicker { font: 500 12px/1 var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--st-hot-hi); }
+.stage h1 { font-family: var(--font-wide); font-stretch: 118%; font-weight: 800; font-size: clamp(23px, 6vw, 66px); line-height: 1; letter-spacing: -.03em; color: var(--st-ink); }
+.stage h1 .ln { display: block; white-space: nowrap; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+.stage h1 .ln > span { display: block; }
+.stage h1 em { font-style: normal; color: var(--st-hot); text-shadow: 0 0 .5em rgba(255, 90, 31, .55), 0 0 1.6em rgba(255, 90, 31, .35); }
+.stage .lead { max-width: 52ch; margin: 0; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.5; color: var(--st-dim); }
+.stage .cta-row { justify-content: center; margin-top: 6px; }
+.btn-hot, .btn-line { min-height: 52px; border-radius: 999px; padding: 0 26px; font-weight: 600; }
+.btn-hot { background: var(--st-hot); color: #160a04; border-color: transparent; box-shadow: 0 0 0 0 rgba(255, 90, 31, .5), 0 10px 30px -10px rgba(255, 90, 31, .7); }
+.btn-hot:hover { color: #160a04; background: var(--st-hot-hi); transform: translateY(-1px); box-shadow: 0 0 0 6px rgba(255, 90, 31, .18), 0 14px 36px -10px rgba(255, 90, 31, .85); }
+.btn-line { background: transparent; color: var(--st-ink); border: 1px solid rgba(241, 236, 225, .32); }
+.btn-line:hover { color: var(--st-ink); border-color: var(--st-ink); background: rgba(241, 236, 225, .07); }
+.stage :focus-visible { outline: 2px solid var(--st-hot-hi); outline-offset: 3px; box-shadow: none; }
+
+.stage-foot { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 18px 22px; margin-inline: auto;
+  font: 500 12px/1.5 var(--font-mono); letter-spacing: .06em; color: var(--st-dim); border-top: 1px solid rgba(241, 236, 225, .1); }
+.stage-foot .trust { margin: 0; font: inherit; color: inherit; }
+.stage-foot .trust strong { color: var(--st-ink); font-weight: 500; }
+.stage-foot a { text-decoration-color: rgba(241, 236, 225, .35); }
+.replay { all: unset; cursor: pointer; font: inherit; letter-spacing: .14em; text-transform: uppercase; padding: 6px 2px; color: var(--st-dim); }
+.replay:hover { color: var(--st-ink); }
+.replay:focus-visible { outline: 2px solid var(--st-hot-hi); outline-offset: 3px; }
+
+/* before the opening plays, the words wait in the wings. Only when animation is allowed and script runs. */
+.anim .stage .kicker, .anim .stage .lead, .anim .stage .cta-row, .anim .stage .stage-foot { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.anim .stage.s-k .kicker, .anim .stage.s-l .lead, .anim .stage.s-c .cta-row, .anim .stage.s-f .stage-foot { opacity: 1; transform: none; }
+.anim .stage h1 .ln > span { transform: translateY(135%); transition: transform 1s cubic-bezier(.2, .8, .2, 1); }
+.anim .stage.s-h1 h1 .ln:nth-child(1) > span, .anim .stage.s-h2 h1 .ln:nth-child(2) > span { transform: none; }
+.stage.free h1 .ln { overflow: visible; }
+.anim .stage:not(.s-f) .stage-foot { pointer-events: none; }
+
+/* the floating menu turns dark while the stage is on screen */
+.top.on-stage .top-in { background: rgba(14, 15, 18, .62); border-color: rgba(241, 236, 225, .14); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .7); }
+.top.on-stage .brand, .top.on-stage .nav a, .top.on-stage .theme { color: #f1ece1; }
+.top.on-stage .nav a { opacity: .74; } .top.on-stage .nav a:hover { opacity: 1; background: rgba(241, 236, 225, .1); }
+.top.on-stage .theme:hover { background: rgba(241, 236, 225, .1); }
+.top.on-stage .btn-small { background: #f1ece1; color: #14110e; }
+
+@media (max-width: 640px) {
+  .stage { min-height: 0; padding-block: 84px 132px; }
+  .art { width: 100%; }
+  .lbl { display: none; }
+  .hold-chip { display: block; }
+  .stage-foot { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .replay { position: absolute; right: 16px; top: -34px; }
+}
+@media (prefers-reduced-motion: reduce) { .replay { display: none; } }

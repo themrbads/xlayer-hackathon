@@ -5,7 +5,9 @@ A vault on X Layer for people who hold their own crypto. It holds funds behind r
 | | |
 |---|---|
 | Problem area | Wallet drains, bad approvals and look-alike (poisoned) addresses |
-| Status | **Planning done, build starting.** No application code yet. The contract will be unaudited. |
+| Status | **Working demo on the X Layer test network.** Not audited. Do not put real savings in it. |
+| Live | https://themrbads.github.io/xlayer-hackathon/ (home page), `/app/` (the app, opens the test network), `/design/` (design system) |
+| Demo vault | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338` on X Layer testnet (chain 1952), made with throwaway keys and free test OKB |
 | Deadline | 7 Dec 2026, 23:59 UTC (provisional) |
 | Prize pool | 100,000 USDT |
 
@@ -21,9 +23,22 @@ We did not invent the problem. We read 1,172 Reddit threads closely (465 were re
 
 | Path | What |
 |---|---|
-| `docs/` | Pointer to the wiki. Project docs will grow here once a solution exists |
+| `contracts/` | The vault (`Latchkey.sol`, Solidity 0.8.24), tests (41, plus 3 that run against a copy of X Layer mainnet with `FORK=1`), and the deploy script. Public details of the demo vault are in `contracts/deployments/` |
+| `app/` | The website (Vite, React, TypeScript, viem). Static files, no server, holds no keys. Browser test in `app/e2e/` |
+| `alerts/` | A small watcher that sends Telegram messages when the vault queues, cancels, freezes or changes something |
+| `docs/` | Pointer to the wiki |
 | `AGENTS.md`, `CLAUDE.md` | Rules for AI agents (same content) |
 | `CONTRIBUTING.md` | How the team works together |
+
+## Optional TapeOut circuit rule
+
+A vault can name one TapeOut circuit on X Layer mainnet as an extra check on fast sends. It can only make the vault stricter. It is tested against the real NAND and XOR circuits on a mainnet copy. TapeOut is not on the test network, so the live demo does not use it.
+
+## Honest limits
+
+- The contract is not audited.
+- It holds the native coin and standard tokens only.
+- It protects only the money inside the vault. If both keys are stolen, it cannot help.
 
 ## What we must submit (from the hackathon rules)
 

@@ -97,9 +97,10 @@ export async function sendTelegram(cfg: Config, text: string) {
 export async function poll(cfg: Config, lastBlock: number): Promise<{ lastBlock: number; sent: number }> {
   const latest = Number(BigInt(await rpc(cfg, "eth_blockNumber", [])));
   let sent = 0;
+  // The X Layer public RPCs refuse eth_getLogs over more than 100 blocks.
   const cache = new Map<string, { symbol: string; decimals: number }>();
-  for (let from = lastBlock + 1; from <= latest; from += 2000) {
-    const to = Math.min(latest, from + 1999);
+  for (let from = lastBlock + 1; from <= latest; from += 100) {
+    const to = Math.min(latest, from + 99);
     const logs: any[] = await rpc(cfg, "eth_getLogs", [{ address: cfg.vault, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
     for (const log of logs) {
       let ev;
