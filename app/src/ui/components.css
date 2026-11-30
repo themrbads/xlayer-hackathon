@@ -177,3 +177,6 @@ code { font-size: .92em; }
   .lk-toasts { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
 a.lk-btn-primary:hover { color: var(--on-ink); }
+
+/* the box around an input already shows the focus ring, so the input inside must not draw a second one */
+.lk-input input:focus-visible, .lk-input input:focus { box-shadow: none; outline: none; border-radius: 0; }
