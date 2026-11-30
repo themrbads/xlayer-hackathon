@@ -14,8 +14,6 @@
   --p-stop: #c8283a; --p-stop-bg: #fbe5e8;
   --p-guard: #3a47d6;
   --p-note: #fbf6e3; --p-note-line: #e9dfac;
-  --font-display: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  --font-ui: var(--font-display);
   --r-card: 16px; --r-in: 10px;
   --focus: 0 0 0 3px rgba(232, 80, 26, .35);
   color-scheme: light;

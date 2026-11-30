@@ -43,7 +43,7 @@ function Sheet() {
           <div><h3>Tints (backgrounds for notices)</h3><div className="ds-sw">{["--latch-bg", "--safe-bg", "--danger-bg", "--guard-bg", "--note-bg"].map((v) => <div key={v} className="ds-swi"><i style={{ background: `var(${v})` }} /><code>{v}</code></div>)}</div></div>
         </Section>
 
-        <Section id="type" title="Type" why="Anybody for headings, where its width can stretch. Onest for everything you read and click. Spline Sans Mono for addresses and numbers you compare character by character.">
+        <Section id="type" title="Type" why="DM Sans for headings and for everything you read and click. Spline Sans Mono for addresses and numbers you compare character by character.">
           <div className="ds-type">{type.map(([n, s, f]) => <div key={n}><small>{n}</small><span style={{ fontSize: s, fontFamily: f, fontWeight: f.includes("display") ? 600 : 500, lineHeight: 1.15 }}>{f.includes("mono") ? "0x5fbd…aa3  0xe0C9…6338" : "Thieves are fast. Make them wait."}</span></div>)}</div>
         </Section>
 
