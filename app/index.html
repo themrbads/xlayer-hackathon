@@ -44,9 +44,10 @@
   <div class="top-in">
     <a class="brand" href="./" aria-label="Latchkey home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#14171c"/><rect x="12" y="24" width="40" height="16" rx="8" fill="#2a2f37"/><rect x="26" y="26" width="26" height="12" rx="6" fill="#e8501a"/><circle cx="19" cy="32" r="3" fill="#fbf8f1"/></svg><span>Latchkey</span></a>
     <nav class="nav" aria-label="Main">
-      <a href="#problem">Problem</a><a href="#how">How it works</a><a href="#attacks">Proof</a><a href="#demo">Demo</a><a href="#faq">FAQ</a>
+      <a href="#how">How it works</a><a href="#attacks">Proof</a><a href="#limits">Limits</a><a href="#demo">Demo</a><a href="#faq">FAQ</a>
     </nav>
     <div class="top-act">
+      <a class="status" href="#limits"><i aria-hidden="true"></i>Test network</a>
       <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
         <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>
@@ -57,6 +58,8 @@
 </header>
 
 <main id="main">
+
+<div class="night" id="night">
 
 <section class="stage" id="stage" aria-labelledby="h-hero">
   <div class="floor" aria-hidden="true"></div>
@@ -137,7 +140,7 @@
     </figure>
 
     <div class="stage-copy">
-      <p class="kicker">A vault for crypto, on X Layer</p>
+      <p class="kicker">A vault for crypto, on X Layer.</p>
       <h1 id="h-hero"><span class="ln"><span>Thieves are fast.</span></span> <span class="ln"><span>Make them <em>wait.</em></span></span></h1>
       <p class="lead">Money leaves fast only to people you chose, up to a daily limit. Everything else waits, and a second key can stop it.</p>
       <div class="cta-row">
@@ -148,22 +151,11 @@
   </div>
 
   <div class="stage-foot wrap">
-    <p class="trust" id="hero-trust"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>. <a href="#limits">Read the limits</a> before you try it.</p>
+    <p class="trust" id="hero-trust"><span><strong>Test network</strong></span><span><strong>Unaudited</strong></span><span>41 tests passing</span><span><a href="https://github.com/themrbads/xlayer-hackathon">Open source</a></span><span><a href="#limits">Read the limits</a> first</span></p>
     <button class="replay" id="replay" type="button" aria-label="Replay the opening animation">Replay</button>
   </div>
 </section>
 
-
-<div class="sheet">
-
-<div class="wrap">
-  <div class="strip" aria-label="Facts about this build">
-    <div><b>41</b><span>automated contract tests, including the three attacks</span></div>
-    <div><b>2 keys</b><span>owner and guardian. We never hold either</span></div>
-    <div><b>24 h</b><span>default wait for anything unusual (2 min in the demo)</span></div>
-    <div><b>Testnet</b><span>X Layer, free test money, unaudited</span></div>
-  </div>
-</div>
 
 <section class="sec" id="problem" aria-labelledby="h-problem">
   <div class="wrap">
@@ -227,6 +219,10 @@
     </div>
   </div>
 </section>
+
+</div>
+
+<div class="sheet">
 
 <section class="sec" id="how" aria-labelledby="h-how">
   <div class="wrap">
@@ -365,37 +361,88 @@
       <h2 id="h-demo">What runs today, <span class="dim">and what does not yet.</span></h2>
       <p class="sec-lead">We say plainly which parts run today. Judges and users should not have to guess.</p>
     </div>
-    <div class="fan">
-<div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5l14 14M19 5L5 19"/></svg></span><b>X Layer</b><span>The chain it runs on. Demo vault is live on the test network.</span></div>
-<div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9h5M3 15h5M8 6h5a6 6 0 0 1 0 12H8z"/><circle cx="20.5" cy="12" r="1.2"/></svg></span><b>TapeOut circuit</b><span>One optional rule. Tested on a mainnet copy, not live yet.</span></div>
-<div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg></span><b>Telegram alerts</b><span>A message when anything waits, is cancelled or frozen.</span></div>
-<div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M11 18h2"/></svg></span><b>Phone guardian</b><span>The second key lives in a wallet on your phone.</span></div>
-<div class="tile"><span class="gl"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"/></svg></span><b>Open source</b><span>Contract, app and alerts, all in one public repo.</span></div>
-    </div>
-    <div class="live">
-      <article class="card">
-        <h3>Demo vault <span class="chip chip-safe">Live on the test network</span></h3>
-        <p>A real vault on the X Layer test network (chain 1952). The owner and guardian are throwaway keys holding free test money. Open it, look around, then make your own.</p>
-        <p class="addr" id="demo-addr"><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span></p>
+    <div class="stack">
+      <div class="chain rv" id="chain" data-rpc="https://testrpc.xlayer.tech/terigon" data-vault="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" hidden>
+        <p class="hd"><i class="pulse" aria-hidden="true"></i><span id="ch-when">Reading the X Layer test network</span></p>
+        <div class="nums">
+          <div><small>latest block</small><b id="ch-block">–</b></div>
+          <div><small>in the vault (OKB)</small><b id="ch-bal">–</b></div>
+          <div><small>waiting</small><b id="ch-wait">–</b></div>
+          <div><small>actions, all time</small><b id="ch-queued">–</b></div>
+        </div>
+        <p class="state" id="ch-state"></p>
+      </div>
+
+      <div class="demo-bar rv">
+        <div>
+          <p class="k">Demo vault on the X Layer test network (chain 1952)</p>
+          <p class="addr mono" id="demo-addr">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</p>
+          <p class="fine">Throwaway keys and free test money. Open it, look around, then make your own.</p>
+        </div>
         <div class="cta-row">
           <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the demo vault</a>
           <button class="btn btn-ghost" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">Copy address</button>
         </div>
-        <ul class="ticks">
-          <li>The app reads the vault from the chain and runs in your browser.</li>
-          <li>Telegram alerts were tested with a real bot on a real queued send.</li>
-          <li>The contract has 41 tests, and the app has a walk-through test in real Chrome.</li>
-        </ul>
-      </article>
-      <article class="card">
-        <h3>TapeOut circuit rule <span class="chip chip-hold">Tested, not live</span></h3>
-        <p>On a copy of X Layer mainnet we ran the vault against the real TapeOut NAND and XOR circuits. With the NAND circuit, a big first payment waits and a small one goes through. One check costs about 70,700 gas.</p>
-        <p>It is not live in the demo because TapeOut is not on the X Layer test network. It is a simple limit run through a circuit, not a new kind of check.</p>
-        <ul class="ticks ticks-hold">
-          <li>A circuit can only make the vault stricter.</li>
-          <li>If the circuit breaks or its logic changes, sends wait.</li>
-        </ul>
-      </article>
+      </div>
+
+      <div class="duo">
+        <section class="ledger rv" aria-labelledby="h-ledger">
+          <div class="lt"><h3 id="h-ledger">What is live</h3><span>updated <time datetime="2026-11-30">30 Nov 2026</time></span></div>
+          <div class="grp">
+            <h4>Live</h4>
+            <ul class="rows">
+              <li class="r"><i class="dot" aria-hidden="true"></i><b>Demo vault</b><p>A real vault on the X Layer test network (chain 1952), with throwaway keys and free test money.</p><span class="s">test network<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+              <li class="r"><i class="dot" aria-hidden="true"></i><b>The app</b><p>Runs in your browser. Reads the vault from the chain and never holds a key.</p><span class="s">live<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+            </ul>
+          </div>
+          <div class="grp">
+            <h4>Tested</h4>
+            <ul class="rows">
+              <li class="r"><i class="dot" aria-hidden="true"></i><b>Telegram alerts</b><p>Tested with a real bot on a real queued send.</p><span class="s">tested<time datetime="2026-11-29">29 Nov 2026</time></span></li>
+              <li class="r"><i class="dot" aria-hidden="true"></i><b>Contract and app</b><p>41 contract tests pass. The app has a walk-through test in real Chrome.</p><span class="s">tested<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+              <li class="r"><i class="dot h" aria-hidden="true"></i><b>TapeOut circuit rule</b><p>Run against the real NAND and XOR circuits on a copy of X Layer mainnet. TapeOut is not on the X Layer test network, so it is not live in the demo.</p><span class="s">mainnet copy<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+            </ul>
+          </div>
+          <div class="grp">
+            <h4>Not done</h4>
+            <ul class="rows">
+              <li class="r"><i class="dot n" aria-hidden="true"></i><b>Audit</b><p>A paid expert review has not happened. Do not put real savings in it.</p><span class="s">none<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+              <li class="r"><i class="dot n" aria-hidden="true"></i><b>Mainnet</b><p>Not deployed.</p><span class="s">none<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+            </ul>
+          </div>
+          <p class="lt-note">Each date is when that row was last changed or checked.</p>
+        </section>
+
+        <aside class="recpt rv" style="--d:.08s" aria-labelledby="h-recpt">
+          <h3 id="h-recpt">TapeOut circuit rule</h3>
+          <dl>
+            <div class="ln"><dt>Where it ran</dt><dd>copy of X Layer mainnet</dd></div>
+            <div class="ln"><dt>Circuits tried</dt><dd>NAND, XOR</dd></div>
+            <div class="ln"><dt>Effect (NAND)</dt><dd>a big first payment waits, a small one goes through</dd></div>
+            <div class="ln"><dt>Cost of one check</dt><dd>about 70,700 gas</dd></div>
+          </dl>
+          <p class="tot"><span>Live in the demo</span><span>NO</span></p>
+          <p class="note">TapeOut is not on the X Layer test network. A circuit can only make the vault stricter. If it breaks or its logic changes, sends wait.</p>
+        </aside>
+      </div>
+
+      <section class="log rv" aria-labelledby="h-log">
+        <h3 id="h-log">What changed</h3>
+        <ol class="clog">
+          <li><time datetime="2026-11-30">30 Nov 2026</time><div><b>Landing page and app screens redesigned</b><p>New hero, new app look, a design system page.</p></div></li>
+          <li><time datetime="2026-11-30">30 Nov 2026</time><div><b>Demo vault deployed on the test network</b><p>Plus an optional TapeOut circuit rule, tested on a mainnet copy.</p></div></li>
+          <li><time datetime="2026-11-29">29 Nov 2026</time><div><b>Alert service and web app added</b><p>Telegram alerts, create a vault, send, approvals, look-alike check, freeze.</p></div></li>
+          <li><time datetime="2026-11-29">29 Nov 2026</time><div><b>Vault contract written, with tests</b><p>The first 34 tests. The suite is now 41.</p></div></li>
+        </ol>
+      </section>
+
+      <p class="built rv"><small>Built with</small>
+        <a href="https://www.oklink.com/xlayer-test/address/0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">X Layer</a>
+        <span>TapeOut circuits</span>
+        <a href="https://core.telegram.org/bots">Telegram bot</a>
+        <a href="https://hardhat.org">Hardhat</a>
+        <a href="https://github.com/themrbads/xlayer-hackathon">Open source on GitHub</a>
+      </p>
     </div>
   </div>
 </section>
