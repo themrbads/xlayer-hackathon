@@ -1,0 +1,11 @@
+{
+  "name": "Latchkey",
+  "short_name": "Latchkey",
+  "description": "A crypto vault on X Layer that makes thieves wait.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4efe4",
+  "theme_color": "#14171c",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

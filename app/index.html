@@ -1,12 +1,319 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Latchkey</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Latchkey: a crypto vault that makes thieves wait</title>
+<meta name="description" content="Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.">
+<link rel="canonical" href="https://themrbads.github.io/xlayer-hackathon/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1114" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Latchkey">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Latchkey: a crypto vault that makes thieves wait">
+<meta property="og:description" content="Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.">
+<meta property="og:url" content="https://themrbads.github.io/xlayer-hackathon/">
+<meta property="og:image" content="https://themrbads.github.io/xlayer-hackathon/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A bolt sliding shut on a latch plate with a 23:59:59 countdown, next to the words Thieves are fast. Make them wait.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Latchkey: a crypto vault that makes thieves wait">
+<meta name="twitter:description" content="Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.">
+<meta name="twitter:image" content="https://themrbads.github.io/xlayer-hackathon/og.png">
+<meta name="twitter:image:alt" content="A bolt sliding shut on a latch plate with a 23:59:59 countdown, next to the words Thieves are fast. Make them wait.">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="manifest" href="./site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,50&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="./src/ui/tokens.css">
+<link rel="stylesheet" href="./src/landing.css">
+<script>try{var t=localStorage.getItem("lk-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/themrbads/xlayer-hackathon"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this like a bank freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends."}}, {"@type": "Question", "name": "Who holds the keys?", "acceptedAnswer": {"@type": "Answer", "text": "You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key."}}, {"@type": "Question", "name": "What happens if I lose the guardian key?", "acceptedAnswer": {"@type": "Answer", "text": "The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly."}}, {"@type": "Question", "name": "Is it safe to use today?", "acceptedAnswer": {"@type": "Answer", "text": "No. The contract is not audited and the demo runs on the X Layer test network with free test money. Do not put real savings in it."}}, {"@type": "Question", "name": "Which coins does it hold?", "acceptedAnswer": {"@type": "Answer", "text": "The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can."}}, {"@type": "Question", "name": "How does the guardian find out something is waiting?", "acceptedAnswer": {"@type": "Answer", "text": "A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel."}}, {"@type": "Question", "name": "What is the TapeOut circuit rule?", "acceptedAnswer": {"@type": "Answer", "text": "An optional extra check. A vault can name one TapeOut circuit that gets two facts about a send. It can only make the vault stricter, never looser. We tested it on a copy of X Layer mainnet, but it is not live on the test network."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Latchkey home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#14171c"/><rect x="12" y="24" width="40" height="16" rx="8" fill="#2a2f37"/><rect x="26" y="26" width="26" height="12" rx="6" fill="#e8501a"/><circle cx="19" cy="32" r="3" fill="#fbf8f1"/></svg><span>Latchkey</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a><a href="#attacks">Attacks</a><a href="#demo">Demo</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-act">
+      <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>
+      </button>
+      <a class="btn btn-small" href="./app/">Open the app</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" aria-labelledby="h-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">A vault for crypto, on X Layer</p>
+      <h1 id="h-hero">Thieves are fast. Make them <span class="hot">wait.</span></h1>
+      <p class="lead">Latchkey holds your money behind a few simple rules. It leaves fast only to people you chose, up to a daily limit. Everything else waits, and a second key can stop it.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="hero-demo" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Try the demo vault</a>
+        <a class="btn btn-ghost" id="hero-create" href="./app/">Create your own vault</a>
+      </div>
+      <p class="trust" id="hero-trust"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>. <a href="#limits">Read the limits</a> before you try it.</p>
+    </div>
+
+    <figure class="vault-card" id="hero-card">
+      <div class="vc-head">
+        <span class="vc-name"><span class="dot"></span>Demo vault</span>
+        <span class="pill pill-safe">Protected</span>
+      </div>
+      <svg class="latch" id="hero-latch" viewBox="0 0 360 120" role="img" aria-label="A bolt sliding shut across a latch plate">
+        <rect class="l-plate" x="3" y="3" width="354" height="114" rx="24"/>
+        <rect class="l-slot" x="22" y="34" width="262" height="52" rx="26"/>
+        <rect class="l-strike" x="280" y="26" width="64" height="68" rx="16"/>
+        <rect class="l-pocket" x="298" y="42" width="38" height="36" rx="12"/>
+        <g id="hero-bolt" class="l-bolt">
+          <rect x="28" y="40" width="152" height="40" rx="20"/>
+          <circle cx="52" cy="60" r="9" class="l-knob"/>
+          <rect x="82" y="55" width="76" height="10" rx="5" class="l-grip"/>
+        </g>
+      </svg>
+      <div class="vc-clock">
+        <div>
+          <p class="vc-label">Big send to a new address</p>
+          <p class="vc-state"><span class="hold-dot"></span>Holding</p>
+        </div>
+        <p class="clock" id="hero-clock" aria-label="Time left on the hold">23:59:59</p>
+      </div>
+      <div class="vc-row">
+        <span class="vc-what">Send 5 OKB to <span class="mono">0x9f3a…c21e</span></span>
+        <span class="pill pill-hold">Waiting</span>
+      </div>
+      <div class="vc-foot">
+        <span>Guardian gets a message and can cancel.</span>
+        <span class="vc-ill">Illustration</span>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="problem" aria-labelledby="h-problem">
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2 id="h-problem">Three ways people lose everything in seconds</h2>
+    <p class="sec-lead">Crypto payments cannot be undone and there is no bank to call. Each of these happens in one moment.</p>
+    <ol class="losses">
+      <li><span class="num" aria-hidden="true">1</span><div><h3>Wallet drain</h3><p>A thief gets the key, or tricks the owner into one bad action, and sends everything out in a single go.</p><p class="answer"><strong>Latchkey:</strong> only saved addresses get fast money, up to a daily cap. The rest waits.</p></div></li>
+      <li><span class="num" aria-hidden="true">2</span><div><h3>Bad approval</h3><p>You tap "approve" on a fake site. That gives a scammer permission to take your tokens later, often with no limit.</p><p class="answer"><strong>Latchkey:</strong> unlimited approvals are refused. Every approval has a maximum and an end date.</p></div></li>
+      <li><span class="num" aria-hidden="true">3</span><div><h3>Look-alike address</h3><p>A scammer sends you a tiny payment from an address that starts and ends like one you use. Later you copy it from your history by mistake.</p><p class="answer"><strong>Latchkey:</strong> a new address is not saved, so the payment waits. The app also shows both addresses side by side.</p></div></li>
+    </ol>
+    <p class="evidence">Where this comes from: we read 1,172 Reddit threads. About 465 described a real incident, and in about 323 of those the money was not recovered. These are rough keyword counts from one source, not audited statistics.</p>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="how" aria-labelledby="h-how">
+  <div class="wrap how-grid">
+    <div class="how-copy">
+      <p class="eyebrow">How it works</p>
+      <h2 id="h-how">A fast lane for people you trust. A waiting line for everything else.</h2>
+      <ol class="beats">
+        <li><h3>Save the people you pay</h3><p>You list your regular addresses and set a daily cap. A new address only becomes "saved" after the waiting time. Money to a saved address, within the cap, goes right away.</p></li>
+        <li><h3>Everything else waits</h3><p>A new address, a big amount or a new approval goes into a waiting line. The wait is 24 hours by default and 2 minutes in our demo.</p></li>
+        <li><h3>A second key can stop it</h3><p>The guardian gets a message and can cancel. Either key can freeze the whole vault with one tap. Unfreezing needs both.</p></li>
+      </ol>
+    </div>
+    <figure class="diagram">
+      <svg viewBox="0 0 400 590" role="img" aria-labelledby="d-t d-d">
+        <title id="d-t">What happens when you press Send</title>
+        <desc id="d-d">A send is checked. If the address is saved and within today's cap, the money moves now. Otherwise it waits in a queue. The guardian is told and can cancel, or anyone can run it after the wait. Either key can freeze everything.</desc>
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" class="d-arrow"/></marker></defs>
+        <rect class="d-box" x="105" y="8" width="190" height="46" rx="23"/>
+        <text class="d-t d-b" x="200" y="37" text-anchor="middle">You press Send</text>
+        <path class="d-line" d="M200 54V92" marker-end="url(#ar)"/>
+        <rect class="d-check" x="55" y="94" width="290" height="84" rx="18"/>
+        <text class="d-t d-b" x="200" y="126" text-anchor="middle">Is the address saved?</text>
+        <text class="d-t" x="200" y="152" text-anchor="middle">Is it within today's cap?</text>
+        <path class="d-line" d="M120 178V222" marker-end="url(#ar)"/>
+        <path class="d-line" d="M280 178V222" marker-end="url(#ar)"/>
+        <text class="d-s d-yes" x="112" y="206" text-anchor="end">Both yes</text>
+        <text class="d-s d-no" x="288" y="206">Any no</text>
+        <rect class="d-safe" x="14" y="224" width="170" height="76" rx="16"/>
+        <text class="d-t d-b" x="99" y="256" text-anchor="middle">Fast lane</text>
+        <text class="d-s" x="99" y="278" text-anchor="middle">Money moves now</text>
+        <rect class="d-hold" x="216" y="224" width="170" height="76" rx="16"/>
+        <text class="d-t d-b" x="301" y="256" text-anchor="middle">Waiting line</text>
+        <text class="d-s" x="301" y="278" text-anchor="middle">Held for the wait time</text>
+        <path class="d-line" d="M301 300V338" marker-end="url(#ar)"/>
+        <rect class="d-box" x="216" y="340" width="170" height="64" rx="16"/>
+        <text class="d-t d-b" x="301" y="368" text-anchor="middle">Guardian is told</text>
+        <text class="d-s" x="301" y="388" text-anchor="middle">Telegram message</text>
+        <path class="d-line" d="M260 404V442" marker-end="url(#ar)"/>
+        <path class="d-line" d="M342 404V442" marker-end="url(#ar)"/>
+        <rect class="d-stop" x="190" y="444" width="100" height="54" rx="14"/>
+        <text class="d-t d-b" x="240" y="476" text-anchor="middle">Cancel</text>
+        <rect class="d-box" x="298" y="444" width="96" height="54" rx="14"/>
+        <text class="d-s" x="346" y="466" text-anchor="middle">Runs after</text>
+        <text class="d-s" x="346" y="482" text-anchor="middle">the wait</text>
+        <rect class="d-stop d-freeze" x="14" y="522" width="372" height="56" rx="16"/>
+        <text class="d-t d-b" x="200" y="547" text-anchor="middle">Freeze: either key stops everything</text>
+        <text class="d-s" x="200" y="566" text-anchor="middle">Unfreezing needs both keys</text>
+      </svg>
+      <figcaption>Figure. The one decision the vault makes on every send.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="sec" id="attacks" aria-labelledby="h-attacks">
+  <div class="wrap">
+    <p class="eyebrow">Proof, from our tests</p>
+    <h2 id="h-attacks">The three attacks, and where each one stops</h2>
+    <p class="sec-lead">Each row is an automated test that plays the attack against the vault and checks that the money stays. The contract has 41 such tests.</p>
+    <div class="tw">
+    <table class="attacks">
+      <thead><tr><th scope="col">Attack</th><th scope="col">What the thief tries</th><th scope="col">What Latchkey does</th><th scope="col">Money</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Look-alike address</th><td data-l="The thief tries">You copy an address that looks like a friend's. The middle is different.</td><td data-l="Latchkey">The address is not saved, so the send waits. The guardian sees "500 USDT to a new address" and cancels.</td><td data-l="Money"><span class="pill pill-safe">Safe</span></td></tr>
+        <tr><th scope="row">Drainer approval</th><td data-l="The thief tries">A fake site asks for unlimited spending on your tokens.</td><td data-l="Latchkey">Unlimited is refused. A limited approval needs a maximum and an end date, and it counts against the daily cap.</td><td data-l="Money"><span class="pill pill-safe">Safe</span></td></tr>
+        <tr><th scope="row">Stolen owner key</th><td data-l="The thief tries">Empty the vault to a new address.</td><td data-l="Latchkey">The new address must wait. The guardian freezes the vault. The thief cannot unfreeze it alone.</td><td data-l="Money"><span class="pill pill-safe">Safe</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="fine">If a thief gets both keys, none of this helps. See the limits below.</p>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="rules" aria-labelledby="h-rules">
+  <div class="wrap">
+    <p class="eyebrow">The rules inside the vault</p>
+    <h2 id="h-rules">Eight rules. Each one is checked by the contract, not by us.</h2>
+    <dl class="rules">
+      <div><dt>Saved addresses</dt><dd>A new address becomes usable only after the waiting time. Either key can remove one.</dd></div>
+      <div><dt>Daily cap per coin</dt><dd>The most that can leave quickly each day. It resets at midnight UTC.</dd></div>
+      <div><dt>Safe approvals</dt><dd>Every approval has a maximum and an end date. Unlimited is refused.</dd></div>
+      <div><dt>Waiting line</dt><dd>Anything unusual waits. Either key can cancel. After the wait anyone can run it, for 7 days.</dd></div>
+      <div><dt>Freeze</dt><dd>Either key freezes the vault in one step. Unfreezing needs both keys.</dd></div>
+      <div><dt>Rule changes wait too</dt><dd>Raising the cap or changing the guardian goes through the waiting line. Making things stricter is instant.</dd></div>
+      <div><dt>No signature spending</dt><dd>Some scams get you to sign a message that spends money later. The vault does not accept such signatures.</dd></div>
+      <div><dt>Optional TapeOut circuit</dt><dd>One circuit can add a check on fast sends. It can only make the vault stricter. If it fails, sends wait.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="demo" aria-labelledby="h-demo">
+  <div class="wrap">
+    <p class="eyebrow">Built on X Layer</p>
+    <h2 id="h-demo">What is live, and what is not</h2>
+    <p class="sec-lead">We say plainly which parts run today. Judges and users should not have to guess.</p>
+    <div class="live-grid">
+      <article class="live-card">
+        <h3>Demo vault <span class="pill pill-safe">Live on the test network</span></h3>
+        <p>A real vault on the X Layer test network (chain 1952). The owner and guardian are throwaway keys holding free test money. Open it, look around, then make your own.</p>
+        <p class="addr" id="demo-addr"><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span></p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the demo vault</a>
+          <button class="btn btn-ghost" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">Copy address</button>
+        </div>
+        <ul class="ticks">
+          <li>The app reads the vault from the chain and runs in your browser.</li>
+          <li>Telegram alerts were tested with a real bot on a real queued send.</li>
+          <li>The contract has 41 tests, and the app has a walk-through test in real Chrome.</li>
+        </ul>
+      </article>
+      <article class="live-card">
+        <h3>TapeOut circuit rule <span class="pill pill-hold">Tested, not live</span></h3>
+        <p>On a copy of X Layer mainnet we ran the vault against the real TapeOut NAND and XOR circuits. With the NAND circuit, a big first payment waits and a small one goes through. One check costs about 70,700 gas.</p>
+        <p>It is not live in the demo because TapeOut is not on the X Layer test network. It is a simple limit run through a circuit, not a new kind of check.</p>
+        <ul class="ticks ticks-hold">
+          <li>A circuit can only make the vault stricter.</li>
+          <li>If the circuit breaks or its logic changes, sends wait.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="who" aria-labelledby="h-who">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Who it is for</p>
+      <h2 id="h-who">People who hold their own crypto</h2>
+      <p>The Reddit threads we read were full of people who lost money with no way back, including some who used a hardware wallet. Small teams and families who share funds are a second group. We have not measured that group.</p>
+    </div>
+    <div>
+      <p class="eyebrow">How it could earn</p>
+      <h2 class="h-sub">Ideas, not results</h2>
+      <p class="assume"><strong>Assumption.</strong> We have no users and no pricing evidence yet.</p>
+      <ul class="plain">
+        <li>Free for individuals.</li>
+        <li>A paid plan for teams: several guardians, limits per app, an activity log.</li>
+        <li>A kit for wallets and exchanges that want to add it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="limits" aria-labelledby="h-limits">
+  <div class="wrap">
+    <div class="limits">
+      <p class="eyebrow eyebrow-warn">Read this first</p>
+      <h2 id="h-limits">What Latchkey does not do</h2>
+      <ul>
+        <li><strong>It is not audited.</strong> An audit is a paid expert review. Until then, do not put real savings in it.</li>
+        <li><strong>It holds the native coin and standard tokens only.</strong> No NFTs.</li>
+        <li><strong>It protects only the money inside the vault.</strong> Funds left in your normal wallet are not covered.</li>
+        <li><strong>If a thief gets both keys, it cannot help.</strong></li>
+        <li><strong>The demo uses test money on a test network.</strong></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="faq" aria-labelledby="h-faq">
+  <div class="wrap faq-wrap">
+    <h2 id="h-faq">Questions people ask</h2>
+    <div class="faq">
+<details><summary>Is this like a bank freeze?</summary><p>Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends.</p></details>
+<details><summary>Who holds the keys?</summary><p>You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key.</p></details>
+<details><summary>What happens if I lose the guardian key?</summary><p>The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly.</p></details>
+<details><summary>Is it safe to use today?</summary><p>No. The contract is not audited and the demo runs on the X Layer test network with free test money. Do not put real savings in it.</p></details>
+<details><summary>Which coins does it hold?</summary><p>The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can.</p></details>
+<details><summary>How does the guardian find out something is waiting?</summary><p>A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel.</p></details>
+<details><summary>What is the TapeOut circuit rule?</summary><p>An optional extra check. A vault can name one TapeOut circuit that gets two facts about a send. It can only make the vault stricter, never looser. We tested it on a copy of X Layer mainnet, but it is not live on the test network.</p></details>
+<details><summary>Does it cost anything?</summary><p>The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="h-final">
+  <div class="wrap">
+    <h2 id="h-final">See the wait for yourself</h2>
+    <p class="sec-lead">Open the demo vault, or make your own with free test money. It takes a few minutes.</p>
+    <div class="cta-row cta-center">
+      <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Try the demo vault</a>
+      <a class="btn btn-ghost" href="./app/">Create your own vault</a>
+    </div>
+    <p class="trust trust-center"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="./" aria-label="Latchkey home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="16" fill="#14171c"/><rect x="12" y="24" width="40" height="16" rx="8" fill="#2a2f37"/><rect x="26" y="26" width="26" height="12" rx="6" fill="#e8501a"/><circle cx="19" cy="32" r="3" fill="#fbf8f1"/></svg><span>Latchkey</span></a>
+    <p>Built for the X Layer TapeOut Accelerate hackathon. The contract is unaudited and the demo uses test money.</p>
+    <nav aria-label="Footer"><a href="https://github.com/themrbads/xlayer-hackathon">Code on GitHub</a><a href="./design/">Design system</a><a href="./app/">Open the app</a></nav>
+  </div>
+</footer>
+
+<script type="module" src="./src/landing.ts"></script>
+</body>
 </html>

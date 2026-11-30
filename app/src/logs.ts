@@ -4,7 +4,7 @@ export const LOG_RANGE = 100n;
 
 type Fetch<T> = (from: bigint, to: bigint) => Promise<T[]>;
 
-export async function readInPieces<T>(fetchRange: Fetch<T>, from: bigint, to: bigint, parallel = 6): Promise<T[]> {
+export async function readInPieces<T>(fetchRange: Fetch<T>, from: bigint, to: bigint, parallel = 12): Promise<T[]> {
   const ranges: [bigint, bigint][] = [];
   for (let a = from; a <= to; a += LOG_RANGE) ranges.push([a, a + LOG_RANGE - 1n < to ? a + LOG_RANGE - 1n : to]);
   const out: T[][] = new Array(ranges.length);
