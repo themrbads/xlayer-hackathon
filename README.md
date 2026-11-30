@@ -6,7 +6,7 @@ A vault on X Layer for people who hold their own crypto. It holds funds behind r
 |---|---|
 | Problem area | Wallet drains, bad approvals and look-alike (poisoned) addresses |
 | Status | **Working demo on the X Layer test network.** Not audited. Do not put real savings in it. |
-| Live app | https://themrbads.github.io/xlayer-hackathon/ (opens the test network) |
+| Live | https://themrbads.github.io/xlayer-hackathon/ (home page), `/app/` (the app, opens the test network), `/design/` (design system) |
 | Demo vault | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338` on X Layer testnet (chain 1952), made with throwaway keys and free test OKB |
 | Deadline | 7 Dec 2026, 23:59 UTC (provisional) |
 | Prize pool | 100,000 USDT |
