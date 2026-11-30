@@ -3,15 +3,16 @@
    two-tone headlines and small pieces of real Latchkey screens drawn in HTML. The hot orange is
    still only used where something is held. Fonts and base tokens come from ui/tokens.css. */
 :root {
-  --p-bg: #eceef2; --p-card: #fff; --p-card-2: #f5f6f8; --p-ink: #0d0f13; --p-mute: #868c96; --p-body: #4b515b;
-  --p-line: rgba(13, 15, 19, .09); --p-line-2: rgba(13, 15, 19, .16);
-  --p-shadow: 0 1px 2px rgba(18, 22, 32, .04), 0 14px 34px -14px rgba(18, 22, 32, .16);
-  --p-shadow-hi: 0 2px 4px rgba(18, 22, 32, .05), 0 26px 50px -18px rgba(18, 22, 32, .26);
-  --p-hot: #ec5a1c; --p-hot-bg: #fff0e8; --p-hot-ink: #b13d0b;
-  --p-ok: #168a56; --p-ok-bg: #e3f5ec; --p-ok-ink: #0d6a3f;
-  --p-stop: #d02c3d; --p-stop-bg: #fdeaec;
-  --p-guard: #3d4ad6; --p-guard-bg: #e8eafc;
-  --p-note: #fbf3d8; --p-note-line: #e5d58c;
+  /* the app's own warm paper (ui/tokens.css): page, card and ink are the same values */
+  --p-bg: #f4efe4; --p-card: #fffdf8; --p-card-2: #f6f0e2; --p-ink: #14171c; --p-mute: #6b685e; --p-body: #474b53;
+  --p-line: rgba(20, 23, 28, .1); --p-line-2: rgba(20, 23, 28, .18);
+  --p-shadow: 0 1px 2px rgba(60, 40, 10, .06), 0 14px 34px -14px rgba(60, 40, 10, .2);
+  --p-shadow-hi: 0 2px 4px rgba(60, 40, 10, .07), 0 26px 50px -18px rgba(60, 40, 10, .3);
+  --p-hot: #e8501a; --p-hot-bg: #fde6d9; --p-hot-ink: #a73508;
+  --p-ok: #1c8a57; --p-ok-bg: #d9efe2; --p-ok-ink: #0f5c38;
+  --p-stop: #cf2a3b; --p-stop-bg: #f9dcdf;
+  --p-guard: #3a47d6; --p-guard-bg: #dfe2fb;
+  --p-note: #f3ecd3; --p-note-line: #dccb8c;
 }
 :root[data-theme="dark"] {
   --p-bg: #0a0b0e; --p-card: #14161a; --p-card-2: #1b1e23; --p-ink: #f3f1ec; --p-mute: #7d838d; --p-body: #b3b7be;
@@ -58,6 +59,12 @@ a:hover { color: var(--p-hot-ink); }
 .nav a { text-decoration: none; font-size: 14px; font-weight: 500; color: var(--p-body); padding: 8px 12px; border-radius: 999px; transition: background .2s, color .2s; }
 .nav a:hover { color: var(--p-ink); background: var(--p-line); }
 .top-act { display: flex; align-items: center; gap: 6px; }
+.status { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border-radius: 999px; text-decoration: none; font: 500 12px/1 var(--font-mono); letter-spacing: 0; color: var(--p-hot-ink); white-space: nowrap; }
+.status i { width: 7px; height: 7px; border-radius: 50%; background: var(--p-hot); flex: none; }
+.status:hover { color: var(--p-ink); background: var(--p-line); }
+.btn-small { white-space: nowrap; }
+@media (max-width: 480px) { .top-in { gap: 6px; } .status { padding: 8px 6px; } }
+@media (max-width: 359px) { .status { display: none; } }
 .theme { width: 42px; height: 42px; border-radius: 999px; border: 0; background: transparent; color: var(--p-ink); display: grid; place-items: center; cursor: pointer; }
 .theme:hover { background: var(--p-line); }
 .theme svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -79,8 +86,16 @@ a:hover { color: var(--p-hot-ink); }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .cta-center { justify-content: center; }
 
-/* the light page slides up over the dark hero */
-.sheet { position: relative; z-index: 2; margin-top: -34px; border-radius: 36px 36px 0 0; background: var(--p-bg); padding-top: 22px; }
+/* the dark room: the hero and the problem section share one night. The light sheet rises at "How it works". */
+.night { --p-bg: #07080a; --p-card: #101215; --p-card-2: #1a1d21; --p-ink: #f1ece1; --p-mute: #8e9097; --p-body: #b9b6ac;
+  --p-line: rgba(241, 236, 225, .1); --p-line-2: rgba(241, 236, 225, .2);
+  --p-shadow: 0 1px 0 rgba(241, 236, 225, .04) inset, 0 20px 40px -22px rgba(0, 0, 0, .9); --p-shadow-hi: var(--p-shadow);
+  --p-hot: #ff5a1f; --p-hot-bg: rgba(255, 90, 31, .14); --p-hot-ink: #ffb08e;
+  --p-ok: #3cc184; --p-ok-bg: rgba(60, 193, 132, .12); --p-ok-ink: #8fe0b9;
+  background: var(--p-bg); color: var(--p-ink); padding-bottom: 34px; }
+.night .quote mark { background: transparent; color: var(--p-hot-ink); box-shadow: inset 0 -.2em 0 rgba(255, 90, 31, .35); }
+/* the light page slides up over the dark room: the moment the lights come on */
+.sheet { position: relative; z-index: 2; margin-top: -34px; border-radius: 36px 36px 0 0; background: var(--p-bg); padding-top: 22px; box-shadow: 0 -18px 40px -14px rgba(0, 0, 0, .6); }
 .sec { padding-block: clamp(48px, 7vw, 88px); }
 .head { display: grid; gap: 18px; justify-items: start; margin-bottom: clamp(30px, 4.5vw, 54px); }
 .head-c { justify-items: center; text-align: center; }
@@ -97,13 +112,6 @@ a:hover { color: var(--p-hot-ink); }
 .chip-hold { background: var(--p-hot-bg); color: var(--p-hot-ink); }
 .chip-stop { background: var(--p-stop-bg); color: var(--p-stop); }
 .card { background: var(--p-card); border-radius: 28px; border: 1px solid var(--p-line); box-shadow: var(--p-shadow); padding: clamp(22px, 2.6vw, 32px); }
-
-/* proof strip */
-.strip { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--p-line); border-radius: 24px; overflow: hidden; border: 1px solid var(--p-line); box-shadow: var(--p-shadow); }
-.strip > div { background: var(--p-card); padding: 18px 20px; display: grid; gap: 4px; }
-.strip b { font: 700 clamp(22px, 2.6vw, 30px)/1 var(--font-display); font-stretch: 112%; letter-spacing: -.03em; }
-.strip span { font-size: 13.5px; color: var(--p-mute); line-height: 1.35; }
-@media (min-width: 820px) { .strip { grid-template-columns: repeat(4, 1fr); } }
 
 /* problem */
 .probs { display: grid; gap: 16px; }
