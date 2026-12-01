@@ -12,7 +12,7 @@ const XOR_PROCESSOR = "0x839bdD6fa7A66416A609A735e11DE5411B98574e";
   async function setup(processor) {
     const [owner, guardian, friend] = await ethers.getSigners();
     const V = await ethers.getContractFactory("Latchkey");
-    const vault = await V.deploy(owner.address, guardian.address, 120, 7 * 86400, [NATIVE], [e(100)], [friend.address], processor, 1);
+    const vault = await V.deploy(owner.address, guardian.address, 120, 7 * 86400, [NATIVE], [e(100)], [friend.address], processor, 1, false);
     await owner.sendTransaction({ to: await vault.getAddress(), value: e(10) });
     return { vault, owner, friend };
   }

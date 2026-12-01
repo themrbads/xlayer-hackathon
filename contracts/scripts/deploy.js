@@ -25,7 +25,7 @@ async function main() {
   console.log(`chain ${net.chainId}, owner ${owner.address}, balance ${ethers.formatEther(balance)} OKB`);
 
   const Vault = await ethers.getContractFactory("Latchkey");
-  const vault = await Vault.deploy(owner.address, guardian.address, delay, 7 * 24 * 3600, [NATIVE], [cap], [], NATIVE, 0);
+  const vault = await Vault.deploy(owner.address, guardian.address, delay, 7 * 24 * 3600, [NATIVE], [cap], [], NATIVE, 0, process.env.AGENT === "1");
   const receipt = await vault.deploymentTransaction().wait();
   const address = await vault.getAddress();
   console.log("vault", address, "block", receipt.blockNumber);

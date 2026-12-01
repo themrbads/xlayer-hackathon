@@ -19,7 +19,7 @@ async function deploy() {
     [NATIVE, await usdc.getAddress(), await usdt.getAddress()],
     [e(1), e(1000), e(1000)],
     [friend.address],
-    NATIVE, 0
+    NATIVE, 0, false
   );
   await owner.sendTransaction({ to: await vault.getAddress(), value: e(10) });
   await usdc.mint(await vault.getAddress(), e(5000));
@@ -47,9 +47,9 @@ describe("Latchkey", () => {
     it("refuses the same key twice, a zero key and a bad delay", async () => {
       const [a, b] = await ethers.getSigners();
       const V = await ethers.getContractFactory("Latchkey");
-      await expect(V.deploy(a.address, a.address, DELAY, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, ethers.ZeroAddress, DELAY, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, b.address, 5, DAY, [], [], [], NATIVE, 0)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, a.address, DELAY, DAY, [], [], [], NATIVE, 0, false)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, ethers.ZeroAddress, DELAY, DAY, [], [], [], NATIVE, 0, false)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, 5, DAY, [], [], [], NATIVE, 0, false)).to.be.revertedWithCustomError(V, "BadParams");
     });
     it("takes deposits of the native coin", async () => {
       const { vault } = await loadFixture(deploy);
@@ -344,7 +344,7 @@ describe("Latchkey", () => {
       await proc.set(1, table, ...info, "0x1234");
       const Vault = await ethers.getContractFactory("Latchkey");
       const vault = await Vault.deploy(base.owner.address, base.guardian.address, DELAY, 7 * DAY, [NATIVE], [e(100)], [base.friend.address],
-        await proc.getAddress(), 1);
+        await proc.getAddress(), 1, false);
       await base.owner.sendTransaction({ to: await vault.getAddress(), value: e(10) });
       return { ...base, vault, proc };
     }
@@ -381,9 +381,9 @@ describe("Latchkey", () => {
       await proc.set(1, NAND, 2, 2, 0, "0x01"); // two outputs
       await proc.set(2, NAND, 2, 1, 1, "0x01"); // has memory
       const V = await ethers.getContractFactory("Latchkey");
-      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 1)).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 2)).to.be.revertedWithCustomError(V, "BadParams");
-      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], c.address, 1)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 1, false)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], await proc.getAddress(), 2, false)).to.be.revertedWithCustomError(V, "BadParams");
+      await expect(V.deploy(a.address, b.address, DELAY, DAY, [], [], [], c.address, 1, false)).to.be.revertedWithCustomError(V, "BadParams");
     });
     it("the policy can only be changed through the queue", async () => {
       const { vault, owner, proc } = await withPolicy();
