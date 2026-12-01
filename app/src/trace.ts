@@ -46,7 +46,9 @@ if (form) {
           return;
         }
         res.className = "res hold";
-        res.innerHTML = `<b>Held for 2 minutes.</b><span>${who === "fake" ? "The app also warns that the address looks like a saved one. " : ""}The guardian can cancel until the timer ends.</span><button class="cx" type="button">Cancel it as the guardian</button>`;
+        res.innerHTML = who === "fake"
+          ? `<b>Held until the guardian releases it.</b><span>The vault sees the address starts and ends like Mum's but is not hers. The 2 minutes ending is not enough: only the guardian can let it run.</span><button class="cx" type="button">Cancel it as the guardian</button>`
+          : `<b>Held for 2 minutes.</b><span>The guardian can cancel until the timer ends.</span><button class="cx" type="button">Cancel it as the guardian</button>`;
         res.querySelector(".cx")!.addEventListener("click", () => {
           res.className = "res ok";
           res.innerHTML = `<b>Cancelled. Money stayed in the vault.</b><span>${usdt(a)} never left.</span>`;
