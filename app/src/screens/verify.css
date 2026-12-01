@@ -8,8 +8,8 @@
 
 /* facts: one row each, a dot that is lit when the fact is true */
 .lk-vf-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-@media (max-width: 640px) { .lk-vf-facts { grid-template-columns: minmax(0, 1fr); } }
-.lk-vf-fact { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); min-height: 44px; }
+@media (max-width: 340px) { .lk-vf-facts { grid-template-columns: minmax(0, 1fr); } }
+.lk-vf-fact { all: unset; box-sizing: border-box; width: 100%; height: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); min-height: 44px; }
 button.lk-vf-fact { cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
 button.lk-vf-fact:hover { border-color: var(--line-strong); }
 button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
@@ -29,20 +29,20 @@ button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
 .lk-vf-ans.ok { color: var(--safe-ink); }
 .lk-vf-ans.hold { color: var(--latch-ink); }
 .lk-vf-match { grid-column: 1 / -1; }
-@media (max-width: 420px) { .lk-vf-verdicts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 340px) { .lk-vf-verdicts { grid-template-columns: minmax(0, 1fr); } }
 .lk-vf-why, .lk-vf-final { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
 .lk-vf-why b, .lk-vf-final b { color: var(--ink); }
 
 /* the diagram */
 .lk-vf-fig { margin: 0; display: grid; gap: 6px; padding: 10px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); }
-.lk-vf-fig svg { width: 100%; height: auto; max-height: 300px; display: block; }
+.lk-vf-fig svg { width: 100%; max-width: 560px; height: auto; max-height: 300px; display: block; margin: 0 auto; }
 .lk-vf-w { fill: none; stroke: var(--line-strong); stroke-width: 1.2; transition: stroke var(--t-med) var(--ease); }
 .lk-vf-w.on { stroke: var(--guard); stroke-width: 1.6; }
 .lk-vf-g { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.4; transition: fill var(--t-med) var(--ease), stroke var(--t-med) var(--ease); }
 .lk-vf-g.on { fill: var(--guard); stroke: var(--guard); }
 .lk-vf-in { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.6; }
 .lk-vf-in.on { fill: var(--latch); stroke: var(--latch); }
-.lk-vf-t { font: 600 11px var(--font-ui); fill: var(--ink-3); }
+.lk-vf-t { font: 600 12px var(--font-ui); fill: var(--ink-3); }
 .lk-vf-t.on { fill: var(--latch-ink); }
 .lk-vf-out.ok { fill: var(--safe); }
 .lk-vf-out.hold { fill: var(--latch); }

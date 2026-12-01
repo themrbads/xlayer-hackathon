@@ -186,7 +186,7 @@ function NoPolicy() {
 }
 
 // ------------------------------------------------------------------ the diagram
-const COL = 30, ROW = 24, LEFT = 74, TOP = 14;
+const COL = 17, ROW = 26, LEFT = 76, TOP = 14; // tight columns keep the labels readable on a phone
 
 /** Inputs on the left, each gate a dot placed by its depth, the answer on the right. Lit means 1. */
 export function GateDiagram({ gates, nIn, signals }: { gates: Gate[]; nIn: number; signals: number[] }) {
@@ -202,7 +202,7 @@ export function GateDiagram({ gates, nIn, signals }: { gates: Gate[]; nIn: numbe
       const y = TOP + (h - TOP * 2) * (c.length === 1 ? 0.5 : i / (c.length - 1));
       pos.set(s, [LEFT + x * COL, y]);
     }));
-    return { pos, w: LEFT + maxD * COL + 70, h, d };
+    return { pos, w: LEFT + maxD * COL + 46, h, d };
   }, [gates, nIn]);
   if (gates.length > 300) return <p className="lk-sub">This circuit has {gates.length} gates, too many to draw here.</p>;
   const { pos, w, h, d } = layout;
@@ -220,7 +220,7 @@ export function GateDiagram({ gates, nIn, signals }: { gates: Gate[]; nIn: numbe
             return <path key={`${i}-${src}`} d={`M${sx},${sy} C${mx},${sy} ${mx},${y} ${x},${y}`} className={"lk-vf-w" + (signals[src] ? " on" : "")} style={{ transitionDelay: `${d[src] * 50}ms` }} />;
           });
         })}
-        <path d={`M${ox},${oy} L${w - 44},${oy}`} className={"lk-vf-w" + (outOn ? " on" : "")} />
+        <path d={`M${ox},${oy} L${w - 22},${oy}`} className={"lk-vf-w" + (outOn ? " on" : "")} />
         {Array.from({ length: nIn }, (_, i) => {
           const [x, y] = pos.get(2 + i)!;
           const on = signals[2 + i] === 1;
@@ -235,8 +235,8 @@ export function GateDiagram({ gates, nIn, signals }: { gates: Gate[]; nIn: numbe
           const s = 2 + nIn + i, [x, y] = pos.get(s)!;
           return <circle key={s} cx={x} cy={y} r={4} className={"lk-vf-g" + (signals[s] ? " on" : "")} style={{ transitionDelay: `${d[s] * 50}ms` }}><title>{`Gate ${i + 1}: ${signals[s]}`}</title></circle>;
         })}
-        <circle cx={w - 34} cy={oy} r={9} className={"lk-vf-out" + (outOn ? " ok" : " hold")} />
-        <text x={w - 34} y={oy + 4} textAnchor="middle" className="lk-vf-ot">{outOn ? "1" : "0"}</text>
+        <circle cx={w - 13} cy={oy} r={9} className={"lk-vf-out" + (outOn ? " ok" : " hold")} />
+        <text x={w - 13} y={oy + 4} textAnchor="middle" className="lk-vf-ot">{outOn ? "1" : "0"}</text>
       </svg>
       <figcaption className="lk-sub">Each dot is a NAND gate. Filled dots and lines carry a 1. Right: 1 lets the send go now, 0 makes it wait.</figcaption>
     </figure>
