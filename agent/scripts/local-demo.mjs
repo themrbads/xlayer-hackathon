@@ -7,7 +7,7 @@
 // Hardhat's unlocked account 1 is the human guardian), saves the two suppliers from fixtures/inbox.json, funds it,
 // writes agent/.env (git-ignored), runs the demo, and then plays the guardian: cancels the injected send.
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, createWalletClient, decodeEventLog, defineChain, formatEther, getAddress, http, parseEther, zeroAddress } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -64,8 +64,12 @@ console.log(D(`  saved:    ${inbox.suppliers.map((s) => s.name).join(", ")}`));
 console.log();
 
 const labels = Object.fromEntries(inbox.suppliers.map((s) => [s.address, s.name]));
+// keep the person's own OpenRouter settings if agent/.env already has them
+const kept = existsSync(here("../.env"))
+  ? readFileSync(here("../.env"), "utf8").split("\n").filter((l) => /^OPENROUTER_(API_KEY|MODEL)=/.test(l)).join("\n")
+  : "";
 writeFileSync(here("../.env"), `# Written by scripts/local-demo.mjs for the local test chain. Throwaway key. Never commit.\n` +
-  `RPC_URL=${RPC}\nCHAIN_ID=31337\nVAULT=${vault}\nAGENT_KEY=${agentKey}\nLABELS='${JSON.stringify(labels)}'\n`);
+  `RPC_URL=${RPC}\nCHAIN_ID=31337\nVAULT=${vault}\nAGENT_KEY=${agentKey}\nLABELS='${JSON.stringify(labels)}'\n` + (kept ? kept + "\n" : ""), { mode: 0o600 });
 
 // Run the demo as its own process, exactly as `pnpm demo` would.
 const useLlm = process.argv.includes("--llm");
