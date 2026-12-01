@@ -6,7 +6,7 @@ export const xlayerTestnet = defineChain({
   name: "X Layer testnet",
   nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
   rpcUrls: { default: { http: ["https://testrpc.xlayer.tech/terigon"] } },
-  blockExplorers: { default: { name: "OKLink", url: "https://www.oklink.com/xlayer-test" } },
+  blockExplorers: { default: { name: "OKLink", url: "https://www.oklink.com/x-layer-testnet" } },
 });
 
 export const xlayerMainnet = defineChain({
@@ -14,7 +14,7 @@ export const xlayerMainnet = defineChain({
   name: "X Layer",
   nativeCurrency: { name: "OKB", symbol: "OKB", decimals: 18 },
   rpcUrls: { default: { http: ["https://rpc.xlayer.tech"] } },
-  blockExplorers: { default: { name: "OKLink", url: "https://www.oklink.com/xlayer" } },
+  blockExplorers: { default: { name: "OKLink", url: "https://www.oklink.com/x-layer/evm" } },
 });
 
 // Local test node, used by the end-to-end test only (open the app with ?n=31337).
