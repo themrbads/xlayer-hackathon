@@ -98,10 +98,10 @@ export function Create({ chainId, account, connect, client, onOpen }: Props) {
 
       {(chainId === 1952 || (chainId === 196 && MAINNET?.vault)) && (
         <div className="lk-actions">
-          {chainId === 1952 && <Button variant="ghost" icon="eye" onClick={() => onOpen(DEMO.vault, DEMO.block)}>Look at the demo vault</Button>}
+          {chainId === 1952 && !MAINNET?.vault && <Button variant="ghost" icon="eye" onClick={() => onOpen(DEMO.vault, DEMO.block)}>Look at the demo vault</Button>}
           {MAINNET?.vault && (chainId === 196
-            ? <Button variant="ghost" icon="eye" onClick={() => onOpen(MAINNET!.vault!, BigInt(MAINNET!.fromBlock ?? 0))}>Look at the mainnet vault</Button>
-            : <a className="lk-btn lk-btn-ghost lk-btn-md" href={`?v=${MAINNET.vault}&b=${MAINNET.fromBlock ?? 0}&n=196`}><Icon name="eye" size={18} /><span>Look at the mainnet vault (real money)</span></a>)}
+            ? <Button variant="ghost" icon="eye" onClick={() => onOpen(MAINNET!.vault!, BigInt(MAINNET!.fromBlock ?? 0))}>Look at the live vault</Button>
+            : <a className="lk-btn lk-btn-ghost lk-btn-md" href={`?v=${MAINNET.vault}&b=${MAINNET.fromBlock ?? 0}&n=196`}><Icon name="eye" size={18} /><span>Look at the live vault (mainnet)</span></a>)}
         </div>
       )}
       <p className="lk-sub lk-cr-foot"><Icon name="info" size={14} /> Unaudited code. Read how it works on the <a href="../">home page</a>.</p>
