@@ -379,6 +379,27 @@ export function AddressTag({ address, explorer, title }: { address: string; expl
     : <span className="lk-atag" title={title ?? address}>{text}</span>;
 }
 
+// ------------------------------------------------------------- Token avatar
+/** The colour of a token's picture, made from its ticker. Same ticker, same colour. */
+export function tokenHue(symbol: string): number {
+  let h = 0;
+  for (const ch of symbol.toUpperCase()) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+/** The letters on a token's picture: the start of the ticker. */
+export const tokenLetters = (symbol: string, max = 2) => (symbol.replace(/[^\p{L}\p{N}]/gu, "") || "?").slice(0, max).toUpperCase();
+/** A plain round picture for a token: the ticker's first letters on a colour made from the ticker.
+ *  Not a brand logo, on purpose: anyone can name a token "USDT", so the picture must not suggest it is the real one. */
+export function TokenAvatar({ symbol = "?", size = 20, className }: { symbol?: string; size?: number; className?: string }) {
+  const letters = tokenLetters(symbol, size >= 32 ? 3 : 2);
+  return (
+    <span className={cx("lk-tok", className)} aria-hidden="true"
+      style={{ width: size, height: size, fontSize: Math.round(size * (letters.length > 2 ? 0.3 : 0.4)), ["--tok-h" as string]: tokenHue(symbol) }}>
+      {letters}
+    </span>
+  );
+}
+
 // --------------------------------------------------------------------- Fiat
 /** The OKB price in dollars (null when unknown) and whether this is a test network, for the whole app. */
 export const FiatCtx = createContext<{ price: number | null; test: boolean }>({ price: null, test: true });

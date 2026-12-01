@@ -44,6 +44,9 @@
 .lk-day:first-of-type { margin-top: 0; }
 .lk-ev { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); }
 .lk-ev:first-child { border-top: 0; }
+.lk-ev-ic { position: relative; }
+.lk-ev-tok { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--surface); }
+.lk-ev-go { border: 0; background: none; padding: 0; cursor: pointer; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .lk-ev-tx { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .lk-ev-t { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-weight: 600; overflow-wrap: anywhere; }
 .lk-ev-m { font-size: var(--t-sm); color: var(--ink-2); overflow-wrap: anywhere; }
