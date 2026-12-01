@@ -280,8 +280,9 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
         <dl className="lk-facts">
           <div><dt>Where the money is</dt><dd>{WORDS[k].still}</dd></div>
           <div><dt>Who can stop it</dt><dd>{who}, until it runs.</dd></div>
-          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : `, in ${span(remaining)}.`}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>
-          <div><dt>If nobody acts</dt><dd>{ready ? "Anyone can finish it now" : `After ${clockAt(a.eta, now)} anyone can finish it`}, for 7 days (until {end}). After that it lapses and {WORDS[k].lapse}.</dd></div>
+          {a.held ? <div><dt>When it runs</dt><dd><b>Not until the guardian releases it.</b> The wait alone is not enough for a look-alike address.</dd></div> :
+          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : `, in ${span(remaining)}.`}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>}
+          <div><dt>If nobody acts</dt><dd>{a.held ? `It never runs. After ${end} it lapses and ${WORDS[k].lapse}.` : <>{ready ? "Anyone can finish it now" : `After ${clockAt(a.eta, now)} anyone can finish it`}, for 7 days (until {end}). After that it lapses and {WORDS[k].lapse}.</>}</dd></div>
         </dl>
         {left && <p className="lk-left-note">You chose to leave this one. That approved nothing. It still runs unless a key stops it.</p>}
         <div className="lk-actions">
