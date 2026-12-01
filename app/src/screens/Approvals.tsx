@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatUnits } from "viem";
-import { Banner, Button, Card, EmptyState, Field, AddressInput, AmountInput, Segmented, AddressChip } from "../ui/components";
+import { Badge, Banner, Button, Card, EmptyState, Field, AddressInput, AmountInput, Segmented, AddressChip, TokenAvatar } from "../ui/components";
 import { useV } from "../ctx";
 import { vaultAbi } from "../vault";
 import { amountText, short, wait, when, type TokenMeta } from "../words";
@@ -98,36 +98,45 @@ export function Approvals() {
 
       <Card title="Approvals given">
         {view.approvals.length === 0 ? <EmptyState icon="key" title="No approvals">No app can spend from this vault right now.</EmptyState> : (
+          <>
+          <div className="lk-appr-head" aria-hidden="true"><span>Token</span><span>Spender</span><span>Used</span><span>Expires</span><span /></div>
           <ul className="lk-appr">{view.approvals.map((p) => {
             const done = now >= p.expiry;
             const tm = meta(p.token);
+            const sym = tm?.symbol ?? short(p.token);
             const used = p.amount > p.left ? p.amount - p.left : 0n;
             const pct = p.amount > 0n ? Number((used * 1000n) / p.amount) / 10 : 0;
             const name = names.get(p.spender);
             return (
               <li key={p.token + p.spender} className={"lk-appr-item" + (done ? " ended" : "")}>
-                <div className="lk-appr-top">
-                  <div className="lk-appr-who">
-                    <b>{tm?.symbol ?? short(p.token)}, up to {amountText(p.amount, tm)}</b>
-                    {name && <span className="lk-appr-names">{name}</span>}
-                    <AddressChip address={p.spender} explorer={explorer} />
-                  </div>
-                  <div className="lk-appr-end">
-                    {done ? "Ended" : "Ends"}
-                    <b>{when(p.expiry)}</b>
-                    {!done && `in ${wait(p.expiry - now)}`}
-                  </div>
+                <div className="lk-appr-tok">
+                  <TokenAvatar symbol={tm?.symbol} size={32} />
+                  <span className="lk-appr-tx"><b>{sym}</b><small>up to {amountText(p.amount, tm)}</small></span>
+                </div>
+                <div className="lk-appr-sp">
+                  <span className="lk-appr-lab">Spender</span>
+                  {name && <span className="lk-appr-names">{name}</span>}
+                  <AddressChip address={p.spender} explorer={explorer} />
                 </div>
                 <div className="lk-appr-used">
+                  <span className="lk-appr-lab">Used</span>
                   <span>{used === 0n ? "Not used yet" : `Used ${amountText(used, tm)} of ${amountText(p.amount, tm)}`}</span>
                   <div className="lk-appr-meter" role="img" aria-label={`${pct} percent used`}><i style={{ width: `${pct}%` }} /></div>
+                  <small>{amountText(p.left, tm)} left</small>
+                </div>
+                <div className="lk-appr-end">
+                  <span className="lk-appr-lab">Expires</span>
+                  <Badge tone={done ? "neutral" : "guard"} icon="clock">{done ? "Ended" : `Expires in ${wait(p.expiry - now)}`}</Badge>
+                  <small>{done ? "Ended" : "Ends"} {when(p.expiry)}</small>
                 </div>
                 {done
                   ? <div className="lk-appr-act"><Button variant="secondary" disabled={busy} onClick={() => run("Clear", write("expireApproval", [p.token, p.spender]))}>Clear it</Button></div>
-                  : keys && <div className="lk-appr-act"><Button variant="danger" disabled={busy} onClick={() => run("Revoke", write("revokeApproval", [p.token, p.spender]))}>Revoke</Button></div>}
+                  : keys ? <div className="lk-appr-act"><Button variant="danger" icon="x" disabled={busy} aria-label={`Revoke ${sym} approval for ${name ?? short(p.spender)}`} onClick={() => run("Revoke", write("revokeApproval", [p.token, p.spender]))}>Revoke</Button></div>
+                  : <div className="lk-appr-act" />}
               </li>
             );
           })}</ul>
+          </>
         )}
       </Card>
     </div>

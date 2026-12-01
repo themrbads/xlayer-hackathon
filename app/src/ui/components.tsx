@@ -83,7 +83,7 @@ export function AmountInput({ value, onChange, symbol, id, hint }: { value: stri
   return (
     <>
       <TextInput id={id} inputMode="decimal" value={value} placeholder="0.0" onChange={(e) => onChange(e.target.value.replace(/,/g, "."))}
-        suffix={symbol && <>{dollars && <span className="lk-fiat-in" aria-label={`about ${dollars.replace("≈ ", "")}`}>{dollars}</span>}<b>{symbol}</b></>} className="lk-amount" />
+        suffix={symbol && <>{dollars && <span className="lk-fiat-in" aria-label={`about ${dollars.replace("≈ ", "")}`}>{dollars}</span>}<span className="lk-amt-sym"><TokenAvatar symbol={symbol} size={22} /><b>{symbol}</b></span></>} className="lk-amount" />
       {hint}
     </>
   );

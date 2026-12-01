@@ -22,21 +22,33 @@
 .lk-refuse-ask { font-size: var(--t-sm); color: var(--ink-2); }
 
 /* ---- approvals given ---- */
-.lk-appr { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.lk-appr-item { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
-.lk-appr-item.ended { background: var(--surface-2); }
-.lk-appr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
-.lk-appr-who { display: grid; gap: 4px; min-width: 0; }
-.lk-appr-who b { font: 700 var(--t-lg) var(--font-ui); }
-.lk-appr-names { font-size: var(--t-sm); color: var(--ink-2); font-weight: 600; }
-.lk-appr-end { font-size: var(--t-sm); color: var(--ink-2); text-align: right; }
-.lk-appr-end b { display: block; font-family: var(--font-mono); font-weight: 600; font-size: var(--t-sm); color: var(--ink); }
-.lk-appr-used { display: grid; gap: 6px; font-size: var(--t-sm); color: var(--ink-2); }
-.lk-appr-meter { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+/* a table on wide screens (token | spender | used | expires | revoke), a stacked card on phones */
+.lk-appr { list-style: none; margin: 0; padding: 0; display: grid; }
+.lk-appr-head, .lk-appr-item { display: grid; grid-template-columns: minmax(120px, 1.1fr) minmax(150px, 1.4fr) minmax(130px, 1.2fr) minmax(130px, 1fr) auto; gap: 12px 16px; align-items: center; }
+.lk-appr-head { padding: 0 4px 8px; border-bottom: 1px solid var(--line); font: 600 var(--t-xs) var(--font-ui); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.lk-appr-item { padding: 14px 4px; border-bottom: 1px solid var(--line); }
+.lk-appr-item:last-child { border-bottom: 0; }
+.lk-appr-item.ended { opacity: .8; }
+.lk-appr-tok { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lk-appr-tx { display: grid; min-width: 0; }
+.lk-appr-tx b { font: 700 var(--t-md) var(--font-ui); }
+.lk-appr-tx small, .lk-appr-used small, .lk-appr-end small { font-size: var(--t-xs); color: var(--ink-3); }
+.lk-appr-sp, .lk-appr-used, .lk-appr-end { display: grid; gap: 4px; min-width: 0; justify-items: start; font-size: var(--t-sm); color: var(--ink-2); }
+.lk-appr-names { font-size: var(--t-sm); color: var(--ink); font-weight: 700; }
+.lk-appr-lab { display: none; font: 600 var(--t-xs) var(--font-ui); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.lk-appr-meter { width: 100%; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .lk-appr-meter i { display: block; height: 100%; border-radius: 99px; background: var(--guard); min-width: 0; }
 .lk-appr-act { display: flex; justify-content: flex-end; }
 .lk-appr-act .lk-btn { min-height: 44px; height: 44px; }
-@media (max-width: 520px) { .lk-appr-end { text-align: left; } .lk-appr-act .lk-btn { width: 100%; } }
+@media (max-width: 760px) {
+  .lk-appr-head { display: none; }
+  .lk-appr-item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 14px 0; align-items: start; }
+  .lk-appr-tok { grid-column: 1 / -1; }
+  .lk-appr-lab { display: block; }
+  .lk-appr-act { grid-column: 1 / -1; }
+  .lk-appr-act .lk-btn { width: 100%; }
+}
+@media (max-width: 400px) { .lk-appr-item { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- activity ---- */
 .lk-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }

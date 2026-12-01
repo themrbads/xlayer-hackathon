@@ -203,6 +203,10 @@ a.lk-atag:hover .lk-mono { text-decoration: underline; text-decoration-color: va
 /* motion off: the spinner stands still as a dotted ring instead of flickering */
 @media (prefers-reduced-motion: reduce) { .lk-spin { animation: none; border-style: dotted; border-right-color: currentColor; } }
 
+/* an input grows to fill its box; it never pushes the box wider than the screen */
+.lk-input input { width: 0; }
+.lk-field { grid-template-columns: minmax(0, 1fr); }
+.lk-amt-sym { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: var(--r-pill); background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); }
 /* ---------- token avatar: ticker letters on a colour made from the ticker (never a brand logo) */
 .lk-tok { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: hsl(var(--tok-h) 40% 40%); color: #fff; font-family: var(--font-ui); font-weight: 700; line-height: 1; letter-spacing: -.02em; vertical-align: middle; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); user-select: none; }
 :root[data-theme="dark"] .lk-tok { background: hsl(var(--tok-h) 36% 62%); color: #0e1114; }

@@ -8,7 +8,7 @@
 .lk-acct { display: inline-flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); font-size: var(--t-sm); }
 .lk-main { width: 100%; max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 18px; flex: 1; align-content: start; }
 .lk-stack { display: grid; gap: 16px; }
-.lk-form { display: grid; gap: 16px; }
+.lk-form { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 .lk-pane { display: grid; animation: lk-rise var(--t-med) var(--ease); padding-top: 4px; }
 .lk-h2 { font: 600 var(--t-xl) var(--font-display); display: flex; align-items: center; gap: 10px; }
 .lk-sub { color: var(--ink-3); font-size: var(--t-sm); }
