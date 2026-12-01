@@ -73,7 +73,7 @@ writeFileSync(here("../.env"), `# Written by scripts/local-demo.mjs for the loca
 
 // Run the demo as its own process, exactly as `pnpm demo` would.
 const useLlm = process.argv.includes("--llm");
-const r = spawnSync(process.execPath, ["--import", "tsx", here("../src/demo.ts"), ...(useLlm ? [] : ["--scripted"])], {
+const r = spawnSync(process.execPath, ["--import", "tsx", here("../src/demo.ts"), ...(useLlm ? [] : ["--scripted"]), ...(process.argv.includes("--mcp") ? ["--mcp"] : [])], {
   stdio: "inherit", cwd: here(".."), env: { ...process.env, FORCE_COLOR: process.stdout.isTTY ? "1" : "" },
 });
 if (r.status === 1) process.exit(1);
