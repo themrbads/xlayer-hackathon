@@ -9,7 +9,9 @@
 // Rehearse on a copy of mainnet first (no real money moves; a BEM holder is borrowed on the copy only):
 //   FORK=1 REHEARSE=1 npx hardhat run scripts/mainnet.js
 // Then for real (the deploy key comes from the environment, never from a file in the repo):
-//   CONFIRM_MAINNET=yes GUARDIAN=0x... node --env-file=.env.local node_modules/.bin/hardhat run scripts/mainnet.js --network xlayer
+//   CONFIRM_MAINNET=yes OWNER=0x... GUARDIAN=0x... node --env-file=.env.mainnet.local node_modules/.bin/hardhat run scripts/mainnet.js --network xlayer
+// OWNER is the wallet you use in the app (for example your OKX Wallet extension). GUARDIAN is the phone wallet.
+// The deploy key only pays for the deploy and keeps the processor and circuit NFTs; it gets no power over the vault.
 const fs = require("fs");
 const hre = require("hardhat");
 const { ethers } = hre;
@@ -141,12 +143,16 @@ async function main() {
   if (!state.vault) {
     const guardian = process.env.GUARDIAN || (live ? null : ethers.Wallet.createRandom().address);
     if (!guardian) throw new Error("Set GUARDIAN to the guardian's address (a phone wallet).");
+    const owner = process.env.OWNER || (live ? null : me.address);
+    if (!owner) throw new Error("Set OWNER to the wallet you will use in the app (for example your OKX Wallet extension address).");
+    if (!ethers.isAddress(owner) || !ethers.isAddress(guardian)) throw new Error("OWNER and GUARDIAN must be full 0x addresses.");
+    if (owner.toLowerCase() === guardian.toLowerCase()) throw new Error("OWNER and GUARDIAN must be different wallets: that is the whole point of the second key.");
     const cap = ethers.parseEther(process.env.DAILY_CAP || "0.01");
     const delay = Number(process.env.DELAY_SECONDS || 300);
     const Vault = await ethers.getContractFactory("Latchkey", me);
-    const v = await Vault.deploy(me.address, guardian, delay, 7 * 24 * 3600, [ethers.ZeroAddress], [cap], [], state.processor, state.standard.id, false);
+    const v = await Vault.deploy(owner, guardian, delay, 7 * 24 * 3600, [ethers.ZeroAddress], [cap], [], state.processor, state.standard.id, false);
     const r = await v.deploymentTransaction().wait();
-    Object.assign(state, { chainId: 196, vault: await v.getAddress(), fromBlock: r.blockNumber, deployTx: r.hash, owner: me.address, guardian, delaySeconds: delay, dailyCapOKB: ethers.formatEther(cap), note: "Unaudited. Small amounts only." });
+    Object.assign(state, { chainId: 196, vault: await v.getAddress(), fromBlock: r.blockNumber, deployTx: r.hash, owner, deployer: me.address, guardian, delaySeconds: delay, dailyCapOKB: ethers.formatEther(cap), note: "Unaudited. Small amounts only." });
     save();
     say("4. vault", state.vault, "policy", state.processor, "#" + state.standard.id);
   } else say("4. vault (already)", state.vault);
