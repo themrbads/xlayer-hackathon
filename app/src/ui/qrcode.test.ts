@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { qrMatrix } from "./qr";
+import { qrMatrix } from "./qrcode";
 
 const URL110 = "https://themrbads.github.io/xlayer-hackathon/app/?v=0xe7f1725e7734ce288f8367e1bb143e90bb3f0512&b=47564093&n=1952";
 
