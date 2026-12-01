@@ -454,3 +454,47 @@ a:hover { color: var(--p-hot-ink); }
 /* motion: only when the page allows it and script runs */
 .anim .rv { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 .anim .rv.in { opacity: 1; transform: none; }
+
+/* ===== v2: wide rule cards, agent mode, TapeOut ===== */
+@media (min-width: 1020px) { .cl-wide { grid-column: span 2; } }
+.cl a { color: var(--p-ink); }
+[data-live][hidden], [data-pending][hidden] { display: none !important; }
+
+/* agent mode: what the agent can do alone, and the prompt-injection run */
+.agent { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 900px) { .agent { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+.ag-rules { display: grid; gap: 14px; }
+.ag-rules h3 { font: 700 21px/1.15 var(--font-display); letter-spacing: -.025em; }
+.ag-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.ag-list li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 6px 14px; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--p-line); }
+.ag-list li:first-child { border-top: 0; padding-top: 2px; }
+.ag-list .chip { justify-self: start; }
+.ag-list p { margin: 0; color: var(--p-body); font-size: 15px; line-height: 1.45; }
+@media (max-width: 420px) { .ag-list li { grid-template-columns: 1fr; } }
+.ag-rules .fine { margin: 0; }
+.ag-run { display: grid; gap: 12px; }
+.ag-run .fine, .ag-run .assume { margin: 0; }
+.pf-term .l .bad { color: #ff8a8a; } .pf-term .dimx { color: #7d838d; }
+.pf-term .inj, .pf-term .hold { color: #ffb08e; }
+
+/* TapeOut: the eight facts, the two circuits, the on-chain receipt */
+.bits { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--p-line); border: 1px solid var(--p-line); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--p-shadow); }
+.bits li { background: #fff; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.bits .bn { font: 600 11.5px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--p-hot-ink); }
+.bits b { font: 600 14.5px/1.3 var(--font-ui); color: var(--p-ink); }
+@media (min-width: 700px) { .bits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.circs { display: grid; gap: 16px; }
+@media (min-width: 860px) { .circs { grid-template-columns: 1fr 1fr; } }
+.circ { display: grid; gap: 12px; align-content: start; }
+.circ-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.circ-h h3 { font: 700 21px/1.15 var(--font-display); letter-spacing: -.025em; }
+.circ .plain { margin: 0; font-size: 15px; }
+.circ-note { margin: 14px 0 0; max-width: 72ch; }
+.circ-note a { color: var(--p-ink); }
+.to-grid { display: grid; gap: 16px; margin-top: clamp(28px, 4vw, 44px); align-items: start; }
+@media (min-width: 900px) { .to-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+.to-grid .recpt dl { margin: 0; }
+.to-grid .recpt dd { overflow-wrap: anywhere; min-width: 0; }
+.to-grid .recpt dd a, .to-grid .recpt .note a { color: var(--p-ink); }
+.to-term .more b { color: #fff; font-weight: 500; }
+.to-term .sum { color: #d9d9d4; font-weight: 500; }

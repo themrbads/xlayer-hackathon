@@ -48,6 +48,43 @@ if (steps) {
   open(0);
 }
 
+// TapeOut section: fill in our processor and circuit ids from the mainnet deploy record, if the build has one.
+// The glob is empty when contracts/deployments/xlayer.json does not exist, so the build works without it and
+// the page keeps saying "going live on X Layer mainnet this week". The file is written step by step by
+// contracts/scripts/mainnet.js, so any part may be missing.
+type Deployment = { chainId?: number; processor?: string; vault?: string; fromBlock?: number;
+  standard?: { id: number }; strict?: { id: number } };
+const MAINNET_EXPLORER = "https://www.oklink.com/xlayer";
+const isAddr = (a: unknown): a is string => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
+const deployments = import.meta.glob<Deployment>("../../contracts/deployments/xlayer.json", { import: "default" });
+
+function showMainnet(d: Deployment) {
+  if (d.chainId !== 196 || !isAddr(d.processor)) return;
+  const short = `${d.processor.slice(0, 6)}…${d.processor.slice(-4)}`;
+  document.querySelectorAll<HTMLElement>("[data-processor]").forEach((el) => {
+    const a = document.createElement("a");
+    a.href = `${MAINNET_EXPLORER}/address/${d.processor}`;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.className = "mono";
+    a.title = d.processor!;
+    a.textContent = short;
+    el.replaceChildren(a);
+  });
+  document.querySelectorAll<HTMLElement>("[data-circuit]").forEach((el) => {
+    const c = d[el.dataset.circuit as "standard" | "strict"];
+    if (c && Number.isInteger(c.id)) el.textContent = `#${c.id}`;
+  });
+  if (!isAddr(d.vault)) return; // the vault is the last step: only then is everything live
+  document.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => { el.hidden = false; });
+  document.querySelectorAll<HTMLElement>("[data-pending]").forEach((el) => { el.hidden = true; });
+  document.querySelectorAll<HTMLAnchorElement>("a[data-vault-link]").forEach((a) => {
+    a.href = `./app/?v=${d.vault}${d.fromBlock ? `&b=${d.fromBlock}` : ""}&n=196`;
+  });
+}
+
+Object.values(deployments)[0]?.().then(showMainnet).catch(() => { /* no record: keep the "this week" wording */ });
+
 // Problem section: tabs pick the problem. Without script all three panes stay in view, one under the other.
 const probs = document.getElementById("probs");
 if (probs) {
