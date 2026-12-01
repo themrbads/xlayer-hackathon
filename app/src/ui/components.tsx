@@ -83,7 +83,7 @@ export function AmountInput({ value, onChange, symbol, id, hint }: { value: stri
   return (
     <>
       <TextInput id={id} inputMode="decimal" value={value} placeholder="0.0" onChange={(e) => onChange(e.target.value.replace(/,/g, "."))}
-        suffix={symbol && <>{dollars && <span className="lk-fiat-in" aria-label={`about ${dollars.replace("≈ ", "")}`}>{dollars}</span>}<b>{symbol}</b></>} className="lk-amount" />
+        suffix={symbol && <>{dollars && <span className="lk-fiat-in" aria-label={`about ${dollars.replace("≈ ", "")}`}>{dollars}</span>}<span className="lk-amt-sym"><TokenAvatar symbol={symbol} size={22} /><b>{symbol}</b></span></>} className="lk-amount" />
       {hint}
     </>
   );
@@ -377,6 +377,31 @@ export function AddressTag({ address, explorer, title }: { address: string; expl
   return explorer
     ? <a className="lk-atag" href={`${explorer}/address/${address}`} target="_blank" rel="noreferrer" title={title ?? `${address} on the block explorer`}>{text}<Icon name="external" size={12} /></a>
     : <span className="lk-atag" title={title ?? address}>{text}</span>;
+}
+
+// ------------------------------------------------------------- Token avatar
+/** The colour of a token's picture, made from its ticker. Same ticker, same colour. */
+export function tokenHue(symbol: string): number {
+  let h = 0;
+  for (const ch of symbol.toUpperCase()) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return h;
+}
+/** The letters on a token's picture: the start of the ticker. */
+/** Up to 3 letters when the whole ticker fits (OKB), otherwise the first 2 (USDT -> US), so a short ticker is never cut. */
+export const tokenLetters = (symbol: string, max?: number) => {
+  const t = symbol.replace(/[^\p{L}\p{N}]/gu, "") || "?";
+  return t.slice(0, max ?? (t.length <= 3 ? 3 : 2)).toUpperCase();
+};
+/** A plain round picture for a token: the ticker's first letters on a colour made from the ticker.
+ *  Not a brand logo, on purpose: anyone can name a token "USDT", so the picture must not suggest it is the real one. */
+export function TokenAvatar({ symbol = "?", size = 20, className }: { symbol?: string; size?: number; className?: string }) {
+  const letters = tokenLetters(symbol);
+  return (
+    <span className={cx("lk-tok", className)} aria-hidden="true"
+      style={{ width: size, height: size, fontSize: Math.round(size * (letters.length > 2 ? 0.3 : 0.4)), ["--tok-h" as string]: tokenHue(symbol) }}>
+      {letters}
+    </span>
+  );
 }
 
 // --------------------------------------------------------------------- Fiat

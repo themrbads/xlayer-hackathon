@@ -10,7 +10,7 @@ import { vaultAbi } from "./vault";
 import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, Select, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
 import { ChainMark, Icon, Mark, type IconName } from "./ui/icons";
 import { useNames } from "./names";
-import { ConnectHelp } from "./screens/ConnectHelp";
+import { ViewOnly } from "./screens/ConnectHelp";
 import { AccountButton, WalletPicker } from "./screens/Wallet";
 import { available, choose, current, forget, forgotten, onChosen, provider, useWallets, type Detected } from "./wallet";
 import { useOkbPrice } from "./fiat";
@@ -166,9 +166,20 @@ function Shell() {
       </header>
 
       <main id="main" className="lk-main">
-        {test
-          ? <p className="lk-band"><b>Test network.</b> <span>This money has no value. Nothing here is real.</span></p>
-          : <p className="lk-band lk-band-live"><b>X Layer.</b> <span>Real money, unaudited code. Use small amounts and check every address.</span></p>}
+        {/* one slim line: which network (test money or real money), and which vault is open */}
+        <div className="lk-ctx">
+          {test
+            ? <p className="lk-netpill" title="Coins on a test network have no value. Nothing here is real."><Icon name="info" size={14} /><b>Test network</b><span>· coins have no value</span></p>
+            : <p className="lk-netpill lk-netpill-live" title="Real money, unaudited code. Use small amounts and check every address."><Icon name="warn" size={14} /><b>Real money</b><span>· unaudited, use small amounts</span></p>}
+          {vault && (
+            <span className="lk-ctx-vault">
+              <span className="lk-sr">Vault </span>
+              <Identicon address={vault} size={18} /><code title={vault}>{short(vault)}</code>
+              {/^https:/.test(explorer) && <a href={`${explorer}/address/${vault}`} target="_blank" rel="noreferrer" aria-label="Open the vault on OKLink"><Icon name="external" size={14} /></a>}
+              <Button size="sm" variant="ghost" onClick={leave}>Switch vault</Button>
+            </span>
+          )}
+        </div>
         {wrongNet && (
           <div className="lk-strip" role="status">
             <span><b>Wrong network.</b> This vault lives on {chainName(chainId)}. Your wallet is on {chainName(walletChain)}.</span>
@@ -183,13 +194,13 @@ function Shell() {
 
         {vault && view && (
           <VaultContext.Provider value={{ chainId, client, vault, view, role, account, now, busy, explorer, known, run, write, meta, connect, go: goTab, fromBlock, names, invite }}>
-            <div className="lk-vaulthead">
-              <div><span className="lk-eyebrow">Vault</span><span className="lk-vaultid"><Identicon address={vault} size={18} /><code>{short(vault)}</code>{/^https:/.test(explorer) && <a href={`${explorer}/address/${vault}`} target="_blank" rel="noreferrer" aria-label="Open the vault on OKLink"><Icon name="external" size={14} /></a>}</span></div>
-              <Button size="sm" variant="ghost" onClick={leave}>Switch vault</Button>
-            </div>
-            {role === "guardian" && <Banner tone="guard" icon="shield" title="You are the guardian here">This vault belongs to {short(view.owner)}. You can stop a send or freeze it, but you can't send.</Banner>}
-            {role === "visitor" && <Banner tone="neutral" title="You are looking, not holding a key">Connect the owner's or the guardian's wallet to act.</Banner>}
-            {role === "visitor" && !account && <ConnectHelp connect={connect} />}
+            {role === "guardian" && (
+              <p className="lk-role lk-role-guard" role="status">
+                <Icon name="shield" size={16} />
+                <span className="lk-role-tx"><b>You are the guardian</b> <span>Vault of {short(view.owner)}. You can stop a send or freeze it, but you can't send.</span></span>
+              </p>
+            )}
+            {role === "visitor" && <ViewOnly account={account} connect={connect} />}
             <Tabs label="Sections" tabs={tabs} value={tab} onChange={goTab} />
             <div className="lk-pane" key={tab}>
               {tab === "home" && <Home />}
