@@ -197,22 +197,25 @@ a:hover { color: var(--p-hot-ink); }
   .steps:not(.on) .step:not(:first-child) .shot { display: none; }
 }
 
-.alike { display: grid; gap: 22px; align-items: center; }
+.alike { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: center; }
 .alike-t { display: grid; gap: 14px; justify-items: start; }
 .alike-t p { color: var(--p-body); max-width: 46ch; }
-.diff { margin: 0; display: grid; gap: 14px; }
+/* The address card sizes its letters to its own width (container units), so the two 42-character addresses
+   never push the page wider than the screen. --lab is the room the label column takes once it sits beside. */
+.diff { margin: 0; display: grid; gap: 14px; container-type: inline-size; overflow-x: auto; --lab: 0px; }
 .dl { display: grid; gap: 8px; }
 .dl .lab { font: 600 11.5px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--p-mute); }
-.grid10 { display: grid; grid-template-columns: 2.2em repeat(10, 1fr); gap: 3px; font: 500 clamp(10px, 2.6vw, 17px)/1 var(--font-mono); letter-spacing: 0; color: var(--p-ink); }
+.grid10 { display: grid; grid-template-columns: 2.2em repeat(10, 1fr); gap: 3px; font: 500 clamp(10px, 2.6vw, 17px)/1 var(--font-mono); font-size: clamp(8.5px, calc((100cqi - var(--lab) - 30px) / 26.4), 17px); letter-spacing: 0; color: var(--p-ink); }
 .grid10 .pfx { color: var(--p-mute); align-self: center; }
 .grid10 .g { text-align: center; padding: 7px 0; border-radius: 6px; }
 .grid10 .g.x { background: var(--p-stop-bg); color: var(--p-stop); font-weight: 700; }
 .br .grid10 { margin-top: 2px; }
-.br .grid10 > span { font: 600 clamp(10px, 2.4vw, 13px)/1.25 var(--font-mono); text-align: center; border-top: 2px solid var(--p-line-2); padding-top: 6px; color: var(--p-mute); }
+.br .grid10 > span { font: 600 clamp(10px, 2.4vw, 13px)/1.25 var(--font-mono); font-size: clamp(8px, .78em, 13px); text-align: center; border-top: 2px solid var(--p-line-2); padding-top: 6px; color: var(--p-mute); }
 .br .b-diff { grid-column: span 8; border-color: var(--p-stop); color: var(--p-stop); }
 .br .b-same { grid-column: span 1; }
 .br .grid10 > .pfx { border: 0; padding: 0; }
-@media (min-width: 560px) { .dl { grid-template-columns: 112px 1fr; align-items: center; gap: 14px; } .diff { gap: 12px; } }
+@media (min-width: 560px) { .dl { grid-template-columns: 112px 1fr; align-items: center; gap: 14px; } .diff { gap: 12px; --lab: 126px; } }
+@media (max-width: 400px) { .diff.card { padding-inline: 14px; } .grid10 { gap: 2px; } }
 @media (min-width: 960px) { .alike { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: clamp(28px, 4vw, 56px); } }
 
 /* ===== 3 the rules: a send you can try, the shipped settings, then the eight rules as cards ===== */

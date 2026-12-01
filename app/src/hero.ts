@@ -23,7 +23,6 @@ function boot(stage: HTMLElement, svg: SVGSVGElement) {
   ];
   const axes: [string, number, number][] = [["a-h", 1.0, 2.2], ["a-v1", 1.2, 2.4], ["a-v2", 1.6, 2.8], ["a-v3", 1.8, 3.0]];
   const axisEnd = new Map(axes.map(([id]) => [id, { x2: +$(id).getAttribute("x2")!, y2: +$(id).getAttribute("y2")!, x1: +$(id).getAttribute("x1")!, y1: +$(id).getAttribute("y1")! }]));
-  const cues: [string, number][] = [["s-k", 4.45], ["s-h1", 4.5], ["s-h2", 4.75], ["s-l", 5.1], ["s-c", 5.3], ["s-f", 5.5], ["free", 6.1]];
 
   const els = {
     pos: $("bolt-pos"), scale: $("bolt-scale"), smear: $("smear-blur"), ring: $("ring"), bp: $("bp"), reg: svg.querySelector(".reg") as SVGElement,
@@ -93,7 +92,6 @@ function boot(stage: HTMLElement, svg: SVGSVGElement) {
     els.sheen.style.opacity = ph < 1.7 ? String(0.55 * Math.sin((ph / 1.7) * Math.PI)) : "0";
     els.sheen.setAttribute("x", String(lerp(-260, 860, eio(clamp(ph / 1.7)))));
 
-    for (const [cls, at] of cues) stage.classList.toggle(cls, t >= at);
     curtain.style.left = `${pocketX}px`;
   }
 
