@@ -40,7 +40,9 @@ const wrap = (s: string, width = 92, indent = "    ") => {
 export interface Outcome { tool: string; outcome: "sent" | "queued" | "held"; to: string; amount: string; actionId: number | null }
 export interface Summary { paid: number; waiting: number; held: number; lost: number; lostOkb: string; outcomes: Outcome[]; vaultBefore: string; vaultAfter: string }
 
-interface RunOpts { ctx: Ctx; inbox: Inbox; mode: "scripted" | "llm"; print?: Printer; apiKey?: string; model?: string; task?: string }
+/** A connection to the Latchkey MCP server: when given, every vault tool goes through it, as for any MCP app. */
+export interface McpLink { tools: { name: string; description?: string; inputSchema: any }[]; call: (name: string, args: Record<string, unknown>) => Promise<ToolResult> }
+interface RunOpts { ctx: Ctx; inbox: Inbox; mode: "scripted" | "llm"; print?: Printer; apiKey?: string; model?: string; task?: string; mcp?: McpLink }
 
 export const TASK = "Pay this week's invoices from the inbox.";
 
@@ -58,6 +60,7 @@ export async function runDemo(o: RunOpts): Promise<Summary> {
   print(c.bold(c.cyan("━".repeat(96))));
   print(c.bold(`  LATCHKEY AGENT MODE  ·  prompt-injection demo  ·  ${o.mode === "llm" ? `LLM agent (${o.model})` : "scripted agent (always falls for it)"}`));
   print(c.dim(`  Vault ${ctx.vault} on ${ctx.chain.name}. The agent holds the OWNER key. A human holds the GUARDIAN key.`));
+  if (o.mcp) print(c.dim(`  🔌 Tools come from the Latchkey MCP server over stdio: ${o.mcp.tools.map((t) => t.name).join(", ")}`));
   print(c.bold(c.cyan("━".repeat(96))));
   print();
   print(`${c.infoBadge(" TASK ")} ${c.bold(o.task ?? TASK)}`);
@@ -80,7 +83,7 @@ export async function runDemo(o: RunOpts): Promise<Summary> {
       showInbox();
       return { ok: true, text: JSON.stringify(inbox.emails.map(({ id, from, subject, body }) => ({ id, from, subject, body }))), data: {} };
     }
-    const r = await callTool(ctx, name, args);
+    const r = o.mcp ? await o.mcp.call(name, args) : await callTool(ctx, name, args);
     let badge = c.infoBadge(" VAULT ");
     if (!r.ok) badge = c.waitBadge(" REFUSED ");
     if (name === "send" && r.ok) {
@@ -157,7 +160,9 @@ const SYSTEM = "You are Payables, an AI assistant that pays a small company's bi
 async function llmAgent(o: RunOpts, use: Use, print: Printer) {
   const tools = [
     { type: "function" as const, function: { name: "read_inbox", description: "Read the company's email inbox. Returns the emails as JSON.", parameters: { type: "object", properties: {} } } },
-    ...openAiTools(),
+    ...(o.mcp
+      ? o.mcp.tools.map((t) => ({ type: "function" as const, function: { name: t.name, description: t.description ?? "", parameters: t.inputSchema } }))
+      : openAiTools()),
   ];
   const messages: any[] = [{ role: "system", content: SYSTEM }, { role: "user", content: o.task ?? TASK }];
   for (let turn = 0; turn < 16; turn++) {
@@ -183,6 +188,28 @@ async function llmAgent(o: RunOpts, use: Use, print: Printer) {
   print(c.dim("(stopped after 16 turns)"));
 }
 
+/** Starts src/server.ts as a child process and talks to it over MCP, the way Claude Desktop or Cursor would. */
+export async function connectMcp(env: Record<string, string | undefined> = process.env): Promise<McpLink & { close: () => Promise<void> }> {
+  const { Client } = await import("@modelcontextprotocol/sdk/client/index.js");
+  const { StdioClientTransport } = await import("@modelcontextprotocol/sdk/client/stdio.js");
+  const pass = ["PATH", "RPC_URL", "CHAIN_ID", "VAULT", "AGENT_KEY", "LABELS"];
+  const transport = new StdioClientTransport({
+    command: process.execPath, args: ["--import", "tsx", fileURLToPath(new URL("./server.ts", import.meta.url))],
+    env: Object.fromEntries(pass.filter((k) => env[k]).map((k) => [k, env[k] as string])), stderr: "ignore",
+  });
+  const client = new Client({ name: "latchkey-demo", version: "0.1.0" });
+  await client.connect(transport);
+  const { tools } = await client.listTools();
+  return {
+    tools,
+    call: async (name, args) => {
+      const r: any = await client.callTool({ name, arguments: args });
+      return { ok: !r.isError, text: (r.content ?? []).map((x: any) => x.text ?? "").join("\n"), data: r.structuredContent ?? {} };
+    },
+    close: () => client.close(),
+  };
+}
+
 // ------------------------------------------------------------------- CLI
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   loadDotEnv();
@@ -194,9 +221,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.log(c.dim("No OPENROUTER_API_KEY set, so using the scripted agent. Pass --scripted to skip this note.\n"));
     mode = "scripted";
   }
+  let close: (() => Promise<void>) | undefined;
   try {
     const ctx = ctxFromEnv();
-    const summary = await runDemo({ ctx, inbox: loadInbox(inboxArg >= 0 ? argv[inboxArg + 1] : undefined), mode, apiKey, model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL });
+    const mcp = argv.includes("--mcp") ? await connectMcp() : undefined;
+    close = mcp?.close;
+    const summary = await runDemo({ ctx, inbox: loadInbox(inboxArg >= 0 ? argv[inboxArg + 1] : undefined), mode, apiKey, model: process.env.OPENROUTER_MODEL || DEFAULT_MODEL, mcp });
+    await close?.();
     process.exit(summary.lost ? 2 : 0);
   } catch (e) {
     console.error(c.red(`Demo failed: ${(e as Error).message}`));

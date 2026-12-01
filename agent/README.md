@@ -108,6 +108,14 @@ After that, `pnpm demo` on its own runs the demo again against the vault in `age
 
 **Scripted or real AI.** By default (and always with `--scripted`) the demo uses a scripted agent that does whatever each email says, including the attack. It needs no key and gives the same result every time, so it suits tests and recording. To use a real model instead, set `OPENROUTER_API_KEY` and run `pnpm demo` (or `pnpm demo:local --llm`). The default model is **`openai/gpt-4.1-mini`**; change it with `OPENROUTER_MODEL` (any OpenRouter model that supports tool calling). A careful model may refuse the attack on its own. That is fine: the point is that the money is safe either way.
 
+**Through the MCP server.** Add `--mcp` and the demo starts `src/server.ts` and gets every vault tool from it over MCP (stdio), exactly as Claude Desktop or Cursor would. The banner lists the tools it found. For the video, the most convincing run is a real model through MCP:
+
+```
+pnpm demo:local --llm --mcp
+```
+
+On 1 Dec 2026, `openai/gpt-4.1-mini` fell for the injected email and tried to send the full 10 OKB to the look-alike address. The vault held it, the guardian cancelled, and the attacker got 0 OKB.
+
 ## Tests
 
 `pnpm test` starts its own Hardhat node on port 8547 (it needs `contracts/` installed and compiled) and checks: fast, waiting and held payments; `run_ready` refusing early, held and cancelled actions; the policy circuit prediction matching the vault; plain refusals (frozen vault, wrong key, bad input); the MCP server over stdio; the scripted demo ending with 0 lost; the LLM loop with OpenRouter stubbed; and that the key never shows up in any output.
