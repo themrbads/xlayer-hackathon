@@ -7,6 +7,8 @@ import { resolve } from "node:path";
 export default defineConfig({
   plugins: [react()],
   base: "./",
+  // the app reads ../contracts/deployments/xlayer.json (the mainnet deploy) when it exists
+  server: { fs: { allow: [".", "../contracts/deployments"] } },
   build: {
     rollupOptions: {
       input: {
