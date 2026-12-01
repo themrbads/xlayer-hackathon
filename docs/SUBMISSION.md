@@ -66,7 +66,7 @@ Around the contract:
 
 - **Web app** (static, runs in the browser, never holds a key): create a vault, send, approve with limits, watch the line with a countdown, cancel, release, freeze. Phone-friendly, so the guardian can act from a phone wallet's browser. It compares every pasted address with the ones you know and shows the difference.
 - **Telegram alerts**: a small watcher sends "ACTION WAITING" with a link the moment anything is queued, cancelled, held, frozen or changed.
-- **Agent tool** [A, in progress this week]: an MCP server (the usual way AI assistants call tools) so an agent can use a Latchkey vault, and a prompt-injection demo.
+- **Agent tool** [E, built 1 Dec 2026, `agent/`]: an MCP server (the usual way AI assistants call tools) so an agent can use a Latchkey vault, and a prompt-injection demo.
 
 ### Proof that it works
 
