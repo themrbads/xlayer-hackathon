@@ -25,6 +25,25 @@ function PhoneCode({ size }: { size: number }) {
   );
 }
 
+/** One slim line for someone who opened a vault without one of its keys: they can look, not act.
+ *  With a wallet in the browser it connects in one tap; without one, it opens the full help below it. */
+export function ViewOnly({ account, connect }: { account: string; connect: () => void }) {
+  const [help, setHelp] = useState(false);
+  const wallet = hasWallet();
+  return (
+    <>
+      <div className="lk-role lk-role-view" role="status">
+        <Icon name="eye" size={16} />
+        <span className="lk-role-tx"><b>Viewing only</b> <span>{account ? "The connected wallet is not a key of this vault." : "Connect the owner or guardian wallet to act."}</span></span>
+        {!account && (wallet
+          ? <Button size="sm" variant="primary" icon="wallet" onClick={connect}>Connect</Button>
+          : <Button size="sm" variant="secondary" icon="wallet" aria-expanded={help} onClick={() => setHelp(!help)}>{help ? "Hide" : "How to connect"}</Button>)}
+      </div>
+      {!account && !wallet && help && <ConnectHelp connect={connect} />}
+    </>
+  );
+}
+
 export function ConnectHelp({ connect, title = "Connect a wallet" }: { connect: () => void; title?: string }) {
   const toast = useToast();
   const [qr, setQr] = useState(false);
