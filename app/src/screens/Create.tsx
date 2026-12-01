@@ -6,7 +6,7 @@ import { vaultAbi, vaultBytecode } from "../vault";
 import { chains, ensureChain, walletFor, type ChainId } from "../chain";
 import { friendly } from "../errors";
 import { NATIVE, short, wait } from "../words";
-import { Banner, Button, Card, Disclosure, Field, GroupedAddress, Segmented, TextInput, AddressInput, AmountInput, List, Row, Badge } from "../ui/components";
+import { Banner, Button, Card, Disclosure, Field, GroupedAddress, Segmented, TextInput, AddressInput, AmountInput, List, Row, Badge, Toggle } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { ConnectHelp } from "./ConnectHelp";
 import "./create.css";
@@ -138,6 +138,7 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
   const [first, setFirst] = useState("");
   const [proc, setProc] = useState("");
   const [circuit, setCircuit] = useState("1");
+  const [agent, setAgent] = useState(false); // the owner key will be an AI agent's
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -155,7 +156,7 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
       await ensureChain(chainId);
       const hash = await walletFor(chainId).deployContract({
         abi: vaultAbi, bytecode: vaultBytecode, account, chain: chains[chainId],
-        args: [account, getAddress(guardian), BigInt(minutes * 60), BigInt(7 * 24 * 3600), [NATIVE], [parseEther(cap)], recips.map(getAddress), proc ? getAddress(proc) : NATIVE, BigInt(proc ? circuit : 0)],
+        args: [account, getAddress(guardian), BigInt(minutes * 60), BigInt(7 * 24 * 3600), [NATIVE], [parseEther(cap)], recips.map(getAddress), proc ? getAddress(proc) : NATIVE, BigInt(proc ? circuit : 0), agent],
       });
       const r = await client.waitForTransactionReceipt({ hash });
       onOpen(r.contractAddress as Address, r.blockNumber);
@@ -256,9 +257,11 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
                   <Row icon="clock" tone="wait" title={`Unusual sends wait ${waitWords}`} meta="Either key can cancel in that time." />
                   <Row icon="shield" tone="safe" title={`Fast lane: up to ${cap} OKB a day`} meta={recips.length ? `To ${recips.length} saved ${recips.length === 1 ? "address" : "addresses"}.` : "No saved addresses yet, so everything waits."} />
                   <Row icon="key" tone="neutral" title="Approvals are capped and expire" meta="Unlimited approvals are refused." />
+                  {agent && <Row icon="phone" tone="guard" title="The owner key is an AI agent" meta="Its approvals always wait, and you watch it from the guardian key. Turning this off waits too." />}
                 </List>
                 <p className="lk-cr-rcpt-f">Your wallet asks you to sign, then you get a link to send your guardian.</p>
               </div>
+              <Toggle checked={agent} onChange={setAgent} label="The owner key belongs to an AI agent (you keep the guardian key)" />
               <Disclosure title="Optional extra rule (TapeOut circuit)">
                 <p className="lk-sub">A circuit adds one more check on the fast lane: a big first payment to a new address waits even if the address is saved. It can only ever make the vault stricter, never looser. It works on X Layer mainnet only, not on the test network. Leave these empty to skip.</p>
                 <Field label="TapeOut processor address" children={(id) => <AddressInput id={id} value={proc} onChange={setProc} paste={false} />} />

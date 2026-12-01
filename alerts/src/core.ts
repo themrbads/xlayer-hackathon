@@ -70,6 +70,14 @@ export async function describe(
     case "RecipientAdded":
       if (Number(a.activeAt) <= blockTime) return null; // saved at creation, usable at once
       return `New saved address waiting.\n${a.to}\nIt becomes usable in ${span(Number(a.activeAt) - blockTime)}. Remove it if you do not recognise it.${link}`;
+    case "LookalikeHeld":
+      return `LOOK-ALIKE ADDRESS. Waiting action ${a.id} sends to\n${a.to}\nwhich starts and ends like an address this vault knows:\n${a.twin}\nThe middle is different. This is how address poisoning works. It will NOT run until the guardian releases it. If nobody meant to pay this address, cancel it.${link}`;
+    case "LookalikeSaved":
+      return `A LOOK-ALIKE address was saved:\n${a.to}\nIt imitates ${a.twin}. Remove it unless you are sure.${link}`;
+    case "Released": return `The guardian released waiting action ${a.id} after checking the address.`;
+    case "AgentModeSet": return a.on
+      ? `Agent mode is ON: the owner key is treated as an AI agent. Its app approvals always wait for you.${link}`
+      : `Agent mode was turned OFF.${link}`;
     case "Frozen": return `The vault was FROZEN by ${a.by}. Nothing can move until both keys unfreeze.${link}`;
     case "UnfreezeRequested": return `${a.by} agreed to unfreeze the vault. It unfreezes when both keys agree.${link}`;
     case "Unfrozen": return `The vault is unfrozen.${link}`;
@@ -93,15 +101,40 @@ export async function sendTelegram(cfg: Config, text: string) {
   }
 }
 
+const LAST_EVENT_BLOCK = "0xcd3efe06"; // lastEventBlock(), version 2 vaults only
+const getLogs = (cfg: Config, from: number, to: number): Promise<any[]> =>
+  rpc(cfg, "eth_getLogs", [{ address: cfg.vault, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
+
+/** Version 2 vaults leave a trail: each block with events names the previous one. Walk it back to `after`. */
+async function logsByTrail(cfg: Config, newest: number, after: number): Promise<any[]> {
+  const out: any[][] = [];
+  for (let b = newest, steps = 0; b > after && b !== 0 && steps < 500; steps++) {
+    const logs = await getLogs(cfg, b, b);
+    out.unshift(logs);
+    let prev = 0;
+    for (const l of logs) {
+      try { const ev: any = decodeEventLog({ abi: vaultAbi, data: l.data, topics: l.topics }); if (ev.eventName === "Trail") prev = Number(ev.args.previousBlock); } catch { /* not ours */ }
+    }
+    b = prev;
+  }
+  return out.flat();
+}
+
 /** Reads new events since `lastBlock`, sends messages, returns the new last block. */
 export async function poll(cfg: Config, lastBlock: number): Promise<{ lastBlock: number; sent: number }> {
   const latest = Number(BigInt(await rpc(cfg, "eth_blockNumber", [])));
   let sent = 0;
-  // The X Layer public RPCs refuse eth_getLogs over more than 100 blocks.
   const cache = new Map<string, { symbol: string; decimals: number }>();
-  for (let from = lastBlock + 1; from <= latest; from += 100) {
-    const to = Math.min(latest, from + 99);
-    const logs: any[] = await rpc(cfg, "eth_getLogs", [{ address: cfg.vault, fromBlock: "0x" + from.toString(16), toBlock: "0x" + to.toString(16) }]);
+  let logs: any[];
+  const trailHead = await rpc(cfg, "eth_call", [{ to: cfg.vault, data: LAST_EVENT_BLOCK }, "latest"]).then((r: string) => (r && r.length > 2 ? Number(BigInt(r)) : null), () => null);
+  if (trailHead !== null) {
+    logs = trailHead > lastBlock ? await logsByTrail(cfg, trailHead, lastBlock) : [];
+  } else {
+    // version 1: the X Layer public RPCs refuse eth_getLogs over more than 100 blocks, so read in pieces
+    logs = [];
+    for (let from = lastBlock + 1; from <= latest; from += 100) logs.push(...await getLogs(cfg, from, Math.min(latest, from + 99)));
+  }
+  {
     for (const log of logs) {
       let ev;
       try { ev = decodeEventLog({ abi: vaultAbi, data: log.data, topics: log.topics }); } catch { continue; }

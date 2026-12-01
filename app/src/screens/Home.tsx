@@ -80,7 +80,7 @@ export function Home() {
   return (
     <>
       <div className="lk-stack lk-home" {...lock}>
-        {primary && <GuardianScreen a={primary} onStop={() => setSheet({ t: "stop", a: primary })} onFreeze={() => setSheet({ t: "freeze" })} onLeave={() => setSheet({ t: "leave", a: primary })} />}
+        {primary && <GuardianScreen a={primary} onStop={() => setSheet({ t: "stop", a: primary })} onFreeze={() => setSheet({ t: "freeze" })} onLeave={() => setSheet({ t: "leave", a: primary })} onRelease={() => run("Release", write("release", [primary.id]))} />}
 
         <Status waiting={waiting} keys={keys} fastFor={fastFor} />
 
@@ -230,7 +230,9 @@ function useAbout(a: ActionRow) {
   const head = describeAction(a, meta, rulesNow(view));
   const isNew = k !== "change" && !known.some((x) => same(x, a.to));
   const saved = view.recipients.some((r) => same(r.address, a.to) && r.activeAt <= now);
-  return { k, cfg, head, isNew, saved, name: names.get(a.to), started: startedBy(a, view), t: meta(a.token) };
+  // the vault holds a send to an address that imitates one it knows; it names the original in LookalikeHeld
+  const twin = a.held ? (view.activity.find((i) => i.name === "LookalikeHeld" && i.args?.id === a.id)?.args.twin as string | undefined) ?? "" : undefined;
+  return { k, cfg, head, isNew, saved, twin, name: names.get(a.to), started: startedBy(a, view), t: meta(a.token) };
 }
 
 function FullAddress({ a }: { a: ActionRow }) {
@@ -251,9 +253,9 @@ function FullAddress({ a }: { a: ActionRow }) {
 
 function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop: () => void }) {
   const { view, role, now, busy, run, write } = useV();
-  const { k, cfg, head, isNew } = useAbout(a);
+  const { k, cfg, head, isNew, twin } = useAbout(a);
   const remaining = a.eta - now;
-  const ready = remaining <= 0;
+  const ready = remaining <= 0 && !a.held;
   const keys = role === "owner" || role === "guardian";
   const who = role === "owner" ? "You (the owner) or the guardian" : role === "guardian" ? "You (the guardian) or the owner" : "Either key: the owner or the guardian";
   const why = k === "send" ? (isNew ? " This address is not saved, so it waits." : " It is over the daily limit or a rule, so it waits.") : k === "change" ? " Setting changes always wait." : " Approvals outside the fast rules wait.";
@@ -266,10 +268,11 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
           <HoldRing remaining={remaining} total={view.delay} size={96} at={a.eta} />
           <div className="lk-ringtx">
             <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
-            <b>{ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
+            <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
             <span>{ready ? "The wait is over. Either key can still cancel it." : `In ${span(remaining)}. Either key can cancel it before then.`}</span>
           </div>
         </div>
+        {a.held && <Held twin={twin} />}
         <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head.split(/(0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4})/).map((t, i) => (i % 2 ? <span key={i} className="mono">{t}</span> : t))}</h3>
         {cfg?.old && cfg.next && <p className="lk-sub"><b>{cfg.old}</b> → <b>{cfg.next}</b>{cfg.loosens ? " This gives a thief more room." : ""}</p>}
         {k !== "change" && <FullAddress a={a} />}
@@ -283,18 +286,32 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
         <div className="lk-actions">
           {keys && <Button variant="danger" size="sm" icon="x" disabled={busy} onClick={onStop}>{role === "owner" ? "Cancel it" : WORDS[k].stop}</Button>}
           {ready && !view.frozen && <Button variant="secondary" size="sm" icon="send" disabled={busy} onClick={() => run("Run", write("execute", [a.id]))}>Run it now</Button>}
+          {a.held && role === "guardian" && <Button variant="ghost" size="sm" disabled={busy} onClick={() => run("Release", write("release", [a.id]))}>I checked the full address: release it</Button>}
         </div>
       </div>
     </Card>
   );
 }
 
+/** A send to an address that imitates one the vault knows: the shape of address poisoning. */
+function Held({ twin }: { twin?: string }) {
+  return (
+    <div className="lk-held" role="alert">
+      <Badge tone="danger" icon="warn">Look-alike address</Badge>
+      <p>
+        This address starts and ends like {twin ? <span className="lk-mono">{short(twin)}</span> : "an address this vault knows"}, but the middle is different.
+        That is how address poisoning works. It will not run on its own, even after the wait: only the guardian can release it.
+      </p>
+    </div>
+  );
+}
+
 // ---------------------------------------------- guardian: "was it you?"
-function GuardianScreen({ a, onStop, onFreeze, onLeave }: { a: ActionRow; onStop: () => void; onFreeze: () => void; onLeave: () => void }) {
+function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: ActionRow; onStop: () => void; onFreeze: () => void; onLeave: () => void; onRelease: () => void }) {
   const { view, now, busy, account } = useV();
-  const { k, cfg, isNew, saved, name, started, t } = useAbout(a);
+  const { k, cfg, isNew, saved, name, started, t, twin } = useAbout(a);
   const remaining = a.eta - now;
-  const ready = remaining <= 0;
+  const ready = remaining <= 0 && !a.held;
   const by = started ? `${keyName(started.by, view)}${account && same(started.by, account) ? " (you)" : ""}` : undefined;
 
   return (
@@ -302,11 +319,12 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave }: { a: ActionRow; onStop
       <Card tone={ready ? "safe" : "wait"}>
         <div className="lk-gcard">
           <h2>{WORDS[k].a} is waiting. Was it you?</h2>
+          {a.held && <Held twin={twin} />}
           <div className="lk-ringrow">
             <HoldRing remaining={remaining} total={view.delay} size={88} at={a.eta} />
             <div className="lk-ringtx">
               <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
-              <b>{ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
+              <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
             </div>
           </div>
           <dl className="lk-facts">
@@ -329,7 +347,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave }: { a: ActionRow; onStop
               </div>
             )}
             <div><dt>Started by</dt><dd>{by ? <>{by}{started?.time ? `, ${clockAt(started.time, now)}` : ""}</> : "Not shown here. Check Activity."}</dd></div>
-            <div><dt>Runs in</dt><dd>{ready ? <b>Now</b> : <><b>{clock(remaining)}</b>, at {clockAt(a.eta, now)}</>}</dd></div>
+            <div><dt>Runs in</dt><dd>{a.held ? <b>Not until the guardian releases it</b> : ready ? <b>Now</b> : <><b>{clock(remaining)}</b>, at {clockAt(a.eta, now)}</>}</dd></div>
             <div><dt>Money is</dt><dd>{k === "send" ? "Still in the vault" : WORDS[k].still}</dd></div>
           </dl>
           <p className="lk-sub">If this was not you or the owner, stop it. Stopping is safe: {WORDS[k].lapse}, and the owner can start it again if it was real.</p>
@@ -340,7 +358,9 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave }: { a: ActionRow; onStop
           <Button variant="danger" icon="x" disabled={busy} onClick={onStop}>{WORDS[k].stop}</Button>
           <Button variant="secondary" icon="snow" disabled={busy} onClick={onFreeze}>Freeze everything</Button>
         </div>
-        <Button variant="ghost" onClick={onLeave}>It was me, leave it</Button>
+        {a.held
+          ? <Button variant="ghost" disabled={busy} onClick={onRelease}>I checked the full address: release it</Button>
+          : <Button variant="ghost" onClick={onLeave}>It was me, leave it</Button>}
       </div>
     </div>
   );

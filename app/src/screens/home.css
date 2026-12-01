@@ -87,3 +87,5 @@
 .lk-sheet-line { color: var(--ink); font-weight: 600; }
 /* the display font turns "0x" into "0X"; addresses read better in the mono face */
 .lk-wc-head .mono { font: 600 .92em var(--font-mono); letter-spacing: -.02em; }
+.lk-held { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger-ink); }
+.lk-held p { margin: 0; font-size: var(--t-sm); }

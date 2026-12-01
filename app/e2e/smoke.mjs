@@ -100,6 +100,16 @@ await page.getByRole("dialog").getByRole("button", { name: "Stop this send" }).c
 await see("Cancel done");
 assert.equal(BigInt(await rpc("eth_getBalance", [vault, "latest"])), before, "vault balance unchanged after cancel");
 
+// 5b. the owner sends to a look-alike anyway (as if poisoned): the vault holds it for the guardian to check
+const holdData = "0x0779afe6" + [ "0".repeat(64), poisoned.slice(2).padStart(64, "0"), (10n ** 17n).toString(16).padStart(64, "0") ].join("");
+await rpc("eth_sendTransaction", [{ from: owner, to: vault, data: holdData }]); // send(address(0), poisoned, 0.1 OKB)
+await page.reload();
+await see("Look-alike address");
+await see("only the guardian can release it");
+await shot("4b-held");
+await button(/release it/).first().click();
+await see("Release done");
+
 // 6. guardian freezes
 await button("Freeze everything").click();
 await page.getByRole("dialog").getByRole("button", { name: "Freeze everything" }).click();
