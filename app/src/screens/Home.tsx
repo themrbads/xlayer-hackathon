@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Badge, Button, Card, Disclosure, EmptyState, GroupedAddress, HoldRing, Modal, Stat } from "../ui/components";
+import { AddressTag, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, HoldRing, Identicon, Modal, Stat } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { clock, span, timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
@@ -253,7 +253,7 @@ function FullAddress({ a }: { a: ActionRow }) {
 
 function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop: () => void }) {
   const { view, role, now, busy, run, write } = useV();
-  const { k, cfg, head, isNew, twin } = useAbout(a);
+  const { k, cfg, head, isNew, twin, t } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
   const keys = role === "owner" || role === "guardian";
@@ -274,6 +274,7 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
         </div>
         {a.held && <Held twin={twin} />}
         <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head.split(/(0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4})/).map((t, i) => (i % 2 ? <span key={i} className="mono">{t}</span> : t))}</h3>
+        {k === "send" && <Fiat amount={a.amount} symbol={t?.symbol} decimals={t?.decimals} />}
         {cfg?.old && cfg.next && <p className="lk-sub"><b>{cfg.old}</b> → <b>{cfg.next}</b>{cfg.loosens ? " This gives a thief more room." : ""}</p>}
         {k !== "change" && <FullAddress a={a} />}
         <dl className="lk-facts">
@@ -295,11 +296,12 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
 
 /** A send to an address that imitates one the vault knows: the shape of address poisoning. */
 function Held({ twin }: { twin?: string }) {
+  const { explorer } = useV();
   return (
     <div className="lk-held" role="alert">
       <Badge tone="danger" icon="warn">Look-alike address</Badge>
       <p>
-        This address starts and ends like {twin ? <span className="lk-mono">{short(twin)}</span> : "an address this vault knows"}, but the middle is different.
+        This address starts and ends like {twin ? <AddressTag address={twin} explorer={explorer} /> : "an address this vault knows"}, but the middle is different.
         That is how address poisoning works. It will not run on its own, even after the wait: only the guardian can release it.
       </p>
     </div>
@@ -308,7 +310,7 @@ function Held({ twin }: { twin?: string }) {
 
 // ---------------------------------------------- guardian: "was it you?"
 function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: ActionRow; onStop: () => void; onFreeze: () => void; onLeave: () => void; onRelease: () => void }) {
-  const { view, now, busy, account } = useV();
+  const { view, now, busy, account, explorer } = useV();
   const { k, cfg, isNew, saved, name, started, t, twin } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
@@ -328,7 +330,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
             </div>
           </div>
           <dl className="lk-facts">
-            {k === "send" && <div><dt>Amount</dt><dd><b>{amountText(a.amount, t)}</b></dd></div>}
+            {k === "send" && <div><dt>Amount</dt><dd><b>{amountText(a.amount, t)}</b> <Fiat amount={a.amount} symbol={t?.symbol} decimals={t?.decimals} /></dd></div>}
             {k === "approval" && <>
               <div><dt>Lets this spend</dt><dd><b>up to {amountText(a.amount, t)}</b>, for {wait(Number(a.duration))}</dd></div>
             </>}
@@ -338,7 +340,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
                 <dt>{k === "send" ? "To" : "App or address"}</dt>
                 <dd>
                   <span className="lk-tagline">
-                    <span className="lk-mono">{short(a.to)}</span>
+                    <AddressTag address={a.to} explorer={explorer} />
                     {isNew ? <Badge tone="wait" icon="warn">New address</Badge> : saved ? <Badge tone="safe" icon="check">Saved address</Badge> : <Badge icon="check">Sent to before</Badge>}
                     {name && <span className="lk-sub">{name}</span>}
                   </span>
@@ -371,7 +373,7 @@ function Money({ waiting }: { waiting: ActionRow[] }) {
   const { view, now } = useV();
   const toReset = 86400 - (now % 86400); // the contract's day is timestamp / 86400, so it turns over at midnight UTC
   return (
-    <Card title="Money in the vault" aside={view.tokens[NATIVE] && <span className="lk-sub">{view.owner && short(view.owner)} owns it</span>}>
+    <Card title="Money in the vault" aside={view.tokens[NATIVE] && <span className="lk-sub lk-owns"><Identicon address={view.owner} size={16} />{short(view.owner)} owns it</span>}>
       <div className="lk-money">
         {Object.entries(view.tokens).map(([tok, i]) => {
           const used = i.cap > i.remaining ? i.cap - i.remaining : 0n;
@@ -380,7 +382,7 @@ function Money({ waiting }: { waiting: ActionRow[] }) {
           return (
             <div key={tok} className="lk-coin">
               <div className="lk-coin-top">
-                <Stat label={i.symbol} value={amountText(i.balance, i).replace(/ \S+$/, "")} sub={tok !== NATIVE ? short(tok) : "native coin"} />
+                <Stat label={i.symbol} value={amountText(i.balance, i).replace(/ \S+$/, "")} sub={tok !== NATIVE ? short(tok) : <>native coin<Fiat amount={i.balance} symbol={i.symbol} decimals={i.decimals} testNote /></>} />
               </div>
               {i.cap === 0n ? (
                 <p className="lk-sub">No fast lane. Every send waits.</p>
