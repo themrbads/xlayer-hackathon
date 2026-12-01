@@ -387,7 +387,11 @@ export function tokenHue(symbol: string): number {
   return h;
 }
 /** The letters on a token's picture: the start of the ticker. */
-export const tokenLetters = (symbol: string, max = 2) => (symbol.replace(/[^\p{L}\p{N}]/gu, "") || "?").slice(0, max).toUpperCase();
+/** Up to 3 letters when the whole ticker fits (OKB), otherwise the first 2 (USDT -> US), so a short ticker is never cut. */
+export const tokenLetters = (symbol: string, max?: number) => {
+  const t = symbol.replace(/[^\p{L}\p{N}]/gu, "") || "?";
+  return t.slice(0, max ?? (t.length <= 3 ? 3 : 2)).toUpperCase();
+};
 /** A plain round picture for a token: the ticker's first letters on a colour made from the ticker.
  *  Not a brand logo, on purpose: anyone can name a token "USDT", so the picture must not suggest it is the real one. */
 export function TokenAvatar({ symbol = "?", size = 20, className }: { symbol?: string; size?: number; className?: string }) {

@@ -79,7 +79,8 @@ describe("token avatar", () => {
   it("is the same for the same ticker in any case, and different tickers usually differ", () => {
     expect(tokenHue("okb")).toBe(tokenHue("OKB"));
     expect(tokenHue("OKB")).not.toBe(tokenHue("USDT"));
-    expect(tokenLetters("okb")).toBe("OK");
+    expect(tokenLetters("okb")).toBe("OKB");
+    expect(tokenLetters("USDT")).toBe("US");
     expect(tokenLetters("$", 2)).toBe("?");
   });
 });
