@@ -29,6 +29,15 @@ await page.addInitScript(({ owner }) => {
     },
     on() {}, removeListener() {},
   };
+  // the same fake also announces itself the modern way (EIP-6963), as two wallets, so the picker has a choice
+  const icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#888"/></svg>');
+  const wallets = [
+    { uuid: "test-1", name: "Test Wallet", icon, rdns: "test.wallet" },
+    { uuid: "test-2", name: "OKX Wallet (test)", icon, rdns: "com.okex.wallet" },
+  ];
+  const announce = () => wallets.forEach((info) => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({ info, provider: window.ethereum }) })));
+  window.addEventListener("eip6963:requestProvider", announce);
+  announce();
 }, { owner });
 
 const shot = (n) => page.screenshot({ path: `e2e/${n}.png`, fullPage: true });
@@ -76,6 +85,7 @@ await button(/^Send 0.4 OKB now/).click();
 await see("Check before you send");
 await button("Send now").click();
 await see("Send done");
+await see("Confirmed"); // the transaction toast ends on Confirmed
 const sent = BigInt(await rpc("eth_getBalance", [friend, "latest"]));
 await page.getByText("Check before you send").waitFor({ state: "hidden", timeout: T });
 await button("Send another").click();
@@ -121,6 +131,21 @@ await asAccount(owner);
 await tab(/^Approvals/);
 await page.getByLabel("Most it can spend").fill("unlimited");
 await see("Unlimited is refused");
+
+// 8. wallet picker: the account menu offers Switch wallet and Disconnect; the picker lists OKX first
+await page.getByRole("button", { name: /Open account menu/ }).click();
+await page.getByRole("menuitem", { name: "Disconnect" }).click();
+await see("Disconnected");
+await page.getByRole("button", { name: "Connect wallet" }).first().click();
+const picker = page.getByRole("dialog", { name: "Connect a wallet" });
+await picker.waitFor({ timeout: T });
+const names = await picker.locator(".lk-wp-name").allTextContents();
+assert.deepEqual(names, ["OKX Wallet (test)", "Test Wallet"], "OKX Wallet is listed first");
+await shot("6-picker");
+await picker.getByRole("button", { name: /Test Wallet/ }).click();
+await page.getByRole("button", { name: /Open account menu/ }).waitFor({ timeout: T });
+await page.reload();
+await page.getByRole("button", { name: /Open account menu/ }).waitFor({ timeout: T }); // remembered after a reload
 
 console.log("E2E OK");
 await browser.close();

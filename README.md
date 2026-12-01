@@ -74,10 +74,14 @@ cd app && node e2e/capture.mjs                                    # records demo
 | `contracts/` | The vault (`Latchkey.sol`, Solidity 0.8.24), the policy circuits and their compiler (`circuits/policy.js`), tests, and deploy scripts (`scripts/deploy.js` for the test network, `scripts/mainnet.js` for our TapeOut processor, circuits and vault). Public details of deployed vaults are in `contracts/deployments/` |
 | `app/` | The website (Vite, React, TypeScript, viem). Static files, no server, holds no keys. Browser test and clip recorder in `app/e2e/` |
 | `alerts/` | A small watcher that sends Telegram messages when the vault queues, holds, cancels, freezes or changes something |
-| `agent/` | Coming this week: the MCP server for agent mode and the prompt-injection demo |
+| `agent/` | Agent mode: an MCP server that lets an AI agent run a vault with the owner key, and the prompt-injection demo |
 | `docs/` | Submission draft, demo video script, pointer to the wiki |
 | `AGENTS.md`, `CLAUDE.md` | Rules for AI agents (same content) |
 | `CONTRIBUTING.md` | How the team works together |
+
+## Agent mode
+
+Prompt-injected agents are the new drained wallets. In agent mode an AI agent holds the owner key and a human holds the guardian key: the agent can pay saved addresses within the daily limit, and everything else waits for the human (look-alike addresses are held until the human releases them). `agent/` has an MCP server so Claude Desktop, Cursor or any MCP app can run a vault, and a demo where an email tricks the agent into sending the whole vault to a look-alike address, and nothing is lost (`cd agent && pnpm demo:local --llm --mcp`). See [`agent/README.md`](agent/README.md).
 
 ## How we got here
 
@@ -93,4 +97,3 @@ We did not invent the problem. We read 1,172 Reddit threads closely; 465 were re
 - It holds the native coin and standard tokens only. No NFTs.
 - It protects only the money inside the vault. If both keys are stolen, or an agent and its guardian are both tricked, it cannot help.
 - The test-network demo vault runs the first version of the contract and no circuit (TapeOut is not on the test network).
-- The agent tool (MCP server) is not finished yet.

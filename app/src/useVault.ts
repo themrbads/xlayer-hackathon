@@ -20,6 +20,12 @@ const load_ = (s: string) => JSON.parse(s, (_, x) => (x && typeof x === "object"
 
 const SHOWN = new Set(["LookalikeHeld", "LookalikeSaved", "Released", "AgentModeSet", "Sent", "Queued", "Executed", "Cancelled", "Frozen", "Unfrozen", "RecipientAdded", "RecipientRemoved", "ApprovalSet", "ApprovalRevoked", "Deposited", "UnfreezeRequested", "DelaySet", "DailyCapSet", "GuardianSet", "OwnerSet"]);
 
+// Version 1 vaults return an action without the "held" field, so they are read with their own shape.
+const getActionV1 = [{ type: "function", name: "getAction", stateMutability: "view", inputs: [{ name: "id", type: "uint256" }], outputs: [{ type: "tuple", components: [
+  { name: "kind", type: "uint8" }, { name: "done", type: "bool" }, { name: "cancelled", type: "bool" }, { name: "eta", type: "uint64" },
+  { name: "duration", type: "uint64" }, { name: "token", type: "address" }, { name: "to", type: "address" }, { name: "amount", type: "uint256" }, { name: "data", type: "bytes" },
+] }] }] as const;
+
 const HISTORY_BLOCKS = 40; // how many blocks with events the first visit walks back through
 
 export function useVault(client: PublicClient, vault: Address | "", fromBlock: bigint) {
@@ -113,7 +119,7 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
         recipients = [...rec].map(([address, activeAt]) => ({ address: getAddress(address), activeAt }));
         approvals = [...appr.values()];
         actions = (await Promise.all(ids.map(async (id) => {
-          const a = await read("getAction", [id]);
+          const a: any = await (client.readContract as any)({ address: vault, abi: getActionV1, functionName: "getAction", args: [id] });
           return { id, kind: Number(a.kind), token: a.token, to: a.to, amount: a.amount, duration: a.duration, data: a.data, eta: Number(a.eta), done: a.done, cancelled: a.cancelled, held: false };
         }))).reverse();
       }

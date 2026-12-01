@@ -34,3 +34,6 @@ Thumbs.db
 
 # Agent output files (local only)
 .agent/outputs/
+
+# local agent worktrees
+.claude/

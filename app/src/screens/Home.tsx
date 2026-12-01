@@ -1,10 +1,10 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { Badge, Button, Card, Disclosure, EmptyState, GroupedAddress, HoldRing, Modal, Stat } from "../ui/components";
-import { Icon } from "../ui/icons";
+import { AddressTag, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, HoldRing, Identicon, Modal, TokenAvatar } from "../ui/components";
+import { Icon, type IconName } from "../ui/icons";
 import { clock, span, timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
 import { amountText, describeAction, describeConfig, rulesNow, short, wait, when, NATIVE } from "../words";
-import type { ActionRow, View } from "../types";
+import type { ActionRow, TokenInfo, View } from "../types";
 import "./home.css";
 
 const GRACE = 7 * 24 * 3600;
@@ -82,7 +82,17 @@ export function Home() {
       <div className="lk-stack lk-home" {...lock}>
         {primary && <GuardianScreen a={primary} onStop={() => setSheet({ t: "stop", a: primary })} onFreeze={() => setSheet({ t: "freeze" })} onLeave={() => setSheet({ t: "leave", a: primary })} onRelease={() => run("Release", write("release", [primary.id]))} />}
 
-        <Status waiting={waiting} keys={keys} fastFor={fastFor} />
+        {view.frozen && <Status waiting={waiting} keys={keys} fastFor={fastFor} />}
+
+        <Balance waiting={waiting} actions={keys && !view.frozen && (role === "owner" || !primary) ? (
+          <div className="lk-acts" role="group" aria-label="Actions">
+            {role === "owner" && <RoundAction icon="send" label="Send" tone="primary" onClick={() => go("send")} />}
+            {role === "owner" && <RoundAction icon="key" label="Let an app spend" onClick={() => go("approvals")} />}
+            {!primary && <RoundAction icon="snow" label="Freeze" name="Freeze everything" tone="danger" disabled={busy} onClick={() => setSheet({ t: "freeze" })} />}
+          </div>
+        ) : null} />
+
+        {!view.frozen && <Status waiting={waiting} keys={keys} fastFor={fastFor} />}
 
         {result && (
           <Card tone="safe">
@@ -100,15 +110,6 @@ export function Home() {
           </section>
         )}
 
-        <Money waiting={waiting} />
-
-        {keys && !view.frozen && (
-          <div className="lk-quick">
-            {role === "owner" && <Button icon="send" onClick={() => go("send")}>Send</Button>}
-            {role === "owner" && <Button variant="secondary" icon="key" onClick={() => go("approvals")}>Let an app spend</Button>}
-            {!primary && <Button variant="danger" icon="snow" disabled={busy} onClick={() => setSheet({ t: "freeze" })}>Freeze everything</Button>}
-          </div>
-        )}
         {waiting.length === 0 && !view.frozen && (
           <Card><EmptyState icon="clock" title="Nothing is waiting">When a send is not to a saved address, or is over the daily limit, it shows up here with a countdown.</EmptyState></Card>
         )}
@@ -253,7 +254,7 @@ function FullAddress({ a }: { a: ActionRow }) {
 
 function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop: () => void }) {
   const { view, role, now, busy, run, write } = useV();
-  const { k, cfg, head, isNew, twin } = useAbout(a);
+  const { k, cfg, head, isNew, twin, t, name } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
   const keys = role === "owner" || role === "guardian";
@@ -269,19 +270,32 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
           <div className="lk-ringtx">
             <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
             <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
-            <span>{ready ? "The wait is over. Either key can still cancel it." : `In ${span(remaining)}. Either key can cancel it before then.`}</span>
+            <span>{a.held ? "Either key can cancel it. Only the guardian can release it." : ready ? "The wait is over. Either key can still cancel it." : `In ${span(remaining)}. Either key can cancel it before then.`}</span>
           </div>
         </div>
+        {k === "change"
+          ? <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head}</h3>
+          : (
+            <h3 className="lk-wc-head lk-wc-flow">
+              <span className="lk-wc-amt"><TokenAvatar symbol={t?.symbol} size={26} />{k === "send" ? "Send" : "Let spend up to"} {amountText(a.amount, t)}</span>
+              <span className="lk-wc-arrow" aria-hidden="true">→</span><span className="lk-sr"> to </span>
+              <span className="lk-wc-to"><Identicon address={a.to} size={24} /><span className="mono">{short(a.to)}</span>{name && <small>{name}</small>}</span>
+              {k === "approval" && <small className="lk-wc-for">for {wait(Number(a.duration))}</small>}
+            </h3>
+          )}
+        {k === "send" && <Fiat amount={a.amount} symbol={t?.symbol} decimals={t?.decimals} />}
         {a.held && <Held twin={twin} />}
-        <h3 className="lk-wc-head">{cfg?.old && cfg.next ? cfg.title : head.split(/(0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4})/).map((t, i) => (i % 2 ? <span key={i} className="mono">{t}</span> : t))}</h3>
         {cfg?.old && cfg.next && <p className="lk-sub"><b>{cfg.old}</b> → <b>{cfg.next}</b>{cfg.loosens ? " This gives a thief more room." : ""}</p>}
         {k !== "change" && <FullAddress a={a} />}
+        <Disclosure title="Details">
         <dl className="lk-facts">
           <div><dt>Where the money is</dt><dd>{WORDS[k].still}</dd></div>
           <div><dt>Who can stop it</dt><dd>{who}, until it runs.</dd></div>
-          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : `, in ${span(remaining)}.`}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>
-          <div><dt>If nobody acts</dt><dd>{ready ? "Anyone can finish it now" : `After ${clockAt(a.eta, now)} anyone can finish it`}, for 7 days (until {end}). After that it lapses and {WORDS[k].lapse}.</dd></div>
+          {a.held ? <div><dt>When it runs</dt><dd><b>Not until the guardian releases it.</b> The wait alone is not enough for a look-alike address.</dd></div> :
+          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : `, in ${span(remaining)}.`}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>}
+          <div><dt>If nobody acts</dt><dd>{a.held ? `It never runs. After ${end} it lapses and ${WORDS[k].lapse}.` : <>{ready ? "Anyone can finish it now" : `After ${clockAt(a.eta, now)} anyone can finish it`}, for 7 days (until {end}). After that it lapses and {WORDS[k].lapse}.</>}</dd></div>
         </dl>
+        </Disclosure>
         {left && <p className="lk-left-note">You chose to leave this one. That approved nothing. It still runs unless a key stops it.</p>}
         <div className="lk-actions">
           {keys && <Button variant="danger" size="sm" icon="x" disabled={busy} onClick={onStop}>{role === "owner" ? "Cancel it" : WORDS[k].stop}</Button>}
@@ -295,20 +309,98 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
 
 /** A send to an address that imitates one the vault knows: the shape of address poisoning. */
 function Held({ twin }: { twin?: string }) {
+  const { explorer } = useV();
   return (
     <div className="lk-held" role="alert">
       <Badge tone="danger" icon="warn">Look-alike address</Badge>
       <p>
-        This address starts and ends like {twin ? <span className="lk-mono">{short(twin)}</span> : "an address this vault knows"}, but the middle is different.
+        This address starts and ends like {twin ? <AddressTag address={twin} explorer={explorer} /> : "an address this vault knows"}, but the middle is different.
         That is how address poisoning works. It will not run on its own, even after the wait: only the guardian can release it.
       </p>
     </div>
   );
 }
 
+// ------------------------------------------------------------ balance hero
+/** A wallet-style action: a round icon with its name under it. `name` is the full spoken name when the label is short. */
+function RoundAction({ icon, label, name, tone, disabled, onClick }: { icon: IconName; label: string; name?: string; tone?: "primary" | "danger"; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className={"lk-act" + (tone ? ` lk-act-${tone}` : "")} aria-label={name} disabled={disabled} onClick={onClick}>
+      <span className="lk-act-ic"><Icon name={icon} size={20} /></span>
+      <span className="lk-act-l">{label}</span>
+    </button>
+  );
+}
+
+/** Today's fast lane for one token: how much can still leave right away. */
+function FastLane({ i, compact }: { i: TokenInfo; compact?: boolean }) {
+  const { now } = useV();
+  if (i.cap === 0n) return <p className="lk-lane-t">No fast lane. Every send waits.</p>;
+  const used = i.cap > i.remaining ? i.cap - i.remaining : 0n;
+  const leftPct = Math.max(0, Math.min(100, Number((i.remaining * 1000n) / i.cap) / 10));
+  const toReset = 86400 - (now % 86400); // the contract's day is timestamp / 86400, so it turns over at midnight UTC
+  return (
+    <div className="lk-lane">
+      <div className="lk-lane-t">
+        <span><b>{amountText(i.remaining, i)}</b> left today in the fast lane, of {amountText(i.cap, i)}</span>
+        {!compact && <span className="lk-lane-r">{amountText(used, i)} used · resets in {span(toReset)} (midnight UTC)</span>}
+      </div>
+      <div className="lk-meter lk-meter-lane" role="img" aria-label={`Today's fast lane: ${amountText(used, i)} used, ${amountText(i.remaining, i)} left`}><i style={{ width: `${leftPct}%` }} /></div>
+    </div>
+  );
+}
+
+/** The first thing on Overview, like every wallet: what the vault holds, today's fast lane, and the main actions. */
+function Balance({ waiting, actions }: { waiting: ActionRow[]; actions: ReactNode }) {
+  const { view } = useV();
+  const main = view.tokens[NATIVE];
+  const others = Object.entries(view.tokens).filter(([t]) => t !== NATIVE);
+  const heldOf = (tok: string) => waiting.filter((a) => a.kind === 0 && same(a.token, tok)).reduce((s, a) => s + a.amount, 0n);
+  const heldMain = heldOf(NATIVE);
+  return (
+    <section className="lk-card lk-bal" aria-label="Money in the vault">
+      <div className="lk-bal-in">
+        <div className="lk-bal-top">
+          <span className="lk-eyebrow">Money in the vault</span>
+          <span className="lk-sub lk-owns"><Identicon address={view.owner} size={16} />{short(view.owner)} owns it</span>
+        </div>
+        {main && (
+          <div className="lk-bal-main">
+            <TokenAvatar symbol={main.symbol} size={36} />
+            <div className="lk-bal-amt">
+              <b>{amountText(main.balance, main).replace(/ \S+$/, "")} <small>{main.symbol}</small></b>
+              <span className="lk-bal-sub"><Fiat amount={main.balance} symbol={main.symbol} decimals={main.decimals} testNote /></span>
+            </div>
+          </div>
+        )}
+        {main && <FastLane i={main} />}
+        {heldMain > 0n && main && <p className="lk-held-note">{amountText(heldMain, main)} of this is held for a waiting send. It is still in the vault.</p>}
+        {others.length > 0 && (
+          <ul className="lk-bal-list" aria-label="Other tokens">
+            {others.map(([tok, i]) => {
+              const held = heldOf(tok);
+              return (
+                <li key={tok}>
+                  <TokenAvatar symbol={i.symbol} size={28} />
+                  <div className="lk-bal-row">
+                    <div className="lk-bal-rowtop"><b>{amountText(i.balance, i)}</b><code title={tok}>{short(tok)}</code></div>
+                    <FastLane i={i} compact />
+                    {held > 0n && <p className="lk-held-note">{amountText(held, i)} of this is held for a waiting send.</p>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {actions}
+      </div>
+    </section>
+  );
+}
+
 // ---------------------------------------------- guardian: "was it you?"
 function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: ActionRow; onStop: () => void; onFreeze: () => void; onLeave: () => void; onRelease: () => void }) {
-  const { view, now, busy, account } = useV();
+  const { view, now, busy, account, explorer } = useV();
   const { k, cfg, isNew, saved, name, started, t, twin } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
@@ -328,7 +420,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
             </div>
           </div>
           <dl className="lk-facts">
-            {k === "send" && <div><dt>Amount</dt><dd><b>{amountText(a.amount, t)}</b></dd></div>}
+            {k === "send" && <div><dt>Amount</dt><dd><b>{amountText(a.amount, t)}</b> <Fiat amount={a.amount} symbol={t?.symbol} decimals={t?.decimals} /></dd></div>}
             {k === "approval" && <>
               <div><dt>Lets this spend</dt><dd><b>up to {amountText(a.amount, t)}</b>, for {wait(Number(a.duration))}</dd></div>
             </>}
@@ -338,7 +430,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
                 <dt>{k === "send" ? "To" : "App or address"}</dt>
                 <dd>
                   <span className="lk-tagline">
-                    <span className="lk-mono">{short(a.to)}</span>
+                    <AddressTag address={a.to} explorer={explorer} />
                     {isNew ? <Badge tone="wait" icon="warn">New address</Badge> : saved ? <Badge tone="safe" icon="check">Saved address</Badge> : <Badge icon="check">Sent to before</Badge>}
                     {name && <span className="lk-sub">{name}</span>}
                   </span>
@@ -366,39 +458,3 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
   );
 }
 
-// -------------------------------------------------------------- money card
-function Money({ waiting }: { waiting: ActionRow[] }) {
-  const { view, now } = useV();
-  const toReset = 86400 - (now % 86400); // the contract's day is timestamp / 86400, so it turns over at midnight UTC
-  return (
-    <Card title="Money in the vault" aside={view.tokens[NATIVE] && <span className="lk-sub">{view.owner && short(view.owner)} owns it</span>}>
-      <div className="lk-money">
-        {Object.entries(view.tokens).map(([tok, i]) => {
-          const used = i.cap > i.remaining ? i.cap - i.remaining : 0n;
-          const usedPct = i.cap > 0n ? Number((used * 1000n) / i.cap) / 10 : 100;
-          const held = waiting.filter((a) => a.kind === 0 && same(a.token, tok)).reduce((s, a) => s + a.amount, 0n);
-          return (
-            <div key={tok} className="lk-coin">
-              <div className="lk-coin-top">
-                <Stat label={i.symbol} value={amountText(i.balance, i).replace(/ \S+$/, "")} sub={tok !== NATIVE ? short(tok) : "native coin"} />
-              </div>
-              {i.cap === 0n ? (
-                <p className="lk-sub">No fast lane. Every send waits.</p>
-              ) : (
-                <>
-                  <div className="lk-meter" role="img" aria-label={`Today's fast lane: ${amountText(used, i)} used, ${amountText(i.remaining, i)} left`}><i style={{ width: `${Math.min(100, usedPct)}%` }} /></div>
-                  <div className="lk-nums">
-                    <span><b>{amountText(used, i)}</b> used today</span>
-                    <span><b>{amountText(i.remaining, i)}</b> left today, of {amountText(i.cap, i)}</span>
-                    <span>Resets at midnight UTC, in {span(toReset)}</span>
-                  </div>
-                </>
-              )}
-              {held > 0n && <p className="lk-held-note">{amountText(held, i)} of this is held for a waiting send. It is still in the vault.</p>}
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}

@@ -1,0 +1,56 @@
+/* Wallet picker and account menu. Colours come only from tokens.css. */
+.lk-wp { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lk-wp-i { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 600 var(--t-md) var(--font-ui); cursor: pointer; text-align: left; transition: background var(--t-fast), border-color var(--t-fast); }
+.lk-wp-i:hover { background: var(--surface-2); border-color: var(--line-strong); }
+.lk-wp-i > svg:last-child { color: var(--ink-3); }
+.lk-wp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-wp-tag { font: 500 var(--t-xs) var(--font-ui); color: var(--ink-3); }
+.lk-wp-img { flex: none; border-radius: 9px; display: block; }
+.lk-wp-fallback { display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.lk-wp-none { color: var(--ink-2); }
+.lk-wp-more { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lk-wp-more > b { color: var(--ink); font-size: var(--t-sm); }
+.lk-wp-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.lk-wp-links .lk-btn svg { margin-left: -2px; }
+
+/* account button */
+.lk-acctw { position: relative; display: inline-flex; flex: none; }
+.lk-acctb { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 5px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: 600 var(--t-sm) var(--font-ui); cursor: pointer; white-space: nowrap; transition: background var(--t-fast); }
+.lk-acctb:hover { background: var(--surface-2); }
+.lk-acctb code { font-weight: 600; }
+.lk-acctb .lk-idc { border-radius: 50%; }
+.lk-acctb > .lk-badge:last-child { margin-left: 2px; }
+.lk-acctb:not(:has(.lk-badge)) { padding-right: 12px; }
+.lk-netdot { width: 8px; height: 8px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 0 2px var(--safe-bg); }
+.lk-netdot.bad { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-bg); }
+
+.lk-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 272px; padding: 6px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--plate-hi); display: grid; animation: lk-rise var(--t-med) var(--ease); }
+.lk-menu-head { display: flex; gap: 10px; align-items: center; padding: 10px 10px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+.lk-menu-head .lk-idc { border-radius: 50%; flex: none; }
+.lk-menu-head > div { display: grid; gap: 2px; min-width: 0; }
+.lk-menu-head code { font-weight: 700; font-size: var(--t-md); }
+.lk-menu-head span { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: var(--t-xs); color: var(--ink-3); }
+.lk-menu-bad { color: var(--danger-ink); }
+.lk-menu [role=menuitem] { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 var(--t-sm) var(--font-ui); text-decoration: none; cursor: pointer; text-align: left; }
+.lk-menu [role=menuitem] svg { color: var(--ink-3); flex: none; }
+.lk-menu [role=menuitem]:hover, .lk-menu [role=menuitem]:focus-visible { background: var(--surface-2); color: var(--ink); }
+.lk-menu .lk-menu-off, .lk-menu .lk-menu-off svg { color: var(--danger-ink); }
+
+/* network picker in the header */
+.lk-netsel { position: relative; display: inline-flex; align-items: center; }
+.lk-netsel > .lk-chainmark { position: absolute; left: 9px; pointer-events: none; z-index: 1; }
+.lk-netsel .lk-select select { padding-left: 34px; }
+
+/* vault address in the vault header */
+.lk-vaultid { display: inline-flex; align-items: center; gap: 6px; }
+.lk-vaultid .lk-idc { border-radius: 50%; }
+.lk-vaultid a { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--ink-3); }
+.lk-vaultid a:hover { background: var(--surface-2); color: var(--ink); }
+
+@media (max-width: 700px) {
+  .lk-menu { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }
+}
+@media (max-width: 460px) {
+  .lk-acctb code { display: none; }
+  .lk-acctb:not(:has(.lk-badge)) { padding-right: 8px; }
+}

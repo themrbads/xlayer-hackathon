@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAddress, type Address } from "viem";
-import { chains, ensureChain, publicFor, walletFor, type ChainId } from "./chain";
+import { addChain, chainLabel, chains, ensureChain, publicFor, txUrl, walletFor, type ChainId } from "./chain";
 import { VaultContext, type Tab } from "./ctx";
 import { useChainNow, useVault } from "./useVault";
-import { friendly } from "./errors";
+import { friendly, reason } from "./errors";
 import { NATIVE, short, type TokenMeta } from "./words";
 import type { Role } from "./types";
 import { vaultAbi } from "./vault";
-import { Badge, Banner, BottomBar, Button, Modal, Select, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast } from "./ui/components";
-import { Icon, Mark, type IconName } from "./ui/icons";
+import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, Select, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
+import { ChainMark, Icon, Mark, type IconName } from "./ui/icons";
 import { useNames } from "./names";
-import { ConnectHelp } from "./screens/ConnectHelp";
+import { ViewOnly } from "./screens/ConnectHelp";
+import { AccountButton, WalletPicker } from "./screens/Wallet";
+import { available, choose, current, forget, forgotten, onChosen, provider, useWallets, type Detected } from "./wallet";
+import { useOkbPrice } from "./fiat";
 import { Create } from "./screens/Create";
 import { Home } from "./screens/Home";
 import { Send } from "./screens/Send";
@@ -23,7 +26,7 @@ import "./app.css";
 const params = new URLSearchParams(location.search);
 const tabs0: Tab[] = ["home", "send", "approvals", "people", "activity", "rules"];
 const startTab = tabs0.find((t) => t === params.get("tab")) ?? "home"; // lets the landing page link straight to a tab
-const chainName = (id: number | null) => id === null ? "an unknown network" : id === 196 ? "X Layer" : id === 1952 ? "X Layer test network" : id === 31337 ? "the local test node" : id === 1 ? "Ethereum" : `network ${id}`;
+const chainName = chainLabel;
 const pickChain = (): ChainId => (Number(params.get("n")) === 196 ? 196 : Number(params.get("n")) === 31337 ? 31337 : 1952);
 
 export default function App() {
@@ -32,6 +35,7 @@ export default function App() {
 
 function Shell() {
   const toast = useToast();
+  const toasts = useToasts();
   const [chainId, setChainId] = useState<ChainId>(pickChain());
   const [vault, setVault] = useState<Address | "">((params.get("v") as Address) || "");
   const [fromBlock, setFromBlock] = useState<bigint>(BigInt(params.get("b") || 0));
@@ -45,39 +49,68 @@ function Shell() {
   const now = useChainNow(view);
   const explorer = chains[chainId].blockExplorers.default.url;
 
-  // wallet
-  const connect = useCallback(async () => {
+  // wallet: the picker lists every wallet in the browser; the chosen one is used for everything after
+  const list = useWallets();
+  const [picker, setPicker] = useState(false);
+  const [picked, setPicked] = useState(0); // bumps when a wallet is chosen or forgotten, so the listeners move to it
+  useEffect(() => onChosen(() => setPicked((n) => n + 1)), []);
+  const connectWith = useCallback(async (d: Detected) => {
+    setPicker(false);
+    choose(d);
     try { await ensureChain(chainId); const [a] = await walletFor(chainId).requestAddresses(); setAccount(getAddress(a)); }
-    catch (e: any) { toast("danger", friendly(e)); }
+    catch (e: any) { toast(reason(e) === "rejected" ? "neutral" : "danger", friendly(e)); }
   }, [chainId, toast]);
+  const connect = useCallback(() => {
+    const found = available();
+    if (found.length === 1 && !forgotten()) void connectWith(found[0]);
+    else setPicker(true);
+  }, [connectWith]);
+  const disconnect = useCallback(() => {
+    const p = provider();
+    p?.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }).catch(() => {}); // wallets that support it forget this page too
+    forget(); setAccount(""); setWalletChain(null);
+    toast("neutral", "Disconnected. Your wallet is no longer linked to this page.");
+  }, [toast]);
+  const walletKey = list.map((d) => d.info.uuid).join();
   useEffect(() => {
-    const eth = (window as any).ethereum; if (!eth) return;
-    const onAcc = (a: string[]) => setAccount(a[0] ? getAddress(a[0]) : "");
-    eth.request({ method: "eth_accounts" }).then(onAcc).catch(() => {});
+    const eth = provider(); if (!eth) return;
+    const onAcc = (a: string[]) => setAccount(a?.[0] && !forgotten() ? getAddress(a[0]) : "");
     const onChain = (c: string) => setWalletChain(Number(c));
+    if (!forgotten()) eth.request({ method: "eth_accounts" }).then(onAcc).catch(() => {});
     eth.request({ method: "eth_chainId" }).then(onChain).catch(() => {});
     eth.on?.("accountsChanged", onAcc);
     eth.on?.("chainChanged", onChain);
     return () => { eth.removeListener?.("accountsChanged", onAcc); eth.removeListener?.("chainChanged", onChain); };
-  }, []);
+  }, [picked, walletKey]);
+  const price = useOkbPrice(chainId === 196);
 
   const role: Role = !view || !account ? "visitor" : account.toLowerCase() === view.owner.toLowerCase() ? "owner" : account.toLowerCase() === view.guardian.toLowerCase() ? "guardian" : "visitor";
   const meta = useCallback((t: string): TokenMeta | undefined => view?.tokens[t] ?? (t === NATIVE ? { symbol: "OKB", decimals: 18 } : undefined), [view]);
   const known = useMemo(() => view ? [...new Set([...view.recipients.map((r) => r.address), ...view.counterparties])] : [], [view]);
 
-  // writes: wallet prompt, wait for the block, say what happened in plain words
+  // writes: the same steps every wallet app shows. Confirm in your wallet, submitted (with the explorer link),
+  // then confirmed or failed in plain words. Every write in the app goes through here.
   const run = useCallback(async (label: string, fn: () => Promise<`0x${string}`>, words?: { done?: string }) => {
     setBusy(true);
+    const id = toasts.show({ tone: "neutral", spin: true, sticky: true, title: "Confirm in your wallet", text: `${label}: check the details in your wallet, then confirm.` });
+    let href: string | undefined;
     try {
       await ensureChain(chainId);
       const hash = await fn();
-      await client.waitForTransactionReceipt({ hash });
-      toast("safe", words?.done ?? `${label} done.`, `${explorer}/tx/${hash}`);
+      href = chainId === 31337 ? undefined : txUrl(chainId, hash);
+      toasts.update(id, { tone: "neutral", spin: true, sticky: true, title: "Submitted", text: `${label} is on its way. Waiting for the network to confirm it.`, href });
+      const receipt = await client.waitForTransactionReceipt({ hash });
+      if (receipt.status === "reverted") throw new Error("The network refused it, so nothing changed. Reload and check the vault, then try again.");
+      toasts.update(id, { tone: "safe", title: "Confirmed", text: words?.done ?? `${label} done.`, href });
       await reload();
       return true;
-    } catch (e: any) { toast("danger", `${label} did not go through. ${friendly(e)}`); return false; }
+    } catch (e: any) {
+      const cancelled = reason(e) === "rejected";
+      toasts.update(id, { tone: cancelled ? "neutral" : "danger", title: cancelled ? "Cancelled" : "Failed", text: `${label} did not go through. ${friendly(e)}`, href });
+      return false;
+    }
     finally { setBusy(false); }
-  }, [chainId, client, explorer, reload, toast]);
+  }, [chainId, client, reload, toasts]);
   const write = useCallback((functionName: string, args: any[], value?: bigint) => () =>
     walletFor(chainId).writeContract({ address: vault as Address, abi: vaultAbi, functionName: functionName as any, args: args as any, account: account as Address, chain: chains[chainId], value } as any), [chainId, vault, account]);
 
@@ -104,34 +137,53 @@ function Shell() {
   const inMore = tab === "people" || tab === "activity" || tab === "rules";
   const goTab = (t: Tab) => { setTab(t); setMore(false); window.scrollTo({ top: 0 }); };
   const test = chainId !== 196;
+  const fiat = useMemo(() => ({ price, test }), [price, test]);
   const wrongNet = !!account && walletChain !== null && walletChain !== chainId;
 
   return (
+    <FiatCtx.Provider value={fiat}>
     <div className="lk-app">
       <a className="lk-skip" href="#main">Skip to content</a>
       <header className="lk-top">
         <a className="lk-brand" href="../" aria-label="Latchkey home"><Mark size={30} /><span>Latchkey</span></a>
         <div className="lk-top-r">
-          <Select aria-label="Network" value={chainId} onChange={(e) => { setChainId(Number(e.target.value) as ChainId); leave(); }}>
-            <option value={1952}>Testnet</option>
-            <option value={196}>Mainnet</option>
-            {chainId === 31337 && <option value={31337}>Local node</option>}
-          </Select>
+          <span className="lk-netsel">
+            <ChainMark size={18} test={chainId !== 196} />
+            <Select aria-label="Network" value={chainId} onChange={(e) => { setChainId(Number(e.target.value) as ChainId); leave(); }}>
+              <option value={1952}>X Layer testnet</option>
+              <option value={196}>X Layer mainnet: real money, unaudited</option>
+              {chainId === 31337 && <option value={31337}>Local node</option>}
+            </Select>
+          </span>
           {account
-            ? <span className="lk-acct"><code>{short(account)}</code>{view && <Badge tone={role === "visitor" ? "neutral" : role === "owner" ? "safe" : "guard"}>{role === "visitor" ? "not a key" : role}</Badge>}</span>
-            : <Button size="sm" variant="secondary" icon="user" onClick={connect}>Connect wallet</Button>}
+            ? <AccountButton account={account} wallet={current()} walletChain={walletChain} chainId={chainId} explorer={explorer}
+                role={view ? { label: role === "visitor" ? "not a key" : role, tone: role === "visitor" ? "neutral" : role === "owner" ? "safe" : "guard" } : undefined}
+                onSwitch={() => setPicker(true)} onDisconnect={disconnect}
+                onAddChain={() => addChain(chainId).then(() => toast("safe", `${chainName(chainId)} is in your wallet.`)).catch((e: any) => toast(reason(e) === "rejected" ? "neutral" : "danger", friendly(e)))} />
+            : <Button size="sm" variant="primary" icon="wallet" onClick={connect}>Connect wallet</Button>}
           <ThemeToggle />
         </div>
       </header>
 
       <main id="main" className="lk-main">
-        {test
-          ? <p className="lk-band"><b>Test network.</b> <span>This money has no value. Nothing here is real.</span></p>
-          : <p className="lk-band lk-band-live"><b>X Layer.</b> <span>Real money, unaudited code. Use small amounts and check every address.</span></p>}
+        {/* one slim line: which network (test money or real money), and which vault is open */}
+        <div className="lk-ctx">
+          {test
+            ? <p className="lk-netpill" title="Coins on a test network have no value. Nothing here is real."><Icon name="info" size={14} /><b>Test network</b><span>· coins have no value</span></p>
+            : <p className="lk-netpill lk-netpill-live" title="Real money, unaudited code. Use small amounts and check every address."><Icon name="warn" size={14} /><b>Real money</b><span>· unaudited, use small amounts</span></p>}
+          {vault && (
+            <span className="lk-ctx-vault">
+              <span className="lk-sr">Vault </span>
+              <Identicon address={vault} size={18} /><code title={vault}>{short(vault)}</code>
+              {/^https:/.test(explorer) && <a href={`${explorer}/address/${vault}`} target="_blank" rel="noreferrer" aria-label="Open the vault on OKLink"><Icon name="external" size={14} /></a>}
+              <Button size="sm" variant="ghost" onClick={leave}>Switch vault</Button>
+            </span>
+          )}
+        </div>
         {wrongNet && (
           <div className="lk-strip" role="status">
-            <span><b>This vault lives on {chainName(chainId)}.</b> Your wallet is on {chainName(walletChain)}.</span>
-            <Button size="sm" onClick={() => ensureChain(chainId).catch((e: any) => toast("danger", friendly(e)))}>Switch to {chainName(chainId)}</Button>
+            <span><b>Wrong network.</b> This vault lives on {chainName(chainId)}. Your wallet is on {chainName(walletChain)}.</span>
+            <Button size="sm" icon="swap" onClick={() => ensureChain(chainId).catch((e: any) => toast("danger", friendly(e)))}>Switch to {chainName(chainId)}</Button>
           </div>
         )}
 
@@ -142,13 +194,13 @@ function Shell() {
 
         {vault && view && (
           <VaultContext.Provider value={{ chainId, client, vault, view, role, account, now, busy, explorer, known, run, write, meta, connect, go: goTab, fromBlock, names, invite }}>
-            <div className="lk-vaulthead">
-              <div><span className="lk-eyebrow">Vault</span><code>{short(vault)}</code></div>
-              <Button size="sm" variant="ghost" onClick={leave}>Switch vault</Button>
-            </div>
-            {role === "guardian" && <Banner tone="guard" icon="shield" title="You are the guardian here">This vault belongs to {short(view.owner)}. You can stop a send or freeze it, but you can't send.</Banner>}
-            {role === "visitor" && <Banner tone="neutral" title="You are looking, not holding a key">Connect the owner's or the guardian's wallet to act.</Banner>}
-            {role === "visitor" && !account && <ConnectHelp connect={connect} />}
+            {role === "guardian" && (
+              <p className="lk-role lk-role-guard" role="status">
+                <Icon name="shield" size={16} />
+                <span className="lk-role-tx"><b>You are the guardian</b> <span>Vault of {short(view.owner)}. You can stop a send or freeze it, but you can't send.</span></span>
+              </p>
+            )}
+            {role === "visitor" && <ViewOnly account={account} connect={connect} />}
             <Tabs label="Sections" tabs={tabs} value={tab} onChange={goTab} />
             <div className="lk-pane" key={tab}>
               {tab === "home" && <Home />}
@@ -170,11 +222,13 @@ function Shell() {
           </VaultContext.Provider>
         )}
       </main>
+      <WalletPicker open={picker} onClose={() => setPicker(false)} onPick={connectWith} />
 
       <footer className="lk-foot">
         <span>Unaudited. Built for the X Layer TapeOut Accelerate hackathon.</span>
         <span><a href="../">Home</a> · <a href="../design/">Design system</a> · <a href="https://github.com/themrbads/xlayer-hackathon">Code</a></span>
       </footer>
     </div>
+    </FiatCtx.Provider>
   );
 }
