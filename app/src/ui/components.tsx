@@ -1,11 +1,13 @@
 // The Latchkey component library. Every screen is built from these, so spacing, colour,
 // states and wording stay the same everywhere. See /design/ for the living sheet.
 import {
-  createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState,
+  createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from "react";
 import { Icon, type IconName } from "./icons";
 import { clock, grouped, timeOfDay } from "./format";
+import { blockie } from "./identicon";
+import { usd } from "../fiat";
 import "./tokens.css";
 import "./components.css";
 
@@ -75,10 +77,13 @@ export function AddressInput({ value, onChange, invalid, id, placeholder = "0x�
 }
 
 export function AmountInput({ value, onChange, symbol, id, hint }: { value: string; onChange: (v: string) => void; symbol?: string; id?: string; hint?: ReactNode }) {
+  const { price } = useContext(FiatCtx);
+  const n = Number(value);
+  const dollars = symbol === "OKB" && price && n > 0 && Number.isFinite(n) ? usd(n, price) : null;
   return (
     <>
       <TextInput id={id} inputMode="decimal" value={value} placeholder="0.0" onChange={(e) => onChange(e.target.value.replace(/,/g, "."))}
-        suffix={symbol && <b>{symbol}</b>} className="lk-amount" />
+        suffix={symbol && <>{dollars && <span className="lk-fiat-in" aria-label={`about ${dollars.replace("≈ ", "")}`}>{dollars}</span>}<b>{symbol}</b></>} className="lk-amount" />
       {hint}
     </>
   );
@@ -179,6 +184,7 @@ export function AddressChip({ address, explorer, label, you }: { address: string
   return (
     <span className="lk-chip">
       {label && <span className="lk-chip-l">{label}</span>}
+      <Identicon address={address} size={18} />
       <code title={address}>{address.slice(0, 6)}…{address.slice(-4)}</code>
       {you && <Badge tone="guard">you</Badge>}
       <button type="button" className="lk-chip-b" onClick={copy} aria-label={`Copy ${label ?? "address"}`}><Icon name={done ? "check" : "copy"} size={14} /></button>
@@ -219,13 +225,27 @@ export function Row({ icon, tone = "neutral", title, meta, right }: { icon: Icon
 export const List = ({ children }: { children: ReactNode }) => <ul className="lk-list">{children}</ul>;
 
 // ------------------------------------------------------------------- Modal
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/** Keeps Tab inside a dialog: from the last control it goes back to the first, and the other way. */
+export function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
+  if (!box) return;
+  const all = [...box.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null || x === document.activeElement);
+  if (!all.length) { e.preventDefault(); return; }
+  const first = all[0], last = all[all.length - 1], at = document.activeElement;
+  if (!box.contains(at)) { e.preventDefault(); first.focus(); }
+  else if (e.shiftKey && (at === first || at === box)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+}
 export function Modal({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key === "Tab") trapTab(e, ref.current);
+    };
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("keydown", esc); prev?.focus?.(); };
   }, [open, onClose]);
@@ -242,37 +262,60 @@ export function Modal({ open, title, onClose, children, footer }: { open: boolea
 }
 
 // ------------------------------------------------------------------- Toast
-interface ToastItem { id: number; tone: Tone; text: ReactNode; href?: string; n: number }
+/** A toast. `spin` shows a spinner (waiting on the wallet or the chain); `sticky` keeps it until it is updated or closed. */
+export interface ToastOpts { tone: Tone; title?: ReactNode; text?: ReactNode; href?: string; hrefLabel?: string; spin?: boolean; sticky?: boolean }
+interface ToastItem extends ToastOpts { id: number; n: number }
+export interface ToastApi { show: (o: ToastOpts) => number; update: (id: number, o: ToastOpts) => void; drop: (id: number) => void }
 const ToastCtx = createContext<(tone: Tone, text: ReactNode, href?: string) => void>(() => {});
+const ToastApiCtx = createContext<ToastApi>({ show: () => 0, update: () => {}, drop: () => {} });
 export const useToast = () => useContext(ToastCtx);
+/** Toasts that change in place, for a transaction: confirm in wallet, submitted, confirmed or failed. */
+export const useToasts = () => useContext(ToastApiCtx);
 /** One toast at a time per message: the same words again become "×2" instead of a second card. At most three show. */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const drop = useCallback((id: number) => { clearTimeout(timers.current.get(id)); timers.current.delete(id); setItems((x) => x.filter((i) => i.id !== id)); }, []);
-  const arm = useCallback((id: number) => { clearTimeout(timers.current.get(id)); timers.current.set(id, setTimeout(() => drop(id), 7000)); }, [drop]);
-  const push = useCallback((tone: Tone, text: ReactNode, href?: string) => {
+  const arm = useCallback((id: number, sticky?: boolean) => {
+    clearTimeout(timers.current.get(id)); timers.current.delete(id);
+    if (!sticky) timers.current.set(id, setTimeout(() => drop(id), 7000));
+  }, [drop]);
+  const show = useCallback((o: ToastOpts) => {
+    const id = Date.now() + Math.random();
     setItems((x) => {
-      const same = typeof text === "string" ? x.find((i) => i.tone === tone && i.text === text) : undefined;
-      if (same) { arm(same.id); return x.map((i) => (i === same ? { ...i, n: i.n + 1, href: href ?? i.href } : i)); }
-      const id = Date.now() + Math.random();
-      arm(id);
-      return [...x.slice(-2), { id, tone, text, href, n: 1 }];
+      const same = !o.title && !o.spin && typeof o.text === "string" ? x.find((i) => !i.title && i.tone === o.tone && i.text === o.text) : undefined;
+      if (same) { arm(same.id, o.sticky); return x.map((i) => (i === same ? { ...i, n: i.n + 1, href: o.href ?? i.href } : i)); }
+      arm(id, o.sticky);
+      return [...x.slice(-2), { ...o, id, n: 1 }];
     });
+    return id;
   }, [arm]);
+  const update = useCallback((id: number, o: ToastOpts) => {
+    arm(id, o.sticky);
+    setItems((x) => (x.some((i) => i.id === id) ? x.map((i) => (i.id === id ? { ...o, id, n: 1 } : i)) : [...x.slice(-2), { ...o, id, n: 1 }]));
+  }, [arm]);
+  const push = useCallback((tone: Tone, text: ReactNode, href?: string) => { show({ tone, text, href }); }, [show]);
+  const api = useMemo(() => ({ show, update, drop }), [show, update, drop]);
   return (
-    <ToastCtx.Provider value={push}>
-      {children}
-      <div className="lk-toasts" role="status" aria-live="polite">
-        {items.map((t) => (
-          <div key={t.id} className={cx("lk-toast", `lk-toast-${t.tone}`)}>
-            <Icon name={bannerIcon[t.tone]} size={18} /><span>{t.text}{t.n > 1 && <b className="lk-toast-n"> ×{t.n}</b>}</span>
-            {t.href && <a href={t.href} target="_blank" rel="noreferrer">View</a>}
-            <button aria-label="Dismiss" onClick={() => drop(t.id)}><Icon name="x" size={14} /></button>
-          </div>
-        ))}
-      </div>
-    </ToastCtx.Provider>
+    <ToastApiCtx.Provider value={api}>
+      <ToastCtx.Provider value={push}>
+        {children}
+        <div className="lk-toasts" role="status" aria-live="polite">
+          {items.map((t) => (
+            <div key={t.id} className={cx("lk-toast", `lk-toast-${t.tone}`, !!t.title && "lk-toast-2")}>
+              {t.spin ? <span className="lk-spin lk-toast-spin" aria-hidden /> : <Icon name={bannerIcon[t.tone]} size={18} />}
+              <span className="lk-toast-tx">
+                {t.title && <b className="lk-toast-t">{t.title}</b>}
+                {t.text && <span>{t.text}{t.n > 1 && <b className="lk-toast-n"> ×{t.n}</b>}</span>}
+                {t.href && t.title && <a href={t.href} target="_blank" rel="noreferrer">{t.hrefLabel ?? "View on OKLink"} <Icon name="external" size={12} /></a>}
+              </span>
+              {t.href && !t.title && <a href={t.href} target="_blank" rel="noreferrer">View</a>}
+              <button aria-label="Dismiss" onClick={() => drop(t.id)}><Icon name="x" size={14} /></button>
+            </div>
+          ))}
+        </div>
+      </ToastCtx.Provider>
+    </ToastApiCtx.Provider>
   );
 }
 
@@ -314,4 +357,37 @@ export function GroupedAddress({ address, mark }: { address: string; mark?: bool
       })}
     </span>
   );
+}
+
+// ---------------------------------------------------------------- Identicon
+/** A small picture made from an address (the "blockies" style wallets use). Same address, same picture. */
+export function Identicon({ address, size = 20, className }: { address: string; size?: number; className?: string }) {
+  const b = useMemo(() => blockie(address), [address]);
+  return (
+    <svg className={cx("lk-idc", className)} width={size} height={size} viewBox={`0 0 ${b.size} ${b.size}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
+      <rect width={b.size} height={b.size} fill={b.bg} />
+      {b.cells.map((c, i) => c ? <rect key={i} x={i % b.size} y={Math.floor(i / b.size)} width="1" height="1" fill={c === 1 ? b.color : b.spot} /> : null)}
+    </svg>
+  );
+}
+
+/** An address in short form with its picture, and a link to the block explorer. For lists and cards. */
+export function AddressTag({ address, explorer, title }: { address: string; explorer?: string; title?: string }) {
+  const text = <><Identicon address={address} size={16} /><span className="lk-mono">{address.slice(0, 6)}…{address.slice(-4)}</span></>;
+  return explorer
+    ? <a className="lk-atag" href={`${explorer}/address/${address}`} target="_blank" rel="noreferrer" title={title ?? `${address} on the block explorer`}>{text}<Icon name="external" size={12} /></a>
+    : <span className="lk-atag" title={title ?? address}>{text}</span>;
+}
+
+// --------------------------------------------------------------------- Fiat
+/** The OKB price in dollars (null when unknown) and whether this is a test network, for the whole app. */
+export const FiatCtx = createContext<{ price: number | null; test: boolean }>({ price: null, test: true });
+/** "≈ $12.30" next to an OKB amount on mainnet. On a test network it shows nothing, or a plain "no value" note when asked. */
+export function Fiat({ amount, symbol = "OKB", decimals = 18, testNote }: { amount: bigint; symbol?: string; decimals?: number; testNote?: boolean }) {
+  const { price, test } = useContext(FiatCtx);
+  if (symbol !== "OKB") return null;
+  if (test) return testNote ? <span className="lk-fiat lk-fiat-test">Test coins have no value</span> : null;
+  if (!price) return null;
+  const n = Number(amount) / 10 ** decimals;
+  return <span className="lk-fiat" title="Approximate value in US dollars, from CoinGecko">{usd(n, price)}</span>;
 }

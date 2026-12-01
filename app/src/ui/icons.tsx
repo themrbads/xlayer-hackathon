@@ -31,6 +31,8 @@ const paths = {
   home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8Z",
   more: "M5 12h.01M12 12h.01M19 12h.01",
   qr: "M4 4h6v6H4V4ZM14 4h6v6h-6V4ZM4 14h6v6H4v-6ZM14 14h2v2h-2v-2ZM18 14h2M14 18h2v2M18 18v2h2",
+  logout: "M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 8l-4 4 4 4M6 12h10",
+  swap: "M7 4 4 7l3 3M4 7h13M17 20l3-3-3-3M20 17H7",
   wallet: "M4 7a2 2 0 0 1 2-2h11v4M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2ZM16 14.5h.01",
 } as const;
 
@@ -53,6 +55,18 @@ export function Mark({ size = 28, held = true }: { size?: number; held?: boolean
       <rect x="12" y="24" width="40" height="16" rx="8" fill="var(--ink-2)" />
       <rect className="lk-mark-bolt" x={held ? 26 : 12} y="26" width={held ? 26 : 22} height="12" rx="6" fill="var(--latch)" />
       <circle cx="19" cy="32" r="3" fill="var(--on-ink)" />
+    </svg>
+  );
+}
+
+/** A plain network mark for X Layer: a cross of two bars. Drawn here, not a copy of any brand logo.
+ *  The test network gets a dashed outline so it never looks like the real one. */
+export function ChainMark({ size = 18, test = false }: { size?: number; test?: boolean }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" className="lk-chainmark">
+      <rect x="1" y="1" width="22" height="22" rx="7" fill={test ? "none" : "var(--ink)"} stroke={test ? "var(--ink-3)" : "none"} strokeWidth="1.5" strokeDasharray={test ? "3 2.4" : undefined} />
+      <path d="M8 8l8 8" stroke={test ? "var(--ink-2)" : "var(--on-ink)"} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M16 8l-8 8" stroke={test ? "var(--ink-3)" : "var(--on-ink)"} strokeOpacity={test ? 1 : 0.55} strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
