@@ -25,10 +25,15 @@ We did not invent the problem. We read 1,172 Reddit threads closely (465 were re
 |---|---|
 | `contracts/` | The vault (`Latchkey.sol`, Solidity 0.8.24), tests (41, plus 3 that run against a copy of X Layer mainnet with `FORK=1`), and the deploy script. Public details of the demo vault are in `contracts/deployments/` |
 | `app/` | The website (Vite, React, TypeScript, viem). Static files, no server, holds no keys. Browser test in `app/e2e/` |
+| `agent/` | Agent mode: an MCP server that lets an AI agent run a vault with the owner key, and the prompt-injection demo |
 | `alerts/` | A small watcher that sends Telegram messages when the vault queues, cancels, freezes or changes something |
 | `docs/` | Pointer to the wiki |
 | `AGENTS.md`, `CLAUDE.md` | Rules for AI agents (same content) |
 | `CONTRIBUTING.md` | How the team works together |
+
+## Agent mode
+
+Prompt-injected agents are the new drained wallets. In agent mode an AI agent holds the owner key and a human holds the guardian key: the agent can pay saved addresses within the daily limit, and everything else waits for the human (look-alike addresses are held until the human releases them). `agent/` has an MCP server so Claude Desktop, Cursor or any MCP app can run a vault, and a demo where an email tricks the agent into sending the whole vault to a look-alike address, and nothing is lost. See [`agent/README.md`](agent/README.md).
 
 ## Optional TapeOut circuit rule
 
