@@ -178,5 +178,30 @@ code { font-size: .92em; }
 }
 a.lk-btn-primary:hover { color: var(--on-ink); }
 
+/* ---------- identicon, address tag, dollar values */
+.lk-idc { display: inline-block; flex: none; border-radius: 6px; vertical-align: middle; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent); }
+.lk-chip .lk-idc { border-radius: 50%; margin-left: -6px; }
+.lk-atag { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.lk-atag .lk-idc { border-radius: 50%; }
+a.lk-atag > svg:last-child { color: var(--ink-3); }
+a.lk-atag:hover .lk-mono { text-decoration: underline; text-decoration-color: var(--latch); text-underline-offset: 3px; }
+.lk-fiat { font: 500 var(--t-sm) var(--font-ui); color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lk-fiat-test { font-size: var(--t-xs); }
+.lk-stat-s .lk-fiat::before { content: " · "; }
+.lk-owns { display: inline-flex; align-items: center; gap: 6px; }
+.lk-owns .lk-idc { border-radius: 50%; }
+.lk-fiat-in { font: 500 var(--t-sm) var(--font-ui); color: var(--ink-3); margin-right: 8px; font-variant-numeric: tabular-nums; }
+
+/* ---------- transaction toasts: a title line, words, an explorer link */
+.lk-toast-2 { align-items: flex-start; }
+.lk-toast-2 > svg, .lk-toast-2 > .lk-toast-spin { margin-top: 2px; }
+.lk-toast-tx { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.lk-toast-t { font-weight: 700; font-size: var(--t-md); }
+.lk-toast-tx a { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; text-decoration-color: currentColor; }
+.lk-toast > span.lk-toast-spin { flex: 0 0 18px; width: 18px; height: 18px; color: var(--on-ink); opacity: .85; }
+.lk-toast-neutral svg { color: color-mix(in srgb, var(--on-ink) 75%, transparent); }
+/* motion off: the spinner stands still as a dotted ring instead of flickering */
+@media (prefers-reduced-motion: reduce) { .lk-spin { animation: none; border-style: dotted; border-right-color: currentColor; } }
+
 /* the box around an input already shows the focus ring, so the input inside must not draw a second one */
 .lk-input input:focus-visible, .lk-input input:focus { box-shadow: none; outline: none; border-radius: 0; }
