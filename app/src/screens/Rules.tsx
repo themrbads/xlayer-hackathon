@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Badge, Button, Card, Modal, AddressChip, Disclosure, Row, List, Banner, HoldRing, useToast } from "../ui/components";
+import { Badge, Button, Card, Modal, AddressChip, AddressLine, DetailsTable, Disclosure, NameTag, NetworkBadge, Row, List, Banner, HoldRing, useToast } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { Qr } from "../ui/Qr";
 import { useV } from "../ctx";
-import { describeConfig, rulesNow, wait, when } from "../words";
+import { amountText, describeConfig, NATIVE, rulesNow, wait, when } from "../words";
+import { MAINNET, tapeoutTx } from "../deployments";
 import { Verify } from "./Verify";
 import "./records.css";
 
@@ -20,6 +21,48 @@ function Can({ yes, no }: { yes: string[]; no: string[] }) {
       {yes.map((t) => <li key={t} className="y"><Icon name="check" size={15} /><span><b>Can:</b> {t}</span></li>)}
       {no.map((t) => <li key={t} className="n"><Icon name="x" size={15} /><span><b>Cannot:</b> {t}</span></li>)}
     </ul>
+  );
+}
+
+/** The vault's facts, explorer style: addresses in full with copy and OKLink links, the policy circuit, and the source check. */
+function VaultDetails() {
+  const { vault, view, account, explorer, chainId, meta } = useV();
+  const link = /^https:/.test(explorer) ? explorer : undefined;
+  const you = (a: string) => !!account && a.toLowerCase() === account.toLowerCase();
+  const same = (a?: string, b?: string) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
+  const p = view.policy;
+  const ours = chainId === 196 && same(p?.processor, MAINNET?.processor);
+  const circuit = ours ? [MAINNET?.standard, MAINNET?.strict].find((c) => c && String(c.id) === p?.circuit) : undefined;
+  const tx = p ? tapeoutTx(chainId, p.processor, p.circuit) : undefined;
+  const verified = chainId === 196 && same(vault, MAINNET?.vault);
+  const native = view.tokens[NATIVE];
+  const okb = meta(NATIVE) ?? { symbol: "OKB", decimals: 18 };
+  const rows = [
+    { k: "Vault", v: <AddressLine address={vault} explorer={link} /> },
+    { k: "Network", v: <><NetworkBadge chainId={chainId} /><span className="lk-sub lk-mono">chain {chainId}</span></> },
+    { k: "Owner", v: <AddressLine address={view.owner} explorer={link} you={you(view.owner)} tag={view.agent ? <Badge tone="guard">AI agent</Badge> : undefined} /> },
+    { k: "Guardian", v: <AddressLine address={view.guardian} explorer={link} you={you(view.guardian)} /> },
+    { k: "Policy processor", v: p ? <AddressLine address={p.processor} explorer={link} tag={ours ? <NameTag>NFT: Latchkey Policy</NameTag> : undefined} /> : <span className="lk-sub">None. The vault's own checks decide alone.</span> },
+    ...(p ? [{ k: "Circuit", v: <>
+      <span className="lk-mono">#{p.circuit}</span>
+      {circuit ? <span>{circuit.name} · <span className="lk-mono">{circuit.gates}</span> NAND</span> : <span className="lk-sub">TapeOut circuit</span>}
+      {tx && link && <a className="lk-dt-link" href={`${link}/tx/${tx}`} target="_blank" rel="noreferrer">Tape-out <Icon name="external" size={12} /></a>}
+    </> }] : []),
+    { k: "Wait", v: <span><b>{wait(view.delay)}</b> <span className="lk-sub">for new addresses and anything over the limit</span></span> },
+    { k: "Daily fast lane", v: native ? <span><span className="lk-mono">{amountText(native.cap, okb)}</span> <span className="lk-sub">a day · <span className="lk-mono">{amountText(native.remaining, okb)}</span> left today</span></span> : <span className="lk-sub">No fast lane for OKB</span> },
+    { k: "Source", v: verified
+      ? <><Badge tone="safe" icon="check">Exact match</Badge><a className="lk-dt-link" href={`https://repo.sourcify.dev/196/${vault}`} target="_blank" rel="noreferrer">Verified on Sourcify <Icon name="external" size={12} /></a></>
+      : <span className="lk-sub">Not checked by this app. Only our live vault is known to be verified.</span> },
+  ];
+  return (
+    <Card title="Vault details" aside={<NetworkBadge chainId={chainId} short />}>
+      <DetailsTable rows={rows} label="Vault details" />
+      <div style={{ marginTop: 12 }}>
+        <Disclosure title="What is the extra rule?">
+          An optional rule from a TapeOut circuit on X Layer can add one more limit to fast sends. It can only make the vault stricter, never looser. {p ? "This vault uses one; you can check its answers below." : "This vault does not use one."}
+        </Disclosure>
+      </div>
+    </Card>
   );
 }
 
@@ -79,6 +122,8 @@ export function Rules() {
         </Card>
       )}
 
+      <VaultDetails />
+
       <Card title="The two keys">
         <div className="lk-keys">
           <section className={"lk-key" + (you(view.owner) ? " mine" : "")} aria-label="Owner key">
@@ -105,18 +150,6 @@ export function Rules() {
           <Row icon="snow" tone="danger" title="Either key freezes. Both unfreeze." meta="While frozen nothing can move." />
           <Row icon="lock" tone="neutral" title="Raising a limit waits too" meta="So a thief with one key cannot loosen the rules first." />
         </List>
-      </Card>
-      <Card title="Details">
-        <List>
-          <Row icon="shield" title="Vault address" right={<AddressChip address={vault} explorer={explorer} />} />
-          <Row icon="info" title="Optional extra rule" meta={view.policy ? "In use. It is asked before every fast send." : "Not used by this vault."}
-            right={view.policy ? <AddressChip address={view.policy.processor} explorer={explorer} label={`circuit ${view.policy.circuit}`} /> : <Badge>Off</Badge>} />
-        </List>
-        <div style={{ marginTop: 12 }}>
-          <Disclosure title="What is an extra rule?">
-            An optional rule from a TapeOut circuit on X Layer can add one more limit to fast sends. It can only make the vault stricter, never looser. {view.policy ? "This vault uses one." : "Not used by this vault."}
-          </Disclosure>
-        </div>
       </Card>
       <Card title={view.policy ? "Check the extra rule yourself" : "The extra rule"} aside={view.policy ? <Badge tone="guard" icon="eye">TapeOut circuit</Badge> : undefined}>
         <Verify />
