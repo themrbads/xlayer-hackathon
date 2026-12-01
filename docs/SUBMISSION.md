@@ -15,9 +15,9 @@ Draft answers for every field of the X Layer TapeOut Accelerate submission form 
 | Live link | https://themrbads.github.io/xlayer-hackathon/ (home page), https://themrbads.github.io/xlayer-hackathon/app/ (the app) |
 | GitHub | https://github.com/themrbads/xlayer-hackathon |
 | Demo video | `TODO: link (YouTube unlisted or Google Drive, set to "anyone with the link")` |
-| TapeOut processor | "Latchkey Policy" on X Layer mainnet: `TODO: 0x... (contracts/deployments/xlayer.json, "processor")` |
-| Circuit IDs | Latchkey Standard: `TODO: #id` (24 NAND gates). Latchkey Strict: `TODO: #id` (16 NAND gates) |
-| Mainnet vault | `TODO: 0x... ("vault" in contracts/deployments/xlayer.json)`, chain 196 |
+| TapeOut processor | "Latchkey Policy" on X Layer mainnet: `0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a` |
+| Circuit IDs | Latchkey Standard: **#1** (24 NAND gates, the live vault's policy). Latchkey Strict: **#2** (16 NAND gates) |
+| Mainnet vault | `0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625`, chain 196 ([Sourcify exact match](https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625)) |
 | Test-network demo vault | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338`, X Layer test network (chain 1952), first version of the contract, throwaway keys |
 | Category | Application (security / wallets), with our own circuit design |
 
@@ -138,7 +138,7 @@ What we use, and how. This answers both "Ecosystem integration" and "Technical d
 - [E] **Our own circuits, compiled from plain rules.** `contracts/circuits/policy.js` writes the policy as sentences ("the fast lane closes if an AI agent pays an address for the first time") and compiles them to a NAND-only TAP-02 netlist. Latchkey Standard has 24 NAND gates, Latchkey Strict 16. Each takes 8 input bits and returns 1 bit.
 - [E] **Checked before publishing.** The script checks the compiled gates against the written rules on all 256 inputs, tapes out both circuits (0.0013 OKB each), reads back `circuitInfo` and `netlist` from the chain, and runs `eval` on the real processor for all 256 inputs before it deploys the vault.
 - [E] **Rehearsed.** On 1 Dec 2026 the whole script ran on a copy of X Layer mainnet: processor made, circuits published, all 256 inputs verified on the real processor, vault deployed. Cost about 0.11 BEM plus about 0.009 OKB.
-- `TODO` after the real deploy: processor address, circuit IDs, the three transaction links (processor, Standard, Strict) from `contracts/deployments/xlayer.json`.
+- [E] Deployed 1 Dec 2026 (`contracts/deployments/xlayer.json`): processor, both circuits checked on all 256 inputs on chain, vault verified on Sourcify. Cost about 0.0027 OKB and 0.11 BEM.
 
 ### The vault calls the circuit on every fast send (TapeOut contracts, on chain)
 
@@ -162,15 +162,15 @@ What we use, and how. This answers both "Ecosystem integration" and "Technical d
 
 | Field | Value |
 |---|---|
-| Processor contract address | `TODO: 0x...` (X Layer mainnet, chain 196) |
-| Circuit ID(s) | `TODO: Standard #...`, `TODO: Strict #...` |
-| Processor creation tx | `TODO: https://www.oklink.com/xlayer/tx/0x...` |
-| Tape-out txs | `TODO: Standard tx`, `TODO: Strict tx` |
-| Vault contract (mainnet) | `TODO: 0x...` deployed with Standard as its policy; `TODO: deploy tx` |
-| Vault source verified | `TODO: Sourcify link` |
+| Processor contract address | `0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a` (X Layer mainnet, chain 196) |
+| Circuit ID(s) | Standard **#1**, Strict **#2** |
+| Processor creation tx | https://www.oklink.com/xlayer/tx/0xb3fafb98d74690b51251494277b1460eeed564a0bc14edc2b5d3e110d9d477a1 |
+| Tape-out txs | Standard: https://www.oklink.com/xlayer/tx/0x6d4e252e9624c6daba0cd5d9571abd1eafeeacb6e5a1286e04d525fdbcbbf409 · Strict: https://www.oklink.com/xlayer/tx/0x65065c6b4f7a0b55f838a09dfe0ef241a4460034556617774444cf1fd2ae2789 |
+| Vault contract (mainnet) | `0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625` deployed with Standard as its policy; deploy tx https://www.oklink.com/xlayer/tx/0x0e91a9dc382890c417b476ca79db127255009deb381249cb000494e2086f45fb |
+| Vault source verified | https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625 (exact match, creation and runtime) |
 | Test-network demo vault | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338` (chain 1952), deploy tx `0xac94b804b060efb7fdfe0fad4cf941b965bb380c68759428eef88a3624004dc9` |
 | App link | https://themrbads.github.io/xlayer-hackathon/app/ |
-| Open the mainnet vault in the app | `TODO: https://themrbads.github.io/xlayer-hackathon/app/?v=<vault>&b=<fromBlock>&n=196` |
+| Open the mainnet vault in the app | https://themrbads.github.io/xlayer-hackathon/app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&b=77395897&n=196 |
 | TapeOut factory used | `0x1f09DAeFA827f02CBb40967cc91b259763760761` |
 | BEM token (fees) | `0x60e62Efa9405d6873C5deaBD4E6CC91c25363952` |
 | Contract language | Solidity 0.8.24, Hardhat |

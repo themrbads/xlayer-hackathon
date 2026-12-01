@@ -35,7 +35,7 @@
 <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/themrbads/xlayer-hackathon"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this like a bank freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends."}}, {"@type": "Question", "name": "Who holds the keys?", "acceptedAnswer": {"@type": "Answer", "text": "You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key."}}, {"@type": "Question", "name": "What happens if I lose the guardian key?", "acceptedAnswer": {"@type": "Answer", "text": "The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly."}}, {"@type": "Question", "name": "Is it safe to use today?", "acceptedAnswer": {"@type": "Answer", "text": "No. The contract is not audited and the demo runs on the X Layer test network with free test money. Do not put real savings in it."}}, {"@type": "Question", "name": "Which coins does it hold?", "acceptedAnswer": {"@type": "Answer", "text": "The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can."}}, {"@type": "Question", "name": "How does the guardian find out something is waiting?", "acceptedAnswer": {"@type": "Answer", "text": "A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel."}}, {"@type": "Question", "name": "What is the TapeOut circuit?", "acceptedAnswer": {"@type": "Answer", "text": "Before a fast send, the vault packs eight yes-or-no facts about it into one byte and asks a public circuit on TapeOut, on X Layer. The circuit says go now or wait. It can only make the vault stricter, never looser, and anyone can run it again on any input. Ours is rehearsed on a copy of X Layer mainnet and goes live there this week. TapeOut is not on the test network."}}, {"@type": "Question", "name": "What if I paste a look-alike address?", "acceptedAnswer": {"@type": "Answer", "text": "If the address shares its first 4 and last 4 characters with one you saved or paid before, but is not it, the vault holds the send. Only the guardian can release it, even after the wait ends. Either key can cancel it."}}, {"@type": "Question", "name": "Can an AI agent use it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, that is agent mode. The agent holds the owner key and a person holds the guardian key. The agent can pay saved addresses inside the daily limit. Anything new waits, every approval waits, and the person can cancel from their phone."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this like a bank freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends."}}, {"@type": "Question", "name": "Who holds the keys?", "acceptedAnswer": {"@type": "Answer", "text": "You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key."}}, {"@type": "Question", "name": "What happens if I lose the guardian key?", "acceptedAnswer": {"@type": "Answer", "text": "The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly."}}, {"@type": "Question", "name": "Is it safe to use today?", "acceptedAnswer": {"@type": "Answer", "text": "Not for savings. The contract is not audited. Our live vault on X Layer mainnet holds small amounts only, and you can practise on the X Layer test network with free test money."}}, {"@type": "Question", "name": "Which coins does it hold?", "acceptedAnswer": {"@type": "Answer", "text": "The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can."}}, {"@type": "Question", "name": "How does the guardian find out something is waiting?", "acceptedAnswer": {"@type": "Answer", "text": "A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel."}}, {"@type": "Question", "name": "What is the TapeOut circuit?", "acceptedAnswer": {"@type": "Answer", "text": "Before a fast send, the vault packs eight yes-or-no facts about it into one byte and asks a public circuit on TapeOut, on X Layer. The circuit says go now or wait. It can only make the vault stricter, never looser, and anyone can run it again on any input. Ours is rehearsed on a copy of X Layer mainnet and goes live there this week. TapeOut is not on the test network."}}, {"@type": "Question", "name": "What if I paste a look-alike address?", "acceptedAnswer": {"@type": "Answer", "text": "If the address shares its first 4 and last 4 characters with one you saved or paid before, but is not it, the vault holds the send. Only the guardian can release it, even after the wait ends. Either key can cancel it."}}, {"@type": "Question", "name": "Can an AI agent use it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, that is agent mode. The agent holds the owner key and a person holds the guardian key. The agent can pay saved addresses inside the daily limit. Anything new waits, every approval waits, and the person can cancel from their phone."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -138,7 +138,7 @@
       <h1 id="h-hero"><span class="ln"><span>Thieves are fast.</span></span> <span class="ln"><span>Make them <em>wait.</em></span></span></h1>
       <p class="lead">Money leaves fast only to people you chose, up to a daily limit. Everything else waits, and a second key can stop it.</p>
       <div class="cta-row">
-        <a class="btn btn-hot" id="hero-demo" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Try the demo vault</a>
+        <a class="btn btn-hot" id="hero-demo" href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196">See the live vault</a>
         <a class="btn btn-line" id="hero-create" href="./app/">Create your own vault</a>
       </div>
     </div>
@@ -297,7 +297,7 @@
           <input id="tr-amt" type="number" min="0" max="100000" step="any" value="120" inputmode="decimal">
         </label>
         <button class="btn btn-primary" type="submit">Send</button>
-        <p class="nt">A simulation of the rules, not the live vault. Demo settings: daily cap 500 USDT, wait 2 minutes. Nothing is sent. <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the live demo vault</a>.</p>
+        <p class="nt">A simulation of the rules, not the live vault. Demo settings: daily cap 500 USDT, wait 2 minutes. Nothing is sent. <a href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196">Open the live vault</a>.</p>
       </form>
       <div class="trace card">
         <ol id="tr-list">
@@ -516,14 +516,15 @@
           <span class="sum">62 passing (2s) · 3 more run on a copy of X Layer mainnet · <a href="https://github.com/themrbads/xlayer-hackathon/tree/765435e/contracts/test" target="_blank" rel="noopener noreferrer">open the tests ↗</a></span>
         </div>
         <div class="pf-card card" role="group" aria-labelledby="pf-card-h">
-          <div class="h"><b id="pf-card-h">Demo vault</b><span class="chip chip-hold">Test network · unaudited</span></div>
+          <div class="h"><b id="pf-card-h">Live vault</b><span class="chip chip-hold">X Layer mainnet · unaudited</span></div>
           <dl>
-            <dt>Address</dt><dd><span class="mono">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</span> <button class="pf-copy" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" aria-label="Copy the demo vault address">Copy</button></dd>
-            <dt>Chain</dt><dd>X Layer test network (1952)</dd>
+            <dt>Address</dt><dd><span class="mono">0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625</span> <button class="pf-copy" type="button" data-copy="0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" aria-label="Copy the live vault address">Copy</button></dd>
+            <dt>Chain</dt><dd>X Layer mainnet (196), with our TapeOut circuit #1 as its policy</dd>
+            <dt>Verified</dt><dd><a href="https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" target="_blank" rel="noopener noreferrer">Sourcify: exact match ↗</a> the code on chain is this repo&rsquo;s code</dd>
             <dt>Compiler</dt><dd>Solidity 0.8.24, EVM paris</dd>
             <dt>Source code</dt><dd><a href="https://github.com/themrbads/xlayer-hackathon/blob/210bc7429c9e1c61bcc5501027e171e0a8fee33a/contracts/contracts/Latchkey.sol" target="_blank" rel="noopener noreferrer">Latchkey.sol on GitHub ↗</a> at the tested commit</dd>
             <dt>Audit</dt><dd><span class="chip chip-stop">None</span> A paid expert review. Not done.</dd>
-            <dt>Tests</dt><dd>62 passing on today&rsquo;s code (v2), last run 1 Dec 2026. This demo vault runs the first version.</dd>
+            <dt>Tests</dt><dd>62 passing on today&rsquo;s code (v2), last run 1 Dec 2026. This vault runs that code.</dd>
           </dl>
         </div>
       </div>
@@ -545,8 +546,8 @@
       <p class="sec-lead">We say plainly which parts run today. Judges and users should not have to guess.</p>
     </div>
     <div class="stack">
-      <div class="chain card rv" id="chain" data-rpc="https://testrpc.xlayer.tech/terigon" data-vault="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" hidden>
-        <p class="hd"><i class="pulse" aria-hidden="true"></i><span id="ch-when">Reading the X Layer test network</span></p>
+      <div class="chain card rv" id="chain" data-rpc="https://rpc.xlayer.tech" data-vault="0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" hidden>
+        <p class="hd"><i class="pulse" aria-hidden="true"></i><span id="ch-when">Reading X Layer mainnet</span></p>
         <div class="nums">
           <div><small>latest block</small><b id="ch-block">–</b></div>
           <div><small>in the vault (OKB)</small><b id="ch-bal">–</b></div>
@@ -562,7 +563,7 @@
           <div class="grp">
             <h4>Live</h4>
             <ul class="rows">
-              <li class="r"><i class="dot" aria-hidden="true"></i><b>Demo vault</b><p>A real vault on the X Layer test network (chain 1952), with throwaway keys and free test money. It runs the first version of the contract.</p><span class="s">test network<time datetime="2026-11-30">30 Nov 2026</time></span></li>
+              <li class="r"><i class="dot" aria-hidden="true"></i><b>Live vault</b><p>On X Layer mainnet (chain 196), version 2 of the contract, our TapeOut circuit #1 as its policy, source verified on Sourcify. Unaudited, so it holds small amounts only.</p><span class="s">live<time datetime="2026-12-01">1 Dec 2026</time></span></li>
               <li class="r"><i class="dot" aria-hidden="true"></i><b>The app</b><p>Runs in your browser. Reads the vault from the chain and never holds a key.</p><span class="s">live<time datetime="2026-11-30">30 Nov 2026</time></span></li>
             </ul>
           </div>
@@ -595,7 +596,7 @@
             <div class="ln"><dt>Cost to set up</dt><dd>about 0.11 BEM + 0.009 OKB</dd></div>
           </dl>
           <p class="tot"><span>Live on mainnet</span><span data-live hidden>YES</span><span data-pending>THIS WEEK</span></p>
-          <p class="note">TapeOut is not on the X Layer test network, so the test-network demo vault does not use a circuit. <a href="#tapeout">How the circuit works</a>.</p>
+          <p class="note">TapeOut is not on the X Layer test network, so practice vaults there do not use a circuit. The live vault on mainnet does. <a href="#tapeout">How the circuit works</a>.</p>
         </aside>
       </div>
 
@@ -604,6 +605,7 @@
         <ol class="clog">
           <li><time datetime="2026-12-01">1 Dec 2026</time><div><b>Contract v2</b><p>Look-alike sends held for the guardian, agent mode, our own TapeOut policy circuits, and vaults that load fast however old they are.</p></div></li>
           <li><time datetime="2026-11-30">30 Nov 2026</time><div><b>Landing page and app screens redesigned</b><p>New hero, new app look, a design system page.</p></div></li>
+          <li><time datetime="2026-12-01">1 Dec 2026</time><div><b>Live on X Layer mainnet</b><p>Our own TapeOut processor, the Standard and Strict policy circuits (each checked on all 256 inputs on chain), and a version 2 vault that uses Standard. Source verified on Sourcify.</p></div></li>
           <li><time datetime="2026-11-30">30 Nov 2026</time><div><b>Demo vault deployed on the test network</b><p>Plus an optional TapeOut circuit rule, tested on a mainnet copy.</p></div></li>
           <li><time datetime="2026-11-29">29 Nov 2026</time><div><b>Alert service and web app added</b><p>Telegram alerts, create a vault, send, approvals, look-alike check, freeze.</p></div></li>
           <li><time datetime="2026-11-29">29 Nov 2026</time><div><b>Vault contract written, with tests</b><p>The first 34 tests. The suite is now 62.</p></div></li>
@@ -611,7 +613,7 @@
       </section>
 
       <p class="built rv"><small>Built with</small>
-        <a href="https://www.oklink.com/xlayer-test/address/0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">X Layer</a>
+        <a href="https://www.oklink.com/xlayer/address/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625">X Layer</a>
         <a href="#tapeout">TapeOut circuits</a>
         <a href="https://core.telegram.org/bots">Telegram bot</a>
         <a href="https://hardhat.org">Hardhat</a>
@@ -660,14 +662,14 @@
         <li><strong>It holds the native coin and standard tokens only.</strong> No NFTs.</li>
         <li><strong>It protects only the money inside the vault.</strong> Funds left in your normal wallet are not covered.</li>
         <li><strong>If a thief gets both keys, it cannot help.</strong> The same goes for an agent and a guardian that are both tricked.</li>
-        <li><strong>The demo uses test money on a test network.</strong> Anything on mainnet: small amounts only.</li>
+        <li><strong>Unaudited.</strong> The live vault on mainnet holds small amounts only; practice vaults use free test money.</li>
       </ul>
       </div>
     <div class="faq">
 <details><summary>Is this like a bank freeze?</summary><p>Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends.</p></details>
 <details><summary>Who holds the keys?</summary><p>You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key.</p></details>
 <details><summary>What happens if I lose the guardian key?</summary><p>The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly.</p></details>
-<details><summary>Is it safe to use today?</summary><p>No. The contract is not audited and the demo runs on the X Layer test network with free test money. Do not put real savings in it.</p></details>
+<details><summary>Is it safe to use today?</summary><p>Not for savings. The contract is not audited. Our live vault on X Layer mainnet holds small amounts only, and you can practise on the X Layer test network with free test money.</p></details>
 <details><summary>Which coins does it hold?</summary><p>The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can.</p></details>
 <details><summary>How does the guardian find out something is waiting?</summary><p>A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel.</p></details>
 <details><summary>What is the TapeOut circuit?</summary><p>Before a fast send, the vault packs eight yes-or-no facts about it into one byte and asks a public circuit on TapeOut, on X Layer. The circuit says go now or wait. It can only make the vault stricter, never looser, and anyone can run it again on any input. Ours is rehearsed on a copy of X Layer mainnet and goes live there this week. TapeOut is not on the test network.</p></details>
@@ -684,24 +686,24 @@
     <div class="head">
       <p class="eyebrow">Try it</p>
       <h2 id="h-final">See the wait <span class="dim">for yourself.</span></h2>
-      <p class="sec-lead">About three minutes. The demo vault&rsquo;s keys are throwaway, so there you can look but not act. Steps 2 and 4 need your own practice vault on the test network, made with free test money.</p>
+      <p class="sec-lead">About three minutes. Our live vault is on X Layer mainnet: you can look, but only its two keys can act. Steps 2 and 4 use your own practice vault on the test network, made with free test money.</p>
     </div>
     <div class="try-end">
       <div class="tryit rv">
-        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=people"><span class="k">01</span><b>Look at the saved addresses</b><span class="s">See who is on the fast lane. In the demo vault.</span></a>
+        <a href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196&amp;tab=people"><span class="k">01</span><b>Look at the saved addresses</b><span class="s">See who is on the fast lane. In the live vault.</span></a>
         <a href="./app/?n=1952"><span class="k">02</span><b>Send to a new address</b><span class="s">Make a practice vault, send, and watch it wait 2 minutes.</span></a>
-        <a href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952&amp;tab=send"><span class="k">03</span><b>Paste a look-alike</b><span class="s">Copy a saved address, change the middle, paste it. See the warning. In the demo vault.</span></a>
+        <a href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196&amp;tab=send"><span class="k">03</span><b>Paste a look-alike</b><span class="s">Copy a saved address, change the middle, paste it. See the warning. In the demo vault.</span></a>
         <a href="./app/?n=1952"><span class="k">04</span><b>Cancel it as the guardian</b><span class="s">In your own vault, with the guardian wallet. The money stays.</span></a>
       </div>
       <div class="demo-bar card rv">
         <div>
-          <p class="k">Demo vault on the X Layer test network (chain 1952)</p>
-          <p class="addr mono" id="demo-addr">0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338</p>
-          <p class="fine">Throwaway keys and free test money. Open it, look around, then make your own.</p>
+          <p class="k">Live vault on X Layer mainnet (chain 196)</p>
+          <p class="addr mono" id="demo-addr">0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625</p>
+          <p class="fine">Unaudited, small amounts, policy checked by our TapeOut circuit. Open it, look around, then make a practice vault of your own.</p>
         </div>
         <div class="cta-row">
-          <a class="btn btn-primary" href="./app/?v=0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338&amp;b=47564093&amp;n=1952">Open the demo vault</a>
-          <button class="btn btn-ghost" type="button" data-copy="0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338">Copy address</button>
+          <a class="btn btn-primary" href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196">Open the live vault</a>
+          <button class="btn btn-ghost" type="button" data-copy="0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625">Copy address</button>
         </div>
       </div>
       <p class="trust"><strong>Test network.</strong> <strong>Unaudited.</strong> <a href="https://github.com/themrbads/xlayer-hackathon">Open source</a>.</p>

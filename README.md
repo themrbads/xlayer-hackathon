@@ -7,6 +7,7 @@ A vault on X Layer for people who hold their own crypto, and for the AI agents t
 | Problem area | Wallet drains, bad approvals and look-alike (poisoned) addresses |
 | Status | **Contract v2, working demo.** Not audited. Small amounts only. |
 | Live | https://themrbads.github.io/xlayer-hackathon/ (home page), `/app/` (the app), `/design/` (design system) |
+| Live vault (mainnet) | `0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625` on X Layer mainnet (chain 196), policy = our TapeOut circuit #1 on processor `0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a`. [Open in the app](https://themrbads.github.io/xlayer-hackathon/app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&b=77395897&n=196) · [Sourcify exact match](https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625). Unaudited, small amounts only |
 | Demo vault (test network) | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338` on X Layer testnet (chain 1952), first version of the contract, throwaway keys and free test OKB |
 | TapeOut on mainnet | Our processor "Latchkey Policy" with two circuits, Standard and Strict. Deploy script rehearsed on a mainnet copy; going live on X Layer mainnet this week. Addresses will be in `contracts/deployments/xlayer.json` |
 | Submission draft | [docs/SUBMISSION.md](docs/SUBMISSION.md) and the video script [docs/DEMO-VIDEO.md](docs/DEMO-VIDEO.md) |

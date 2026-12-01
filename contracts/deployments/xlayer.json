@@ -1,0 +1,26 @@
+{
+  "processor": "0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a",
+  "processorTx": "0xb3fafb98d74690b51251494277b1460eeed564a0bc14edc2b5d3e110d9d477a1",
+  "standard": {
+    "id": 1,
+    "name": "Latchkey Standard",
+    "gates": 24,
+    "tx": "0x6d4e252e9624c6daba0cd5d9571abd1eafeeacb6e5a1286e04d525fdbcbbf409"
+  },
+  "strict": {
+    "id": 2,
+    "name": "Latchkey Strict",
+    "gates": 16,
+    "tx": "0x65065c6b4f7a0b55f838a09dfe0ef241a4460034556617774444cf1fd2ae2789"
+  },
+  "chainId": 196,
+  "vault": "0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625",
+  "fromBlock": 77395897,
+  "deployTx": "0x0e91a9dc382890c417b476ca79db127255009deb381249cb000494e2086f45fb",
+  "owner": "0xA4A89E3b7b0F8087a3Cf595c1f355E0e9B2f2525",
+  "deployer": "0xf56Efe898915dE4C6c3d10E8607D5aE084F23E10",
+  "guardian": "0x07874474530C66FeF11CBD58bd094aae72030A9a",
+  "delaySeconds": 300,
+  "dailyCapOKB": "0.01",
+  "note": "Unaudited. Small amounts only."
+}
