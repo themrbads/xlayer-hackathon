@@ -1,3 +1,4 @@
+import { toHexAddress } from "../lookalike";
 // The screen before a vault is open: say what this is, ask who you are, then either connect and set
 // up a vault (three steps) or open one you were given. Styles live in create.css.
 import { useState } from "react";
@@ -85,7 +86,7 @@ export function Create({ chainId, account, connect, client, onOpen }: Props) {
               ? <p className="lk-cr-expect"><b>What to expect.</b> You get one key. It can cancel a send that is waiting and freeze the vault. It cannot send money out. Paste the link or the vault address the owner sent you, then connect the wallet you gave them.</p>
               : <p className="lk-cr-expect">Paste the link you saved, or the vault address. Then connect the wallet you used to make it.</p>}
             <Field label="Paste a vault link or address" hint={who === "guard" ? "A guardian opens the link they were sent." : undefined}
-              children={(id) => <TextInput id={id} mono value={open} onChange={(e) => setOpen(e.target.value)} placeholder="https://… or 0x…" />} />
+              children={(id) => <TextInput id={id} mono value={open} onChange={(e) => setOpen(toHexAddress(e.target.value))} placeholder="https://… or 0x…" />} />
             <div className="lk-actions">
               <Button size="lg" icon="arrow" loading={busy} disabled={!open.trim()} onClick={openExisting}>Open it</Button>
             </div>
@@ -150,7 +151,7 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
 
   const gValid = viemIsAddress(guardian);
   const gOk = gValid && getAddress(guardian) !== account;
-  const recips = first.split(/[\s,]+/).filter(Boolean);
+  const recips = first.split(/[\s,]+/).filter(Boolean).map(toHexAddress);
   const recipsOk = recips.every((r) => viemIsAddress(r));
   const capOk = Number(cap) > 0;
 
@@ -170,7 +171,7 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
   }
 
   const doPaste = async () => { try { changeGuardian((await navigator.clipboard.readText()).trim()); } catch { /* clipboard blocked */ } };
-  const changeGuardian = (v: string) => { setGuardian(v); setChecked(false); };
+  const changeGuardian = (v: string) => { setGuardian(toHexAddress(v)); setChecked(false); };
   const waitWords = wait(minutes * 60);
 
   return (

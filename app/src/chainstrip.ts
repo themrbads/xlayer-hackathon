@@ -1,5 +1,5 @@
-// The "read from the chain" strip in the Built on X Layer section. It asks the public test-network
-// RPC about the demo vault and fills the strip in. If any read fails the strip stays hidden, so the
+// The "read from the chain" strip in the Built on X Layer section. It asks the public X Layer
+// RPC about the live vault and fills the strip in. If any read fails the strip stays hidden, so the
 // page never shows a made-up number. Plain fetch on purpose: the landing page does not load viem.
 const strip = document.getElementById("chain");
 
@@ -33,8 +33,8 @@ async function run(rpc: string, vault: string) {
   await Promise.all(ids.map(async (n) => {
     const raw = (await view(GET_ACTION + word(n))).slice(2);
     const w = (i: number) => BigInt("0x" + raw.slice(i * 64, i * 64 + 64));
-    // word 0 is the offset of the struct; then kind, done, cancelled, eta
-    if (w(2) === 0n && w(3) === 0n && now <= Number(w(4)) + GRACE) waiting++;
+    // word 0 is the offset of the struct; then kind, done, cancelled, held, eta (version 2 of the contract)
+    if (w(2) === 0n && w(3) === 0n && now <= Number(w(5)) + GRACE) waiting++;
   }));
   return { block: BigInt(head.number), wei: BigInt(bal), waiting, queued, frozen: BigInt(frozen) !== 0n, delay: Number(BigInt(delay)) };
 }
@@ -55,7 +55,7 @@ if (strip?.dataset.rpc && strip.dataset.vault) {
       put("ch-wait", String(r.waiting));
       put("ch-queued", String(r.queued));
       put("ch-state", `${r.frozen ? "Frozen" : "Not frozen"}. Waiting time ${span(r.delay)}.`);
-      put("ch-when", `Read from the X Layer test network at ${stamp()}`);
+      put("ch-when", `Read from X Layer mainnet at ${stamp()}`);
       strip.classList.remove("stale");
       shown = true;
       strip.hidden = false;

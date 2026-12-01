@@ -9,7 +9,8 @@
 // Rehearse on a copy of mainnet first (no real money moves; a BEM holder is borrowed on the copy only):
 //   FORK=1 REHEARSE=1 npx hardhat run scripts/mainnet.js
 // Then for real (the deploy key comes from the environment, never from a file in the repo):
-//   CONFIRM_MAINNET=yes OWNER=0x... GUARDIAN=0x... node --env-file=.env.mainnet.local node_modules/.bin/hardhat run scripts/mainnet.js --network xlayer
+//   CONFIRM_MAINNET=yes OWNER=0x... GUARDIAN=0x... node --env-file=.env.mainnet.local node_modules/hardhat/internal/cli/bootstrap.js run scripts/mainnet.js --network xlayer
+//   (run it from contracts/; with pnpm, node_modules/.bin/hardhat is a shell script that node cannot run)
 // OWNER is the wallet you use in the app (for example your OKX Wallet extension). GUARDIAN is the phone wallet.
 // The deploy key only pays for the deploy and keeps the processor and circuit NFTs; it gets no power over the vault.
 const fs = require("fs");

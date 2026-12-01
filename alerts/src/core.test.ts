@@ -42,7 +42,8 @@ suite("alerts", () => {
     expect(sent[0].text).toContain("ACTION WAITING");
     expect(sent[0].text).toContain("Send 1 OKB to " + B);
     expect(sent[0].text).toContain("2 minutes");
-    expect(sent[0].text).toContain("https://app.example/");
+    expect(sent[0].text).toContain("https://app.example/?v=" + VAULT + "&n=1952&tab=home");
+    expect(sent[0].reply_markup.inline_keyboard[0][0]).toEqual({ text: "Open and stop it", url: "https://app.example/?v=" + VAULT + "&n=1952&tab=home" });
     expect(sent.map((s) => s.chat_id)).toEqual(["1", "2"]);
   });
   it("warns about a new saved address that has to wait, and ignores the ones saved at creation", async () => {

@@ -1,3 +1,4 @@
+import { toHexAddress } from "../lookalike";
 // The Latchkey component library. Every screen is built from these, so spacing, colour,
 // states and wording stay the same everywhere. See /design/ for the living sheet.
 import {
@@ -61,10 +62,10 @@ export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLIn
 export function AddressInput({ value, onChange, invalid, id, placeholder = "0x…", paste = true }: {
   value: string; onChange: (v: string) => void; invalid?: boolean; id?: string; placeholder?: string; paste?: boolean;
 }) {
-  const doPaste = async () => { try { onChange((await navigator.clipboard.readText()).trim()); } catch { /* clipboard blocked */ } };
+  const doPaste = async () => { try { onChange(toHexAddress(await navigator.clipboard.readText())); } catch { /* clipboard blocked */ } };
   return (
     <div className="lk-addr-input">
-      <TextInput id={id} mono invalid={invalid} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value.trim())}
+      <TextInput id={id} mono invalid={invalid} value={value} placeholder={placeholder} onChange={(e) => onChange(toHexAddress(e.target.value))}
         suffix={paste && !value ? <button type="button" className="lk-link" onClick={doPaste}>Paste</button> : undefined} />
       {/^0x[0-9a-fA-F]{40}$/.test(value) && (
         <div className="lk-chunks" aria-label="Address in groups of four">
