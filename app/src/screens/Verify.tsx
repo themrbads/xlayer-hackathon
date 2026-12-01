@@ -7,7 +7,7 @@ import { Badge, Banner, Button, Skeleton } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { useV } from "../ctx";
 import { vaultAbi } from "../vault";
-import { chainEval, depths, evaluate, FACTS, firedRules, INPUTS, knownPreset, readCircuit, type Circuit, type Gate } from "../circuit";
+import { chainEval, compareAnswers, depths, evaluate, FACTS, firedRules, INPUTS, knownPreset, readCircuit, type ChainAnswer, type Circuit, type Gate } from "../circuit";
 import { tapeoutTx } from "../deployments";
 import "./verify.css";
 
@@ -21,7 +21,8 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
   const [load, setLoad] = useState<Load>(null);
   const [bits, setBits] = useState<number | null>(send ? null : 0);
   const [factsError, setFactsError] = useState<string | null>(null);
-  const [chain, setChain] = useState<number | "error" | null>(null);
+  // tagged with the byte it answers, so an answer to an earlier byte is never shown as the answer to this one
+  const [chainAns, setChainAns] = useState<ChainAnswer>(null);
 
   // the circuit itself, and the fingerprint the vault saved when the policy was chosen
   useEffect(() => {
@@ -52,8 +53,9 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
   useEffect(() => {
     if (!policy || bits === null) return;
     let live = true;
-    setChain(null);
-    chainEval(client, policy.processor as Address, BigInt(policy.circuit), bits).then((o) => live && setChain(o), () => live && setChain("error"));
+    const input = bits;
+    chainEval(client, policy.processor as Address, BigInt(policy.circuit), input)
+      .then((out) => live && setChainAns({ input, out }), () => live && setChainAns({ input, out: "error" }));
     return () => { live = false; };
   }, [client, policy?.processor, policy?.circuit, bits]);
 
@@ -65,7 +67,7 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
   const preset = circuit ? knownPreset(circuit.netlist) : undefined;
   const fired = preset && bits !== null ? firedRules(preset, bits) : [];
   const sameCircuit = circuit && load && "circuit" in load && load.vaultHash ? load.vaultHash.toLowerCase() === circuit.hash.toLowerCase() : undefined;
-  const match = browser !== null && typeof chain === "number" ? browser === chain : null;
+  const { chain, match } = compareAnswers(browser, chainAns, bits);
   const tx = tapeoutTx(chainId, policy.processor, policy.circuit);
   const linkable = !explorer.startsWith("http://127.");
   const toggle = (i: number) => !send && setBits((b) => (b ?? 0) ^ (1 << i));
@@ -111,10 +113,10 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
             </div>
             <div className="lk-vf-v" data-testid="verify-chain" data-verdict={typeof chain === "number" ? chain : ""}>
               <span className="lk-vf-who"><Icon name="link" size={14} /> The chain's answer</span>
-              {chain === null ? <Skeleton h={22} w={120} /> : chain === "error" ? <span className="lk-sub">The processor did not answer.</span> : <Answer v={chain} />}
+              {chain === "asking" ? <span className="lk-vf-asking" data-testid="verify-asking"><span className="lk-spin" aria-hidden /> Asking the chain…</span> : chain === "error" ? <span className="lk-sub">The processor did not answer.</span> : <Answer v={chain} />}
             </div>
             <div className="lk-vf-match" data-testid="verify-match" data-match={match === null ? "" : String(match)}>
-              {match === null ? <span className="lk-sub">Comparing…</span>
+              {match === null ? <span className="lk-sub">{chain === "error" ? "Cannot compare" : "Comparing…"}</span>
                 : match ? <Badge tone="safe" icon="check">They match</Badge>
                 : <Badge tone="danger" icon="warn">They do not match</Badge>}
             </div>

@@ -142,6 +142,17 @@ export async function chainEval(client: PublicClient, processor: Address, id: bi
   return out.length > 2 ? parseInt(out.slice(2, 4), 16) & 1 : 0;
 }
 
+/** The chain's answer, tagged with the input byte it was asked about. */
+export type ChainAnswer = { input: number; out: number | "error" } | null;
+
+/** What to show next to the browser's answer. The chain side counts only when it answered the byte on screen now:
+ *  after a fact is switched, the chain's previous answer belongs to the old byte and must not be compared. */
+export function compareAnswers(browser: number | null, chain: ChainAnswer, input: number | null): { chain: number | "error" | "asking"; match: boolean | null } {
+  if (input === null || !chain || chain.input !== input) return { chain: "asking", match: null };
+  if (chain.out === "error") return { chain: "error", match: null };
+  return { chain: chain.out, match: browser === null ? null : browser === chain.out };
+}
+
 /** Depth of each gate (inputs are depth 0), for laying the diagram out left to right. */
 export function depths(gates: Gate[], nIn: number): number[] {
   const d = new Array(2 + nIn).fill(0);
