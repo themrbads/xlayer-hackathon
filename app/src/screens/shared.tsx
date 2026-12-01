@@ -1,3 +1,4 @@
+import { toHexAddress } from "../lookalike";
 import { useEffect, useMemo, useState } from "react";
 import { parseUnits, isAddress as viemIsAddress } from "viem";
 import type { ReactNode } from "react";
@@ -130,7 +131,7 @@ export function TokenPick({ id, value, setValue, custom, setCustom }: { id?: str
         {Object.entries(view.tokens).map(([t, i]) => <option key={t} value={t}>{i.symbol}{t !== NATIVE ? " " + short(t) : ""}</option>)}
         <option value="custom">Another token…</option>
       </Select>
-      {value === "custom" && <div style={{ marginTop: 8 }}><TextInput mono placeholder="token address 0x…" value={custom} onChange={(e) => setCustom(e.target.value.trim())} /></div>}
+      {value === "custom" && <div style={{ marginTop: 8 }}><TextInput mono placeholder="token address 0x…" value={custom} onChange={(e) => setCustom(toHexAddress(e.target.value))} /></div>}
     </>
   );
 }

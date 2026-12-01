@@ -57,7 +57,7 @@ export async function describe(
   cache: Map<string, { symbol: string; decimals: number }>,
 ): Promise<string | null> {
   const a = ev.args;
-  const link = `\nOpen: ${cfg.appUrl}`;
+  const link = `\nOpen: ${vaultLink(cfg)}`;
   switch (ev.eventName) {
     case "Queued": {
       const wait = span(Math.max(0, Number(a.eta) - blockTime));
@@ -90,12 +90,26 @@ export async function describe(
   }
 }
 
-export async function sendTelegram(cfg: Config, text: string) {
+/** A link that opens this vault in the app, on the overview, where the guardian sees "Was it you?" and Stop. */
+export function vaultLink(cfg: Config) {
+  const base = cfg.appUrl.replace(/\/?$/, "/");
+  return `${base}?v=${cfg.vault}&n=${cfg.chainId}&tab=home`;
+}
+
+/** A one-tap button under alerts that need a decision. */
+export function actionButton(cfg: Config, ev: { eventName: string; args: any }): { text: string; url: string } | undefined {
+  if (ev.eventName === "Queued" || ev.eventName === "LookalikeHeld") return { text: "Open and stop it", url: vaultLink(cfg) };
+  if (ev.eventName === "RecipientAdded" || ev.eventName === "LookalikeSaved") return { text: "Open and remove it", url: vaultLink(cfg) };
+  return undefined;
+}
+
+export async function sendTelegram(cfg: Config, text: string, button?: { text: string; url: string }) {
   const f = cfg.fetchImpl ?? fetch;
   for (const chat_id of cfg.chatIds) {
     const r = await f(`https://api.telegram.org/bot${cfg.botToken}/sendMessage`, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ chat_id, text, disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id, text, disable_web_page_preview: true,
+        ...(button ? { reply_markup: { inline_keyboard: [[{ text: button.text, url: button.url }]] } } : {}) }),
     });
     if (!r.ok) throw new Error(`Telegram refused the message (${r.status})`);
   }
@@ -140,7 +154,7 @@ export async function poll(cfg: Config, lastBlock: number): Promise<{ lastBlock:
       try { ev = decodeEventLog({ abi: vaultAbi, data: log.data, topics: log.topics }); } catch { continue; }
       const block = await rpc(cfg, "eth_getBlockByNumber", [log.blockNumber, false]);
       const text = await describe(cfg, ev as any, Number(BigInt(block.timestamp)), cache);
-      if (text) { await sendTelegram(cfg, `Latchkey ${short(cfg.vault)}\n` + text); sent++; }
+      if (text) { await sendTelegram(cfg, `Latchkey ${short(cfg.vault)}\n` + text, actionButton(cfg, ev as any)); sent++; }
     }
   }
   return { lastBlock: latest, sent };

@@ -13,6 +13,12 @@ const hex = (a: string) => a.toLowerCase().replace(/^0x/, "");
 
 export const isAddress = (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a.trim());
 
+/** OKX Wallet shows X Layer addresses as "XKO" + the same 40 characters. Turn that (and stray spaces) into the 0x form. */
+export const toHexAddress = (a: string) => {
+  const t = a.trim();
+  return /^xko[0-9a-f]{40}$/i.test(t) ? "0x" + t.slice(3) : t;
+};
+
 export function sharedEnds(a: string, b: string): { start: number; end: number } {
   const x = hex(a), y = hex(b);
   let start = 0;

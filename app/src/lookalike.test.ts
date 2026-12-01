@@ -39,3 +39,13 @@ describe("look-alike check", () => {
     expect(chunks(real)[0]).toBe("3c44");
   });
 });
+
+import { toHexAddress } from "./lookalike";
+describe("XKO addresses from OKX Wallet", () => {
+  it("turns XKO + 40 characters into the 0x form and leaves everything else alone", () => {
+    expect(toHexAddress(" XKOa4a89e3b7b0f8087a3cf595c1f355e0e9b2f2525 ")).toBe("0xa4a89e3b7b0f8087a3cf595c1f355e0e9b2f2525");
+    expect(toHexAddress("xkoA4A89E3b7b0F8087a3Cf595c1f355E0e9B2f2525")).toBe("0xA4A89E3b7b0F8087a3Cf595c1f355E0e9B2f2525");
+    expect(toHexAddress("0xa4a89e3b7b0f8087a3cf595c1f355e0e9b2f2525")).toBe("0xa4a89e3b7b0f8087a3cf595c1f355e0e9b2f2525");
+    expect(toHexAddress("XKO1234")).toBe("XKO1234");
+  });
+});
