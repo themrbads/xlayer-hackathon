@@ -1,0 +1,78 @@
+/* "Verify this decision" and the address X-ray. Tokens only, so light and dark both work. */
+.lk-vf { display: grid; gap: 14px; min-width: 0; }
+.lk-vf-lead { color: var(--ink-2); font-size: var(--t-sm); line-height: 1.55; }
+.lk-vf-lead b { color: var(--ink); }
+.lk-vf-h { font: 600 var(--t-sm) var(--font-ui); color: var(--ink); margin: 0 0 8px; letter-spacing: 0; }
+.lk-vf-wrap { display: grid; gap: 12px; justify-items: start; }
+.lk-vf-wrap > .lk-vf { justify-self: stretch; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+
+/* facts: one row each, a dot that is lit when the fact is true */
+.lk-vf-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (max-width: 340px) { .lk-vf-facts { grid-template-columns: minmax(0, 1fr); } }
+.lk-vf-fact { all: unset; box-sizing: border-box; width: 100%; height: 100%; display: flex; align-items: center; gap: 8px; padding: 8px 9px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); font-size: var(--t-xs); line-height: 1.35; color: var(--ink-2); min-height: 44px; }
+button.lk-vf-fact { cursor: pointer; transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease); }
+button.lk-vf-fact:hover { border-color: var(--line-strong); }
+button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
+.lk-vf-ft { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.lk-vf-ft b { color: var(--ink); font-size: var(--t-sm); }
+.lk-vf-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); }
+.lk-vf-yn { flex: none; font: 700 11px var(--font-mono); text-transform: uppercase; color: var(--ink-3); }
+.lk-vf-facts .on .lk-vf-fact { background: var(--latch-bg); border-color: var(--latch-line); }
+.lk-vf-facts .on .lk-vf-dot { background: var(--latch); border-color: var(--latch); }
+.lk-vf-facts .on .lk-vf-yn { color: var(--latch-ink); }
+
+/* the two answers side by side, and whether they match */
+.lk-vf-verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: stretch; }
+.lk-vf-v { display: grid; gap: 6px; align-content: start; padding: 12px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); min-width: 0; }
+.lk-vf-who { display: flex; gap: 5px; align-items: center; font: 600 11px var(--font-ui); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+.lk-vf-ans { display: flex; gap: 6px; align-items: center; font: 700 var(--t-md) var(--font-display); }
+.lk-vf-ans.ok { color: var(--safe-ink); }
+.lk-vf-ans.hold { color: var(--latch-ink); }
+.lk-vf-match { grid-column: 1 / -1; }
+@media (max-width: 340px) { .lk-vf-verdicts { grid-template-columns: minmax(0, 1fr); } }
+.lk-vf-why, .lk-vf-final { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
+.lk-vf-why b, .lk-vf-final b { color: var(--ink); }
+
+/* the diagram */
+.lk-vf-fig { margin: 0; display: grid; gap: 6px; padding: 10px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); }
+.lk-vf-fig svg { width: 100%; max-width: 560px; height: auto; max-height: 300px; display: block; margin: 0 auto; }
+.lk-vf-w { fill: none; stroke: var(--line-strong); stroke-width: 1.2; transition: stroke var(--t-med) var(--ease); }
+.lk-vf-w.on { stroke: var(--guard); stroke-width: 1.6; }
+.lk-vf-g { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.4; transition: fill var(--t-med) var(--ease), stroke var(--t-med) var(--ease); }
+.lk-vf-g.on { fill: var(--guard); stroke: var(--guard); }
+.lk-vf-in { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.6; }
+.lk-vf-in.on { fill: var(--latch); stroke: var(--latch); }
+.lk-vf-t { font: 600 12px var(--font-ui); fill: var(--ink-3); }
+.lk-vf-t.on { fill: var(--latch-ink); }
+.lk-vf-out.ok { fill: var(--safe); }
+.lk-vf-out.hold { fill: var(--latch); }
+.lk-vf-ot { font: 700 11px var(--font-mono); fill: #fff; }
+
+/* the written rules */
+.lk-vf-rules { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.lk-vf-rules li { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
+.lk-vf-rules li svg { flex: none; margin-top: 2px; color: var(--ink-3); }
+.lk-vf-rules li.hit { color: var(--ink); }
+.lk-vf-rules li.hit svg { color: var(--latch); }
+.lk-vf-meta { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--line); display: grid; gap: 4px; font-size: var(--t-xs); color: var(--ink-3); overflow-wrap: anywhere; }
+.lk-vf-meta .bad { color: var(--danger-ink); font-weight: 600; }
+.lk-vf-meta a { display: inline-flex; gap: 3px; align-items: center; }
+
+/* ---- the address X-ray */
+.lk-xr { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+.lk-xr-head { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.lk-xr-head h4 { font: 600 var(--t-sm) var(--font-ui); letter-spacing: 0; color: var(--ink); display: flex; gap: 6px; align-items: center; }
+.lk-xr-verdict { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-sm); line-height: 1.45; color: var(--ink); font-weight: 600; }
+.lk-xr-verdict svg { flex: none; margin-top: 1px; }
+.lk-xr-verdict.safe svg { color: var(--safe); }
+.lk-xr-verdict.wait svg { color: var(--latch); }
+.lk-xr-verdict.danger { color: var(--danger-ink); }
+.lk-xr-verdict.danger svg { color: var(--danger); }
+.lk-xr-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+@media (max-width: 560px) { .lk-xr-facts { grid-template-columns: minmax(0, 1fr); } }
+.lk-xr-facts li { display: flex; gap: 7px; align-items: flex-start; font-size: var(--t-xs); line-height: 1.45; color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.lk-xr-facts li i { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--line-strong); }
+.lk-xr-facts li.good i { background: var(--safe); }
+.lk-xr-facts li.warn i { background: var(--latch); }
+.lk-xr-facts li.bad i { background: var(--danger); }
+.lk-xr-facts li.bad { color: var(--danger-ink); font-weight: 600; }

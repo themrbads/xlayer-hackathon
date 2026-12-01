@@ -9,6 +9,7 @@ import { NATIVE, short, wait } from "../words";
 import { Banner, Button, Card, Disclosure, Field, GroupedAddress, Segmented, TextInput, AddressInput, AmountInput, List, Row, Badge, Toggle } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { ConnectHelp } from "./ConnectHelp";
+import { MAINNET } from "../deployments";
 import "./create.css";
 
 export const DEMO = { vault: "0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338" as Address, block: 47564093n };
@@ -94,8 +95,13 @@ export function Create({ chainId, account, connect, client, onOpen }: Props) {
       )}
       {who === "guard" && !account && <ConnectHelp connect={connect} title="Connect your guardian wallet" />}
 
-      {chainId === 1952 && (
-        <div className="lk-actions"><Button variant="ghost" icon="eye" onClick={() => onOpen(DEMO.vault, DEMO.block)}>Look at the demo vault</Button></div>
+      {(chainId === 1952 || (chainId === 196 && MAINNET?.vault)) && (
+        <div className="lk-actions">
+          {chainId === 1952 && <Button variant="ghost" icon="eye" onClick={() => onOpen(DEMO.vault, DEMO.block)}>Look at the demo vault</Button>}
+          {MAINNET?.vault && (chainId === 196
+            ? <Button variant="ghost" icon="eye" onClick={() => onOpen(MAINNET!.vault!, BigInt(MAINNET!.fromBlock ?? 0))}>Look at the mainnet vault</Button>
+            : <a className="lk-btn lk-btn-ghost lk-btn-md" href={`?v=${MAINNET.vault}&b=${MAINNET.fromBlock ?? 0}&n=196`}><Icon name="eye" size={18} /><span>Look at the mainnet vault (real money)</span></a>)}
+        </div>
       )}
       <p className="lk-sub lk-cr-foot"><Icon name="info" size={14} /> Unaudited code. Read how it works on the <a href="../">home page</a>.</p>
     </div>

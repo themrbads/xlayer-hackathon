@@ -151,7 +151,7 @@ function Shell() {
             <ChainMark size={18} test={chainId !== 196} />
             <Select aria-label="Network" value={chainId} onChange={(e) => { setChainId(Number(e.target.value) as ChainId); leave(); }}>
               <option value={1952}>X Layer testnet</option>
-              <option value={196}>X Layer</option>
+              <option value={196}>X Layer mainnet: real money, unaudited</option>
               {chainId === 31337 && <option value={31337}>Local node</option>}
             </Select>
           </span>

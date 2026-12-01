@@ -4,6 +4,7 @@ import { Icon } from "../ui/icons";
 import { Qr } from "../ui/Qr";
 import { useV } from "../ctx";
 import { describeConfig, rulesNow, wait, when } from "../words";
+import { Verify } from "./Verify";
 import "./records.css";
 
 const GRACE = 7 * 86400;
@@ -116,6 +117,9 @@ export function Rules() {
             An optional rule from a TapeOut circuit on X Layer can add one more limit to fast sends. It can only make the vault stricter, never looser. {view.policy ? "This vault uses one." : "Not used by this vault."}
           </Disclosure>
         </div>
+      </Card>
+      <Card title={view.policy ? "Check the extra rule yourself" : "The extra rule"} aside={view.policy ? <Badge tone="guard" icon="eye">TapeOut circuit</Badge> : undefined}>
+        <Verify />
       </Card>
       {role === "visitor" && <Banner tone="neutral">You are viewing this vault without a key.</Banner>}
 

@@ -49,7 +49,7 @@ export function AddressVerdict({ target, known, view, now, use = "other", loadin
     if (rec) {
       return (
         <Verdict tone="safe" mark="check" title={nm ? `${nm}. A saved address.` : "A saved address"}>
-          {use === "save" ? "It is already saved." : "It can go right away, within today's limit."}
+          {use === "save" ? "It is already saved." : "Sends here can go right away when they fit today's limit and the rules. See below for this one."}
         </Verdict>
       );
     }

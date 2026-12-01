@@ -3,6 +3,7 @@ import { Badge, Banner, Button, Card, EmptyState, Field, List, Row, AddressInput
 import { useV } from "../ctx";
 import { short, wait } from "../words";
 import { AddressVerdict, countdown, isAddress } from "./shared";
+import { XRay } from "./XRay";
 import "./send.css";
 
 const NAME_HINT = "Kept in this browser only. The vault stores just the address, so another device will not see the name.";
@@ -57,6 +58,7 @@ export function People() {
             <Field label="Name (optional)" hint={NAME_HINT} children={(id) => <TextInput id={id} value={name} maxLength={40} placeholder="Rent" autoComplete="off" onChange={(e) => setName(e.target.value)} />} />
             <Field label="Address" hint={`It can be used after ${wait(view.delay)}.`} children={(id) => <AddressInput id={id} value={a} onChange={setA} />} />
             <AddressVerdict target={a} known={known} view={view} now={now} use="save" />
+            {isAddress(a) && <XRay address={a} />}
             <div className="lk-actions"><Button disabled={busy || !isAddress(a)} loading={busy} icon="plus" onClick={save}>Save address</Button></div>
           </div>
         </Card>

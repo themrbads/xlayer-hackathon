@@ -7,6 +7,8 @@ import { vaultAbi } from "../vault";
 import { amountText, short, wait, when } from "../words";
 import { friendly } from "../errors";
 import { AddressVerdict, TokenPick, countdown, isAddress, parseAmount, useToken, waitAdj } from "./shared";
+import { Verify, VerifyToggle } from "./Verify";
+import { XRay } from "./XRay";
 import "./send.css";
 
 type Outcome = { now: boolean } | { error: string } | null;
@@ -52,7 +54,7 @@ export function Send() {
     if (!rec) return known.some((k) => same(k, to)) ? "It is not a saved address." : "It is a new address.";
     if (rec.activeAt > now) return `This saved address is still getting ready (${countdown(rec.activeAt - now)} left).`;
     if (info && amount > info.remaining) return `It is over today's limit. ${amountText(info.remaining, info)} is left for today, so send that much or less to skip the wait.`;
-    return "It is outside the fast lane.";
+    return view.policy ? "The vault's extra rule (a TapeOut circuit) said it should wait. Review it to see why." : "It is outside the fast lane.";
   };
 
   // The one line under the amount, and the main button, say what will happen before anything is pressed.
@@ -84,6 +86,7 @@ export function Send() {
           <Field label="What to send" children={(id) => <TokenPick id={id} value={pick} setValue={setPick} custom={custom} setCustom={setCustom} />} />
           <Field label="Send to" hint="Paste the full address. We compare it with the ones you know." children={(id) => <AddressInput id={id} value={to} onChange={setTo} />} />
           <AddressVerdict target={to} known={known} view={view} now={now} use="send" />
+          {isAddress(to) && <XRay address={to} />}
           <Field label="Amount" aside={view.tokens[token] && <>In vault: {amountText(view.tokens[token].balance, view.tokens[token])}</>}
             children={(id) => <AmountInput id={id} value={amt} onChange={setAmt} symbol={m?.symbol} />} />
           {outcome && "error" in outcome && <Banner tone="danger" title="This cannot be sent">{outcome.error}</Banner>}
@@ -128,6 +131,7 @@ export function Send() {
             </ol>
           </>
         )}
+        <VerifyToggle fast={fast}><Verify send={{ token, to, amount }} finalFast={fast} why={fast ? undefined : whyWaits()} /></VerifyToggle>
       </Modal>
     </div>
   );
