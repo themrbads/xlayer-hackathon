@@ -18,37 +18,67 @@ const keep = (chain: number | undefined, vault: string, from: bigint) => `lk-log
 const dump = (v: unknown) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? { $big: x.toString() } : x));
 const load_ = (s: string) => JSON.parse(s, (_, x) => (x && typeof x === "object" && "$big" in x ? BigInt(x.$big) : x));
 
-const SHOWN = new Set(["Sent", "Queued", "Executed", "Cancelled", "Frozen", "Unfrozen", "RecipientAdded", "RecipientRemoved", "ApprovalSet", "ApprovalRevoked", "Deposited", "UnfreezeRequested", "DelaySet", "DailyCapSet", "GuardianSet", "OwnerSet"]);
+const SHOWN = new Set(["LookalikeHeld", "LookalikeSaved", "Released", "AgentModeSet", "Sent", "Queued", "Executed", "Cancelled", "Frozen", "Unfrozen", "RecipientAdded", "RecipientRemoved", "ApprovalSet", "ApprovalRevoked", "Deposited", "UnfreezeRequested", "DelaySet", "DailyCapSet", "GuardianSet", "OwnerSet"]);
+
+const HISTORY_BLOCKS = 40; // how many blocks with events the first visit walks back through
 
 export function useVault(client: PublicClient, vault: Address | "", fromBlock: bigint) {
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const cache = useRef<{ vault?: string; from?: bigint; next: bigint; logs: any[]; times: Map<bigint, number> }>({ next: 0n, logs: [], times: new Map() });
+  const cache = useRef<{ vault?: string; from?: bigint; next: bigint; logs: any[]; times: Map<bigint, number>; newest: bigint; v2?: boolean }>({ next: 0n, logs: [], times: new Map(), newest: 0n });
+  const busy = useRef(false); // a slow read is never started twice
 
   const load = useCallback(async () => {
-    if (!vault) return;
+    if (!vault || busy.current) return;
+    busy.current = true;
     try {
       const read = (functionName: string, args: any[] = []) =>
-        client.readContract({ address: vault, abi: vaultAbi, functionName: functionName as any, args: args as any }) as Promise<any>;
-      const [owner, guardian, delay, frozen, ownerUnfreeze, guardianUnfreeze, block, pp, pc] = await Promise.all([
+        (client.readContract as any)({ address: vault, abi: vaultAbi, functionName, args }) as Promise<any>;
+      const c = cache.current;
+      if (c.vault !== vault || c.from !== fromBlock) {
+        c.vault = vault; c.from = fromBlock; c.next = fromBlock; c.logs = []; c.newest = 0n; c.v2 = undefined;
+        try { const saved = localStorage.getItem(keep(client.chain?.id, vault, fromBlock)); if (saved) { const o = load_(saved); c.next = o.next ?? fromBlock; c.logs = o.logs; c.newest = o.newest ?? 0n; } } catch { /* no storage, read it again */ }
+      }
+      if (c.v2 === undefined) c.v2 = await read("lastEventBlock").then(() => true, () => false);
+      const v2 = c.v2;
+      const [owner, guardian, delay, frozen, ownerUnfreeze, guardianUnfreeze, block, pp, pc, agent, lastEvent, saved, payees, tokenList, apprList, acts] = await Promise.all([
         read("owner"), read("guardian"), read("delay"), read("frozen"), read("ownerUnfreeze"), read("guardianUnfreeze"),
         client.getBlock(), read("policyProcessor"), read("policyCircuit"),
+        v2 ? read("ownerIsAgent") : false, v2 ? read("lastEventBlock") : 0n,
+        v2 ? read("savedList") : null, v2 ? read("payeeList") : null, v2 ? read("tokenList") : null,
+        v2 ? read("approvalList") : null, v2 ? read("getActions", [0n, 30n]) : null,
       ]);
-      const c = cache.current;
-      if (c.vault !== vault || c.from !== fromBlock) { c.vault = vault; c.from = fromBlock; c.next = fromBlock; c.logs = [];
-        try { const saved = localStorage.getItem(keep(client.chain?.id, vault, fromBlock)); if (saved) { const o = load_(saved); c.next = o.next; c.logs = o.logs; } } catch { /* no storage, read it all */ }
-      }
-      const head = block.number;
-      if (head >= c.next) {
+      const head = block.number as bigint;
+
+      // history: version 2 walks the trail back from the newest block with events; version 1 replays every block
+      if (v2) {
+        const fresh: any[] = [];
+        let b = lastEvent as bigint, steps = 0;
+        const limit = c.newest === 0n ? HISTORY_BLOCKS : 200;
+        while (b > c.newest && b !== 0n && steps < limit) {
+          const logs = (await client.getContractEvents({ address: vault, abi: vaultAbi, fromBlock: b, toBlock: b })) as any[];
+          fresh.unshift(...logs);
+          const t = logs.find((l) => l.eventName === "Trail");
+          b = t ? (t.args.previousBlock as bigint) : 0n;
+          steps++;
+        }
+        if (fresh.length) {
+          c.logs = c.logs.concat(fresh).slice(-400);
+          c.newest = lastEvent as bigint;
+          try { localStorage.setItem(keep(client.chain?.id, vault, fromBlock), dump({ newest: c.newest, logs: c.logs })); } catch { /* storage full or blocked */ }
+        }
+      } else if (head >= c.next) {
         // the public RPC refuses log reads over 100 blocks, so read in pieces and only what is new
         const fresh = await readInPieces((a, b) => client.getContractEvents({ address: vault, abi: vaultAbi, fromBlock: a, toBlock: b }) as Promise<any[]>, c.next, head);
         c.logs = c.logs.concat(fresh);
         c.next = head + 1n;
         try { localStorage.setItem(keep(client.chain?.id, vault, fromBlock), dump({ next: c.next, logs: c.logs })); } catch { /* storage full or blocked */ }
       }
+
       const rec = new Map<string, number>(), counter = new Set<string>(), ids: bigint[] = [];
       const tokenSet = new Set<string>([NATIVE]);
       const appr = new Map<string, { token: string; spender: string; expiry: number; amount: bigint; left: bigint }>();
+      const twins = new Map<string, string>();
       for (const l of c.logs) {
         const a = l.args;
         switch (l.eventName) {
@@ -59,8 +89,35 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
           case "Queued": ids.push(a.id); if (a.token) tokenSet.add(a.token); break; // a queued address is not trusted until money actually went there
           case "ApprovalSet": appr.set(a.token + a.spender, { token: a.token, spender: a.spender, expiry: Number(a.expiry), amount: a.amount, left: a.amount }); break;
           case "ApprovalRevoked": appr.delete(a.token + a.spender); break;
+          case "LookalikeSaved": twins.set(a.to.toLowerCase(), a.twin); break;
         }
       }
+      let recipients: { address: string; activeAt: number }[];
+      let actions: ActionRow[];
+      let approvals: { token: string; spender: string; expiry: number; amount: bigint; left: bigint }[];
+      if (v2) {
+        // the vault itself is the source of truth; history only adds the original approval amounts
+        recipients = (saved[0] as string[]).map((address, i) => ({ address: getAddress(address), activeAt: Number(saved[1][i]) }));
+        for (const t of tokenList as string[]) tokenSet.add(t);
+        approvals = (apprList[0] as string[]).map((token, i) => {
+          const spender = apprList[1][i] as string;
+          const known = appr.get(token + spender);
+          return { token, spender, expiry: Number(apprList[2][i]), amount: known?.amount ?? 0n, left: known?.amount ?? 0n };
+        });
+        actions = (acts[0] as bigint[]).map((id, i) => {
+          const a = acts[1][i];
+          return { id, kind: Number(a.kind), token: a.token, to: a.to, amount: a.amount, duration: a.duration, data: a.data, eta: Number(a.eta), done: a.done, cancelled: a.cancelled, held: a.held };
+        });
+        for (const p of payees as string[]) counter.add(p);
+      } else {
+        recipients = [...rec].map(([address, activeAt]) => ({ address: getAddress(address), activeAt }));
+        approvals = [...appr.values()];
+        actions = (await Promise.all(ids.map(async (id) => {
+          const a = await read("getAction", [id]);
+          return { id, kind: Number(a.kind), token: a.token, to: a.to, amount: a.amount, duration: a.duration, data: a.data, eta: Number(a.eta), done: a.done, cancelled: a.cancelled, held: false };
+        }))).reverse();
+      }
+
       const tokens: Record<string, TokenInfo> = {};
       await Promise.all([...tokenSet].map(async (t) => {
         const [cap, remaining] = await Promise.all([read("dailyCap", [t]), read("remainingToday", [t])]);
@@ -75,14 +132,10 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
           tokens[t] = { symbol: symbol as string, decimals: Number(decimals), balance: balance as bigint, cap, remaining };
         }
       }));
-      const actions: ActionRow[] = await Promise.all(ids.map(async (id) => {
-        const a = await read("getAction", [id]);
-        return { id, kind: Number(a.kind), token: a.token, to: a.to, amount: a.amount, duration: a.duration, data: a.data, eta: Number(a.eta), done: a.done, cancelled: a.cancelled };
-      }));
 
       // how much of each approval is still unspent: the token itself knows (the used part is what the app pulled)
-      await Promise.all([...appr.values()].map(async (p) => {
-        try { p.left = (await client.readContract({ address: p.token as Address, abi: erc20, functionName: "allowance", args: [vault, p.spender as Address] })) as bigint; } catch { /* keep the full amount */ }
+      await Promise.all(approvals.map(async (p) => {
+        try { p.left = (await client.readContract({ address: p.token as Address, abi: erc20, functionName: "allowance", args: [vault, p.spender as Address] })) as bigint; if (p.amount === 0n) p.amount = p.left; } catch { /* keep the full amount */ }
       }));
 
       // the newest events, with their times (blocks are looked up once and remembered)
@@ -94,15 +147,17 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
 
       setView({
         owner, guardian, delay: Number(delay), frozen, ownerUnfreeze, guardianUnfreeze,
-        recipients: [...rec].map(([address, activeAt]) => ({ address: getAddress(address), activeAt })),
-        counterparties: [...counter], tokens, actions: actions.reverse(), approvals: [...appr.values()],
+        recipients, counterparties: [...counter], tokens, actions, approvals,
         policy: pp === NATIVE ? null : { processor: pp, circuit: String(pc) },
         activity, frozenBy: frozen && lastFreeze ? { by: lastFreeze.args.by, time: c.times.get(lastFreeze.blockNumber) } : undefined,
+        agent: Boolean(agent), version: v2 ? 2 : 1, twins: Object.fromEntries(twins),
         now: Number(block.timestamp), readAt: Date.now(),
       });
       setError(null);
     } catch (e: any) {
       setError(e.shortMessage || e.message);
+    } finally {
+      busy.current = false;
     }
   }, [client, vault, fromBlock]);
 

@@ -1,6 +1,6 @@
 // A QR code drawn as inline SVG. Always dark on light so it scans in the dark theme too.
 import { useMemo } from "react";
-import { qrMatrix } from "./qr";
+import { qrMatrix } from "./qrcode";
 
 const QUIET = 4; // modules of empty border the spec asks for
 
