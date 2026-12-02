@@ -7,8 +7,8 @@ import { friendly, reason } from "./errors";
 import { NATIVE, short, type TokenMeta } from "./words";
 import type { Role } from "./types";
 import { vaultAbi } from "./vault";
-import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, Select, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
-import { ChainMark, Icon, Mark, type IconName } from "./ui/icons";
+import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, NetworkBadge, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
+import { Icon, Mark, type IconName } from "./ui/icons";
 import { useNames } from "./names";
 import { ViewOnly } from "./screens/ConnectHelp";
 import { AccountButton, WalletPicker } from "./screens/Wallet";
@@ -147,13 +147,15 @@ function Shell() {
       <header className="lk-top">
         <a className="lk-brand" href="../" aria-label="Latchkey home"><Mark size={30} /><span>Latchkey</span></a>
         <div className="lk-top-r">
+          {/* the badge shows the network; the real (invisible) select on top of it does the picking */}
           <span className="lk-netsel">
-            <ChainMark size={18} test={chainId !== 196} />
-            <Select aria-label="Network" value={chainId} onChange={(e) => { setChainId(Number(e.target.value) as ChainId); leave(); }}>
+            <NetworkBadge chainId={chainId} />
+            <Icon name="chevron" size={14} className="lk-netsel-chev" />
+            <select aria-label="Network" value={chainId} onChange={(e) => { setChainId(Number(e.target.value) as ChainId); leave(); }}>
               <option value={1952}>X Layer testnet</option>
               <option value={196}>X Layer mainnet: real money, unaudited</option>
               {chainId === 31337 && <option value={31337}>Local node</option>}
-            </Select>
+            </select>
           </span>
           {account
             ? <AccountButton account={account} wallet={current()} walletChain={walletChain} chainId={chainId} explorer={explorer}

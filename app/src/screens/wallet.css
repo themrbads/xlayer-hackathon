@@ -37,9 +37,12 @@
 .lk-menu .lk-menu-off, .lk-menu .lk-menu-off svg { color: var(--danger-ink); }
 
 /* network picker in the header */
-.lk-netsel { position: relative; display: inline-flex; align-items: center; }
-.lk-netsel > .lk-chainmark { position: absolute; left: 9px; pointer-events: none; z-index: 1; }
-.lk-netsel .lk-select select { padding-left: 34px; }
+.lk-netsel { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px 0 6px; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--surface); }
+.lk-netsel:hover { border-color: var(--ink-3); }
+.lk-netsel:has(select:focus-visible) { box-shadow: var(--focus); }
+.lk-netsel .lk-netb { border: 0; background: transparent; padding: 0 2px; font-size: var(--t-sm); }
+.lk-netsel-chev { transform: rotate(90deg); color: var(--ink-3); flex: none; pointer-events: none; }
+.lk-netsel select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; border: 0; }
 
 /* vault address in the vault header */
 .lk-vaultid { display: inline-flex; align-items: center; gap: 6px; }

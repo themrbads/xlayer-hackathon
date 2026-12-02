@@ -214,3 +214,34 @@ a.lk-atag:hover .lk-mono { text-decoration: underline; text-decoration-color: va
 
 /* the box around an input already shows the focus ring, so the input inside must not draw a second one */
 .lk-input input:focus-visible, .lk-input input:focus { box-shadow: none; outline: none; border-radius: 0; }
+
+/* ---------- data figures: numbers, addresses and hashes line up (tabular, monospace) */
+code, .lk-mono, .mono { font-variant-numeric: tabular-nums; }
+
+/* ---------- network badge: real money (mainnet), test money (testnet), or the local test node */
+.lk-netb { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px 3px 5px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 var(--t-xs)/1.3 var(--font-ui); white-space: nowrap; }
+.lk-netb-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--ink-3); }
+.lk-netb-main .lk-netb-dot { background: var(--safe); box-shadow: 0 0 0 3px color-mix(in srgb, var(--safe) 22%, transparent); }
+.lk-netb-test .lk-netb-dot { background: var(--latch); }
+.lk-netb-local .lk-netb-dot { background: var(--guard); }
+.lk-netb-short .lk-netb-x { display: none; }
+.lk-netb-short .lk-netb-t > span:last-child { text-transform: capitalize; }
+
+/* ---------- details table: explorer-style label / value rows */
+.lk-dt { margin: 0; display: grid; }
+.lk-dt-r { display: grid; grid-template-columns: minmax(130px, 200px) minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); min-height: 48px; }
+.lk-dt-r:first-child { border-top: 0; padding-top: 2px; }
+.lk-dt dt { font: 500 var(--t-sm) var(--font-ui); color: var(--ink-3); }
+.lk-dt dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--t-sm); color: var(--ink); }
+.lk-dt .lk-mono { font-size: 13.5px; font-weight: 500; }
+@media (max-width: 600px) { .lk-dt-r { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+.lk-aline { position: relative; display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; flex-wrap: wrap; }
+.lk-aline .lk-idc { border-radius: 50%; margin-right: 4px; }
+.lk-aline code { font: 500 13.5px var(--font-mono); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.lk-aline-short { display: none; }
+/* on phones the full address stays for screen readers and copy, the eye gets the shortened one */
+@media (max-width: 760px) { .lk-aline-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .lk-aline-short { display: inline; } }
+.lk-ntag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; background: var(--surface-3); border: 1px solid var(--line); color: var(--ink-2); font: 600 var(--t-xs)/1.4 var(--font-ui); white-space: nowrap; }
+.lk-dt-link { display: inline-flex; align-items: center; gap: 4px; font: 500 var(--t-sm) var(--font-ui); color: var(--ink-2); }
+.lk-dt-link:hover { color: var(--ink); }

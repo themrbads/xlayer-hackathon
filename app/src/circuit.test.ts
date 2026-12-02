@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compile, decode, depths, encode, evaluate, firedRules, intended, knownPreset, PRESETS } from "./circuit";
+import { compareAnswers, compile, decode, depths, encode, evaluate, firedRules, intended, knownPreset, PRESETS } from "./circuit";
 // The contracts' own compiler and evaluator, so the browser port is checked against the source of truth.
 // @ts-expect-error plain CommonJS file with no types
 import policy from "../../contracts/circuits/policy.js";
@@ -54,5 +54,22 @@ describe("policy circuits", () => {
     const d = depths(decode(STANDARD as any, 8), 8);
     expect(d.slice(0, 10).every((x) => x === 0)).toBe(true);
     expect(Math.max(...d)).toBeGreaterThan(3);
+  });
+});
+
+describe("comparing the browser's answer with the chain's", () => {
+  it("waits for the chain's answer to the byte on screen, and ignores an answer to an older byte", () => {
+    // a fact switched from byte 0 to byte 4: the browser has its new answer, the chain only its old one
+    expect(compareAnswers(0, { input: 0, out: 1 }, 4)).toEqual({ chain: "asking", match: null });
+    expect(compareAnswers(0, null, 4)).toEqual({ chain: "asking", match: null });
+    expect(compareAnswers(1, { input: 4, out: 1 }, null)).toEqual({ chain: "asking", match: null });
+  });
+  it("compares once the chain answered the same byte", () => {
+    expect(compareAnswers(0, { input: 4, out: 0 }, 4)).toEqual({ chain: 0, match: true });
+    expect(compareAnswers(1, { input: 4, out: 0 }, 4)).toEqual({ chain: 0, match: false });
+    expect(compareAnswers(null, { input: 4, out: 0 }, 4)).toEqual({ chain: 0, match: null });
+  });
+  it("reports a processor that did not answer without calling it a mismatch", () => {
+    expect(compareAnswers(1, { input: 4, out: "error" }, 4)).toEqual({ chain: "error", match: null });
   });
 });

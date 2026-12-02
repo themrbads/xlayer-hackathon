@@ -28,7 +28,10 @@ button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
 .lk-vf-ans { display: flex; gap: 6px; align-items: center; font: 700 var(--t-md) var(--font-display); }
 .lk-vf-ans.ok { color: var(--safe-ink); }
 .lk-vf-ans.hold { color: var(--latch-ink); }
-.lk-vf-match { grid-column: 1 / -1; }
+.lk-vf-match { grid-column: 1 / -1; min-height: 24px; }
+/* while the chain has not answered the byte on screen: neutral, never a stale verdict */
+.lk-vf-asking { display: flex; gap: 8px; align-items: center; min-height: 22px; font: 500 var(--t-sm) var(--font-ui); color: var(--ink-3); }
+.lk-vf-asking .lk-spin { width: 14px; height: 14px; }
 @media (max-width: 340px) { .lk-vf-verdicts { grid-template-columns: minmax(0, 1fr); } }
 .lk-vf-why, .lk-vf-final { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }
 .lk-vf-why b, .lk-vf-final b { color: var(--ink); }

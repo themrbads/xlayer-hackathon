@@ -54,7 +54,7 @@ if (steps) {
 // contracts/scripts/mainnet.js, so any part may be missing.
 type Deployment = { chainId?: number; processor?: string; vault?: string; fromBlock?: number;
   standard?: { id: number }; strict?: { id: number } };
-const MAINNET_EXPLORER = "https://www.oklink.com/xlayer";
+const MAINNET_EXPLORER = "https://www.oklink.com/x-layer/evm";
 const isAddr = (a: unknown): a is string => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.test(a);
 const deployments = import.meta.glob<Deployment>("../../contracts/deployments/xlayer.json", { import: "default" });
 

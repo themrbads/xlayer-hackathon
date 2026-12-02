@@ -164,9 +164,9 @@ What we use, and how. This answers both "Ecosystem integration" and "Technical d
 |---|---|
 | Processor contract address | `0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a` (X Layer mainnet, chain 196) |
 | Circuit ID(s) | Standard **#1**, Strict **#2** |
-| Processor creation tx | https://www.oklink.com/xlayer/tx/0xb3fafb98d74690b51251494277b1460eeed564a0bc14edc2b5d3e110d9d477a1 |
-| Tape-out txs | Standard: https://www.oklink.com/xlayer/tx/0x6d4e252e9624c6daba0cd5d9571abd1eafeeacb6e5a1286e04d525fdbcbbf409 · Strict: https://www.oklink.com/xlayer/tx/0x65065c6b4f7a0b55f838a09dfe0ef241a4460034556617774444cf1fd2ae2789 |
-| Vault contract (mainnet) | `0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625` deployed with Standard as its policy; deploy tx https://www.oklink.com/xlayer/tx/0x0e91a9dc382890c417b476ca79db127255009deb381249cb000494e2086f45fb |
+| Processor creation tx | https://www.oklink.com/x-layer/evm/tx/0xb3fafb98d74690b51251494277b1460eeed564a0bc14edc2b5d3e110d9d477a1 |
+| Tape-out txs | Standard: https://www.oklink.com/x-layer/evm/tx/0x6d4e252e9624c6daba0cd5d9571abd1eafeeacb6e5a1286e04d525fdbcbbf409 · Strict: https://www.oklink.com/x-layer/evm/tx/0x65065c6b4f7a0b55f838a09dfe0ef241a4460034556617774444cf1fd2ae2789 |
+| Vault contract (mainnet) | `0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625` deployed with Standard as its policy; deploy tx https://www.oklink.com/x-layer/evm/tx/0x0e91a9dc382890c417b476ca79db127255009deb381249cb000494e2086f45fb |
 | Vault source verified | https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625 (exact match, creation and runtime) |
 | Test-network demo vault | `0xe0C9E3669439AC6A7f17D5C427A14ea1f0966338` (chain 1952), deploy tx `0xac94b804b060efb7fdfe0fad4cf941b965bb380c68759428eef88a3624004dc9` |
 | App link | https://themrbads.github.io/xlayer-hackathon/app/ |

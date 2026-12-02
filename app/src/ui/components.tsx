@@ -5,7 +5,7 @@ import {
   createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from "react";
-import { Icon, type IconName } from "./icons";
+import { ChainMark, Icon, type IconName } from "./icons";
 import { clock, grouped, timeOfDay } from "./format";
 import { blockie } from "./identicon";
 import { usd } from "../fiat";
@@ -379,6 +379,49 @@ export function AddressTag({ address, explorer, title }: { address: string; expl
     ? <a className="lk-atag" href={`${explorer}/address/${address}`} target="_blank" rel="noreferrer" title={title ?? `${address} on the block explorer`}>{text}<Icon name="external" size={12} /></a>
     : <span className="lk-atag" title={title ?? address}>{text}</span>;
 }
+
+// ------------------------------------------------------------ Network badge
+/** Which network something lives on, at a glance: real money (mainnet), test money, or the local test node. */
+export function NetworkBadge({ chainId, short }: { chainId: number; short?: boolean }) {
+  const kind = chainId === 196 ? "main" : chainId === 1952 ? "test" : chainId === 31337 ? "local" : "other";
+  const name = kind === "main" ? "mainnet" : kind === "test" ? "testnet" : kind === "local" ? "local node" : `chain ${chainId}`;
+  return (
+    <span className={cx("lk-netb", `lk-netb-${kind}`, short && "lk-netb-short")} title={`${kind === "local" ? "Local test node" : `X Layer ${name}`} (chain ${chainId})`}>
+      <ChainMark size={14} test={kind !== "main"} />
+      <span className="lk-netb-t">{kind !== "local" && <span className="lk-netb-x">X Layer </span>}<span>{name}</span></span>
+      <i className="lk-netb-dot" aria-hidden="true" />
+    </span>
+  );
+}
+
+// ---------------------------------------------------------- Details table
+/** Explorer-style facts: a label on the left, the value on the right, one row each. */
+export function DetailsTable({ rows, label }: { rows: { k: ReactNode; v: ReactNode; key?: string }[]; label?: string }) {
+  return (
+    <dl className="lk-dt" aria-label={label}>
+      {rows.map((r, i) => <div className="lk-dt-r" key={r.key ?? i}><dt>{r.k}</dt><dd>{r.v}</dd></div>)}
+    </dl>
+  );
+}
+
+/** A full address in monospace with its picture, copy and a block explorer link. Shortened in the middle on phones. */
+export function AddressLine({ address, explorer, tag, you }: { address: string; explorer?: string; tag?: ReactNode; you?: boolean }) {
+  const [done, setDone] = useState(false);
+  const copy = () => { navigator.clipboard?.writeText(address).then(() => { setDone(true); setTimeout(() => setDone(false), 1400); }).catch(() => {}); };
+  return (
+    <span className="lk-aline">
+      <Identicon address={address} size={18} />
+      <code title={address}><span className="lk-aline-full">{address}</span><span className="lk-aline-short" aria-hidden="true">{address.slice(0, 10)}…{address.slice(-8)}</span></code>
+      <button type="button" className="lk-chip-b" onClick={copy} aria-label="Copy the address"><Icon name={done ? "check" : "copy"} size={14} /></button>
+      {explorer && <a className="lk-chip-b" href={`${explorer}/address/${address}`} target="_blank" rel="noreferrer" aria-label="Open on OKLink"><Icon name="external" size={14} /></a>}
+      {you && <Badge tone="guard">You</Badge>}
+      {tag}
+    </span>
+  );
+}
+
+/** A name tag like the explorer's ("NFT: Latchkey Policy"). */
+export const NameTag = ({ children }: { children: ReactNode }) => <span className="lk-ntag">{children}</span>;
 
 // ------------------------------------------------------------- Token avatar
 /** The colour of a token's picture, made from its ticker. Same ticker, same colour. */

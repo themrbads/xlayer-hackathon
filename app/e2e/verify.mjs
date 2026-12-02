@@ -124,10 +124,18 @@ await page.getByRole("tab", { name: /Keys and rules/ }).click();
 await see("Check the extra rule yourself");
 await settled();
 assert.equal(await attr("verify-browser", "data-verdict"), "1");
+// watch every render while the fact flips: "They do not match" must never flash while the chain is still answering
+await page.evaluate(() => {
+  const box = document.querySelector('[data-testid="verify-match"]');
+  window.__mismatch = 0;
+  new MutationObserver(() => { if (document.querySelector('[data-testid="verify-match"]')?.getAttribute("data-match") === "false") window.__mismatch++; })
+    .observe(box.parentElement, { subtree: true, attributes: true, childList: true });
+});
 await page.getByRole("button", { name: /Look-alike/ }).click();
 await page.waitForFunction(() => document.querySelector('[data-testid="verify-chain"]')?.getAttribute("data-verdict") === "0", null, { timeout: T });
 assert.equal(await attr("verify-browser", "data-verdict"), "0");
 assert.equal(await attr("verify-match", "data-match"), "true");
+assert.equal(await page.evaluate(() => window.__mismatch), 0, "no mismatch shown while the chain answered");
 await page.getByText("Check the extra rule yourself").scrollIntoViewIfNeeded();
 await shots("rules-verify");
 
