@@ -33,11 +33,11 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Latchkey", "url": "https://themrbads.github.io/xlayer-hackathon/", "description": "Latchkey is a vault on X Layer. Money leaves fast only to saved addresses. Everything else waits, and a second key can cancel it. Unaudited demo.", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/themrbads/xlayer-hackathon"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this like a bank freeze?", "acceptedAnswer": {"@type": "Answer", "text": "Not quite. There is no bank. Latchkey is a delay and a second key built into code. It can stop a payment only before the waiting time ends."}}, {"@type": "Question", "name": "Who holds the keys?", "acceptedAnswer": {"@type": "Answer", "text": "You do. You hold the owner key in your own wallet. The guardian key is a second wallet, for example on your phone, or a person you trust. The app runs in your browser and never holds a key."}}, {"@type": "Question", "name": "What happens if I lose the guardian key?", "acceptedAnswer": {"@type": "Answer", "text": "The owner can ask to change the guardian. That request waits for the delay, like any change to the rules, so a thief with one key cannot swap it quickly."}}, {"@type": "Question", "name": "Is it safe to use today?", "acceptedAnswer": {"@type": "Answer", "text": "Not for savings. The contract is not audited. Our live vault on X Layer mainnet holds small amounts only, and you can practise on the X Layer test network with free test money."}}, {"@type": "Question", "name": "Which coins does it hold?", "acceptedAnswer": {"@type": "Answer", "text": "The native coin (OKB) and standard tokens. It does not hold collectibles (NFTs), and it cannot do everything a normal wallet can."}}, {"@type": "Question", "name": "How does the guardian find out something is waiting?", "acceptedAnswer": {"@type": "Answer", "text": "A small watcher program sends a Telegram message when a send is queued, cancelled, frozen or changed. The guardian opens the link in a phone wallet browser and presses Cancel."}}, {"@type": "Question", "name": "What is the TapeOut circuit?", "acceptedAnswer": {"@type": "Answer", "text": "Before a fast send, the vault packs eight yes-or-no facts about it into one byte and asks a public circuit on TapeOut, on X Layer. The circuit says go now or wait. It can only make the vault stricter, never looser, and anyone can run it again on any input. Ours is rehearsed on a copy of X Layer mainnet and goes live there this week. TapeOut is not on the test network."}}, {"@type": "Question", "name": "What if I paste a look-alike address?", "acceptedAnswer": {"@type": "Answer", "text": "If the address shares its first 4 and last 4 characters with one you saved or paid before, but is not it, the vault holds the send. Only the guardian can release it, even after the wait ends. Either key can cancel it."}}, {"@type": "Question", "name": "Can an AI agent use it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, that is agent mode. The agent holds the owner key and a person holds the guardian key. The agent can pay saved addresses inside the daily limit. Anything new waits, every approval waits, and the person can cancel from their phone."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "The app is free. You pay normal network fees (gas). On the test network those fees are paid with free test OKB."}}]}</script>
-  <script type="module" crossorigin src="./assets/main-BRamqx7H.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/tokens-DpcjKdxc.js">
-  <link rel="modulepreload" crossorigin href="./assets/preload-helper-C1FmrZbK.js">
-  <link rel="stylesheet" crossorigin href="./assets/tokens-D1T7SRsv.css">
-  <link rel="stylesheet" crossorigin href="./assets/main-Cf_HviP9.css">
+  <script type="module" crossorigin src="./assets/main-Focz_PzI.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/tokens-_uIG8KIS.js">
+  <link rel="modulepreload" crossorigin href="./assets/xlayer-DHiGbxkR.js">
+  <link rel="stylesheet" crossorigin href="./assets/tokens-BNeSfry6.css">
+  <link rel="stylesheet" crossorigin href="./assets/main-_ORHYDaI.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -144,6 +144,39 @@
         <a class="btn btn-line" id="hero-create" href="./app/">Create your own vault</a>
       </div>
     </div>
+
+    <!-- The live vault, read from X Layer mainnet in the browser (chainstrip.ts). Until a read succeeds it shows grey
+         placeholders; if the read fails it becomes a plain link card. It never shows a number it did not read. -->
+    <aside class="live" id="live" data-state="static" data-rpc="https://rpc.xlayer.tech" data-vault="0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" aria-labelledby="live-h">
+      <div class="live-top">
+        <p class="live-tag"><i class="pulse" aria-hidden="true"></i><span id="live-h">Live vault</span></p>
+        <span class="live-net"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><rect x="1" y="1" width="22" height="22" rx="7" fill="#f1ede4"/><path d="M8 8l8 8" stroke="#12151a" stroke-width="2.6" stroke-linecap="round"/><path d="M16 8l-8 8" stroke="#12151a" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/></svg>X Layer mainnet</span>
+      </div>
+      <a class="live-addr" href="https://www.oklink.com/x-layer/evm/address/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" target="_blank" rel="noopener noreferrer" title="0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625 on OKLink"><span class="mono">0x8D76ad53…C9289625</span> <span aria-hidden="true">↗</span><span class="sr"> (opens OKLink)</span></a>
+
+      <div class="live-ok">
+        <div class="live-bal"><small>In the vault</small><p><b data-v id="lv-bal">0.0000</b> <span class="u">OKB</span></p></div>
+        <div class="live-lane">
+          <p class="live-row"><small>Fast lane left today</small><span data-v class="mono" id="lv-lane">0.00 / 0.00 OKB</span></p>
+          <div class="live-meter" aria-hidden="true"><i id="lv-meter"></i></div>
+        </div>
+        <dl class="live-kv">
+          <div><dt>Waiting</dt><dd data-v class="mono" id="lv-wait">0</dd></div>
+          <div><dt>State</dt><dd data-v id="lv-state">Not frozen</dd></div>
+          <div><dt>Wait time</dt><dd data-v class="mono" id="lv-delay">5 min</dd></div>
+        </dl>
+        <p class="live-pol">Policy: <a data-v id="lv-pol" href="https://www.oklink.com/x-layer/evm/address/0x7063174C5e69badD8B98B9dEc2a538cfFbaC4C7a" target="_blank" rel="noopener noreferrer">TapeOut circuit #1 · Latchkey Standard · 24 NAND <span aria-hidden="true">↗</span></a></p>
+        <div class="live-foot">
+          <a class="live-chip" href="https://repo.sourcify.dev/196/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified on Sourcify</a>
+          <span class="live-when" id="lv-when">Reading X Layer mainnet…</span>
+        </div>
+      </div>
+
+      <div class="live-fail">
+        <p>Our vault is live on X Layer mainnet, unaudited and holding small amounts. Open it to see its balance, its rules and every send, read straight from the chain.</p>
+        <a class="live-cta" href="./app/?v=0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625&amp;b=77395897&amp;n=196">View the live vault <span aria-hidden="true">→</span></a>
+      </div>
+    </aside>
   </div>
 
   <div class="stage-foot wrap">
@@ -615,7 +648,7 @@
       </section>
 
       <p class="built rv"><small>Built with</small>
-        <a href="https://www.oklink.com/xlayer/address/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625">X Layer</a>
+        <a href="https://www.oklink.com/x-layer/evm/address/0x8D76ad53B6c0a6bAB28BB7c4660D4786C9289625">X Layer</a>
         <a href="#tapeout">TapeOut circuits</a>
         <a href="https://core.telegram.org/bots">Telegram bot</a>
         <a href="https://hardhat.org">Hardhat</a>
