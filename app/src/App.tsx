@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { getAddress, type Address } from "viem";
 import { addChain, chainLabel, chains, ensureChain, publicFor, txUrl, walletFor, type ChainId } from "./chain";
 import { VaultContext, type Tab } from "./ctx";
-import { useChainNow, useVault } from "./useVault";
+import { useVault } from "./useVault";
+import { chainNow, useClock } from "./clock";
 import { friendly, reason } from "./errors";
 import { NATIVE, short, type TokenMeta } from "./words";
 import type { Role } from "./types";
 import { vaultAbi } from "./vault";
-import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, NetworkBadge, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
+import { Banner, BottomBar, Button, FiatCtx, Identicon, Modal, NetworkBadge, Reveal, Skeleton, Tabs, ThemeToggle, ToastProvider, useToast, useToasts } from "./ui/components";
 import { Icon, Mark, type IconName } from "./ui/icons";
 import { useNames } from "./names";
 import { ViewOnly } from "./screens/ConnectHelp";
@@ -27,6 +28,7 @@ const params = new URLSearchParams(location.search);
 const tabs0: Tab[] = ["home", "send", "approvals", "people", "activity", "rules"];
 const startTab = tabs0.find((t) => t === params.get("tab")) ?? "home"; // lets the landing page link straight to a tab
 const chainName = chainLabel;
+const GRACE = 7 * 24 * 3600; // a waiting item can be finished for 7 days after its wait
 const pickChain = (): ChainId => (Number(params.get("n")) === 196 ? 196 : Number(params.get("n")) === 31337 ? 31337 : 1952);
 
 export default function App() {
@@ -46,7 +48,13 @@ function Shell() {
   const [walletChain, setWalletChain] = useState<number | null>(null);
   const client = useMemo(() => publicFor(chainId), [chainId]);
   const { view, error, reload } = useVault(client, vault, fromBlock);
-  const now = useChainNow(view);
+  // "now" for the screens' logic changes only when something on screen flips (a wait ends, an address gets
+  // ready, an approval or a waiting item expires); countdowns tick on their own (see clock.ts)
+  const marks = useMemo(() => view ? [
+    ...view.actions.flatMap((a) => [a.eta, a.eta + GRACE + 1]), ...view.recipients.map((r) => r.activeAt), ...view.approvals.map((p) => p.expiry),
+  ] : [], [view]);
+  const crossed = useClock((n) => marks.reduce((k, t) => k + (t <= n ? 1 : 0), 0));
+  const now = useMemo(() => chainNow(), [crossed, view]); // eslint-disable-line react-hooks/exhaustive-deps
   const explorer = chains[chainId].blockExplorers.default.url;
 
   // wallet: the picker lists every wallet in the browser; the chosen one is used for everything after
@@ -119,7 +127,7 @@ function Shell() {
   const open = (a: Address, b: bigint) => { setVault(a); setFromBlock(b); setTab("home"); history.replaceState(null, "", `?v=${a}&b=${b}&n=${chainId}`); };
   const leave = () => { setVault(""); history.replaceState(null, "", location.pathname); };
 
-  const waiting = view ? view.actions.filter((a) => !a.done && !a.cancelled && now <= a.eta + 7 * 24 * 3600).length : 0;
+  const waiting = view ? view.actions.filter((a) => !a.done && !a.cancelled && now <= a.eta + GRACE).length : 0;
   const tabs = [
     { id: "home" as Tab, label: "Overview", count: waiting },
     ...(role !== "guardian" ? [{ id: "send" as Tab, label: "Send" }, { id: "approvals" as Tab, label: "Approvals" }] : [{ id: "approvals" as Tab, label: "Approvals" }]),
@@ -135,10 +143,13 @@ function Shell() {
     { id: "more", label: "More", icon: "more" },
   ];
   const inMore = tab === "people" || tab === "activity" || tab === "rules";
-  const goTab = (t: Tab) => { setTab(t); setMore(false); window.scrollTo({ top: 0 }); };
+  const goTab = useCallback((t: Tab) => { setTab(t); setMore(false); window.scrollTo({ top: 0 }); }, []);
   const test = chainId !== 196;
   const fiat = useMemo(() => ({ price, test }), [price, test]);
   const wrongNet = !!account && walletChain !== null && walletChain !== chainId;
+  // one value for every screen, rebuilt only when something in it changes (not on every clock tick)
+  const ctx = useMemo(() => (view && vault ? { chainId, client, vault, view, role, account, now, busy, explorer, known, run, write, meta, connect, go: goTab, fromBlock, names, invite } : null),
+    [chainId, client, vault, view, role, account, now, busy, explorer, known, run, write, meta, connect, goTab, fromBlock, names, invite]);
 
   return (
     <FiatCtx.Provider value={fiat}>
@@ -182,27 +193,27 @@ function Shell() {
             </span>
           )}
         </div>
-        {wrongNet && (
+        <Reveal show={wrongNet}>
           <div className="lk-strip" role="status">
             <span><b>Wrong network.</b> This vault lives on {chainName(chainId)}. Your wallet is on {chainName(walletChain)}.</span>
             <Button size="sm" icon="swap" onClick={() => ensureChain(chainId).catch((e: any) => toast("danger", friendly(e)))}>Switch to {chainName(chainId)}</Button>
           </div>
-        )}
+        </Reveal>
 
         {!vault && <Create chainId={chainId} account={account} connect={connect} client={client} onOpen={open} />}
 
-        {vault && !view && !error && <div className="lk-stack" role="status" aria-live="polite"><p className="lk-net">Reading the vault from the chain. The first visit takes a few seconds.</p><Skeleton h={120} /><Skeleton h={180} /><Skeleton h={90} /></div>}
+        {vault && !view && !error && <div className="lk-stack" role="status" aria-live="polite"><p className="lk-net lk-later">Reading the vault from the chain. The first visit takes a few seconds.</p><Skeleton h={120} /><Skeleton h={180} /><Skeleton h={90} /></div>}
         {vault && !view && error && <Banner tone="danger" title="Could not read this vault" action={<Button size="sm" variant="secondary" onClick={leave}>Back</Button>}>{error}</Banner>}
 
         {vault && view && (
-          <VaultContext.Provider value={{ chainId, client, vault, view, role, account, now, busy, explorer, known, run, write, meta, connect, go: goTab, fromBlock, names, invite }}>
-            {role === "guardian" && (
+          <VaultContext.Provider value={ctx!}>
+            <Reveal show={role === "guardian"}>
               <p className="lk-role lk-role-guard" role="status">
                 <Icon name="shield" size={16} />
                 <span className="lk-role-tx"><b>You are the guardian</b> <span>Vault of {short(view.owner)}. You can stop a send or freeze it, but you can't send.</span></span>
               </p>
-            )}
-            {role === "visitor" && <ViewOnly account={account} connect={connect} />}
+            </Reveal>
+            <Reveal show={role === "visitor"}><ViewOnly account={account} connect={connect} /></Reveal>
             <Tabs label="Sections" tabs={tabs} value={tab} onChange={goTab} />
             <div className="lk-pane" key={tab}>
               {tab === "home" && <Home />}
