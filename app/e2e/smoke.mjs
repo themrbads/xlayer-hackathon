@@ -19,7 +19,8 @@ const page = await browser.newPage({ viewport: { width: 1000, height: 1400 } });
 await page.route("http://127.0.0.1:8545/**", (r) => r.continue({ url: RPC }));
 await page.exposeFunction("nodeRpc", (m, p) => rpc(m, p));
 await page.addInitScript(({ owner }) => {
-  window.__acct = sessionStorage.getItem("acct") || owner; // survives a reload, so the page can be opened as the guardian
+  window.__acct = sessionStorage.getItem("acct") || owner; // survives a reload
+  const listeners = {};
   window.ethereum = {
     request: async ({ method, params }) => {
       if (method === "eth_requestAccounts" || method === "eth_accounts") return [window.__acct];
@@ -27,8 +28,11 @@ await page.addInitScript(({ owner }) => {
       if (method === "eth_sendTransaction") params = [{ ...params[0], from: window.__acct }];
       return window.nodeRpc(method, params);
     },
-    on() {}, removeListener() {},
+    on(event, fn) { (listeners[event] ||= new Set()).add(fn); },
+    removeListener(event, fn) { listeners[event]?.delete(fn); },
   };
+  // switch accounts the way a real wallet does: it tells the page with "accountsChanged", no reload
+  window.__switchAccount = (a) => { window.__acct = a; sessionStorage.setItem("acct", a); listeners.accountsChanged?.forEach((fn) => fn([a])); };
   // the same fake also announces itself the modern way (EIP-6963), as two wallets, so the picker has a choice
   const icon = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="#888"/></svg>');
   const wallets = [
@@ -46,8 +50,12 @@ process.on("uncaughtException", async (e) => { await page.screenshot({ path: "e2
 const see = (t) => page.getByText(t, { exact: false }).first().waitFor({ timeout: T });
 const button = (t) => page.getByRole("button", { name: t });
 const tab = (t) => page.getByRole("tab", { name: t }).click();
-// the page remembers which vault is open in its address, so a reload keeps it; only the wallet changes
-const asAccount = async (a) => { await page.evaluate((x) => sessionStorage.setItem("acct", x), a); await page.reload(); await see("Money in the vault"); };
+// the wallet switches account and tells the page ("accountsChanged"); the page follows without a reload
+const asAccount = async (a) => {
+  await page.evaluate((x) => window.__switchAccount(x), a);
+  if (a.toLowerCase() === guardian.toLowerCase()) await see("You are the guardian");
+  else await page.locator(".lk-role-guard").waitFor({ state: "detached", timeout: T });
+};
 
 // 1. create a vault with a 2 minute wait, a 1 OKB cap and one saved address
 await page.goto(APP);
