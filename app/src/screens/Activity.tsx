@@ -3,7 +3,7 @@ import { Badge, Button, Card, EmptyState, TokenAvatar } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { useV } from "../ctx";
 import { short, when } from "../words";
-import { timeOfDay } from "../ui/format";
+import { span, timeOfDay } from "../ui/format";
 import { activityEntries, txHash, type Entry, type Group } from "../activity";
 import "./records.css";
 
@@ -57,7 +57,7 @@ export function Activity() {
           ) : days.map((d, i) => (
             <section key={i} aria-label={d.day}>
               <h3 className="lk-day">{d.day}</h3>
-              <ul className="lk-list">{d.rows.map((e) => <Event key={e.key} e={e} owner={view.owner} guardian={view.guardian} explorer={explorer} onOpen={() => go("home")} />)}</ul>
+              <ul className="lk-list">{d.rows.map((e) => <Event key={e.key} e={e} owner={view.owner} guardian={view.guardian} explorer={explorer} now={now} onOpen={() => go("home")} />)}</ul>
             </section>
           ))}
         </>
@@ -77,7 +77,7 @@ function Who({ by, owner, guardian }: { by: string; owner: string; guardian: str
   return <Badge>{short(by)}</Badge>;
 }
 
-function Event({ e, owner, guardian, explorer, onOpen }: { e: Entry; owner: string; guardian: string; explorer: string; onOpen: () => void }): ReactNode {
+function Event({ e, owner, guardian, explorer, now, onOpen }: { e: Entry; owner: string; guardian: string; explorer: string; now: number; onOpen: () => void }): ReactNode {
   return (
     <li className="lk-ev">
       <span className={`lk-row-ic lk-ev-ic lk-tone-${e.tone}`}>
@@ -85,7 +85,7 @@ function Event({ e, owner, guardian, explorer, onOpen }: { e: Entry; owner: stri
         {e.token && <TokenAvatar symbol={e.token} size={16} className="lk-ev-tok" />}
       </span>
       <div className="lk-ev-tx">
-        <div className="lk-ev-t"><span>{e.title}</span>{e.by && <Who by={e.by} owner={owner} guardian={guardian} />}</div>
+        <div className="lk-ev-t">{e.method && <span className={`lk-method lk-method-${e.tone}`}>{e.method}</span>}<span>{e.title}</span>{e.by && <Who by={e.by} owner={owner} guardian={guardian} />}</div>
         {e.diff && (
           <div className="lk-diff">
             {e.diff[0] ? <><span><span className="lk-sr">from </span>{e.diff[0]}</span><span aria-hidden>→</span><span className="lk-sr">to</span></> : <span className="lk-sr">to</span>}
@@ -98,11 +98,14 @@ function Event({ e, owner, guardian, explorer, onOpen }: { e: Entry; owner: stri
             {e.trail.map((s, i) => <li key={i} className={`${s.tone ? "t-" + s.tone : ""}${i === e.trail!.length - 1 ? " end" : ""}`}><span className="lk-step"><Icon name={s.icon} size={13} />{s.text}</span></li>)}
           </ol>
         )}
-        <div className="lk-ev-f">
-          <span key={e.time ? "t" : "n"} className={e.time ? "lk-swap" : "lk-later"}>{e.time ? when(e.time) : "Time not loaded"}</span>
-          {e.open !== undefined && <button type="button" className="lk-proof lk-ev-go" onClick={onOpen}>See waiting item #{String(e.open)} <Icon name="chevron" size={13} /></button>}
-          <a className="lk-proof" href={`${explorer}/tx/${txHash(e.key)}`} target="_blank" rel="noreferrer" aria-label={`Proof: see "${e.title}" on the block explorer`}>Proof <Icon name="external" size={13} /></a>
-        </div>
+        {e.open !== undefined && <button type="button" className="lk-proof lk-ev-go" onClick={onOpen}>See waiting item #{String(e.open)} <Icon name="chevron" size={13} /></button>}
+      </div>
+      {/* explorer-style right column: how long ago (the full date and time under it), and the transaction */}
+      <div className="lk-ev-f">
+        <span key={e.time ? "t" : "n"} className={e.time ? "lk-swap lk-ev-when" : "lk-later lk-ev-when"}>
+          {e.time ? <><span className="lk-ev-ago">{span(Math.max(0, now - e.time))} ago</span><span className="lk-ev-at">{when(e.time)}</span></> : "Time not loaded"}
+        </span>
+        <a className="lk-proof" href={`${explorer}/tx/${txHash(e.key)}`} target="_blank" rel="noreferrer" aria-label={`Proof: see "${e.title}" on the block explorer`}><span className="lk-hash">{txHash(e.key).slice(0, 8)}…</span> Proof <Icon name="external" size={13} /></a>
       </div>
     </li>
   );
