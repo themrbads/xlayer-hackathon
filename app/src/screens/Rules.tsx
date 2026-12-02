@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Button, Card, Modal, AddressChip, AddressLine, DetailsTable, Disclosure, NameTag, NetworkBadge, Row, List, Banner, HoldRing, useToast } from "../ui/components";
+import { Badge, Button, Card, Modal, AddressChip, AddressLine, DetailsTable, Disclosure, NameTag, NetworkBadge, Row, List, Banner, LiveRing, Reveal, useToast } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { Qr } from "../ui/Qr";
 import { useV } from "../ctx";
@@ -83,7 +83,7 @@ export function Rules() {
 
   return (
     <div className="lk-stack">
-      {waiting.length > 0 && (
+      <Reveal show={waiting.length > 0}>
         <Card title="Changes waiting" aside={<Badge tone="wait" icon="clock">{waiting.length}</Badge>}>
           {waiting.map((a) => {
             const c = describeConfig(a.data, rulesNow(view), meta);
@@ -93,7 +93,7 @@ export function Rules() {
             return (
               <div className="lk-change" key={String(a.id)}>
                 <div className="lk-change-top">
-                  {!expired && <HoldRing remaining={left} total={view.delay} at={a.eta} size={96} caption="until it runs" />}
+                  {!expired && <LiveRing eta={a.eta} total={view.delay} size={96} caption="until it runs" />}
                   <div className="lk-change-tx">
                     <b>{c.title}</b>
                     {c.next && (
@@ -120,7 +120,7 @@ export function Rules() {
             );
           })}
         </Card>
-      )}
+      </Reveal>
 
       <VaultDetails />
 
@@ -165,7 +165,7 @@ export function Rules() {
             <Button variant="secondary" icon="qr" aria-expanded={qr} onClick={() => setQr((v) => !v)}>{qr ? "Hide QR" : "Show QR"}</Button>
             <a className="lk-sub" href={`https://t.me/share/url?url=${encodeURIComponent(invite)}`} target="_blank" rel="noreferrer">Share it on Telegram</a>
           </div>
-          {qr && <div className="lk-invite-qr"><Qr text={invite} size={220} label="QR code of the guardian link" /><span className="lk-sub">Scan it with the phone that holds the guardian wallet.</span></div>}
+          {qr && <div className="lk-invite-qr lk-swap"><Qr text={invite} size={220} label="QR code of the guardian link" /><span className="lk-sub">Scan it with the phone that holds the guardian wallet.</span></div>}
           <div>
             <h4>What to expect</h4>
             <ol className="lk-expect">

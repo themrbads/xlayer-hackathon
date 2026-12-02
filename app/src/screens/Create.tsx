@@ -7,7 +7,7 @@ import { vaultAbi, vaultBytecode } from "../vault";
 import { chains, ensureChain, walletFor, type ChainId } from "../chain";
 import { friendly } from "../errors";
 import { NATIVE, short, wait } from "../words";
-import { Banner, Button, Card, Disclosure, Field, GroupedAddress, Segmented, TextInput, AddressInput, AmountInput, List, Row, Badge, Toggle } from "../ui/components";
+import { AutoHeight, Banner, Button, Card, Disclosure, Field, GroupedAddress, Reveal, Segmented, TextInput, AddressInput, AmountInput, List, Row, Badge, Toggle } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { ConnectHelp } from "./ConnectHelp";
 import { MAINNET } from "../deployments";
@@ -72,6 +72,8 @@ export function Create({ chainId, account, connect, client, onOpen }: Props) {
         ))}
       </fieldset>
 
+      {/* switching the answer swaps what is below with a short fade, not a cut */}
+      <div className="lk-stack lk-swap-soft" key={who + (account ? "+" : "-")}>
       {who === "set" && (account
         ? <Wizard chainId={chainId} account={account} client={client} connect={connect} onOpen={onOpen} />
         : <>
@@ -90,11 +92,12 @@ export function Create({ chainId, account, connect, client, onOpen }: Props) {
             <div className="lk-actions">
               <Button size="lg" icon="arrow" loading={busy} disabled={!open.trim()} onClick={openExisting}>Open it</Button>
             </div>
-            {problem && <Banner tone="danger" title="Something went wrong">{problem}</Banner>}
+            <Reveal show={!!problem}><Banner tone="danger" title="Something went wrong">{problem}</Banner></Reveal>
           </div>
         </Card>
       )}
       {who === "guard" && !account && <ConnectHelp connect={connect} title="Connect your guardian wallet" />}
+      </div>
 
       {(chainId === 1952 || (chainId === 196 && MAINNET?.vault)) && (
         <div className="lk-actions">
@@ -189,6 +192,9 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
             ))}
           </ol>
 
+          {/* the card slides to the height of the next step while the step fades in, so nothing below jumps */}
+          <AutoHeight>
+          <div key={step} className="lk-swap-soft">
           {step === 0 && (
             <div className="lk-form">
               <h2 className="lk-h2">Pick your guardian</h2>
@@ -219,7 +225,7 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
                 children={(id) => <TextInput id={id} mono invalid={!!guardian && !gOk} value={guardian} placeholder="0x…" onChange={(e) => changeGuardian(e.target.value.trim())}
                   suffix={!guardian ? <button type="button" className="lk-link" onClick={doPaste}>Paste</button> : undefined} />} />
               {gOk && (
-                <div className="lk-cr-check">
+                <div className="lk-cr-check lk-swap">
                   <span className="lk-cr-lab">Open your guardian wallet and check that the first and last characters match.</span>
                   <GroupedAddress address={getAddress(guardian)} />
                   <label className="lk-cr-ck"><input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} /><span>Yes, this is the address in my wallet</span></label>
@@ -280,9 +286,11 @@ function Wizard({ chainId, account, client, connect, onOpen }: Pick<Props, "chai
                 <Button size="lg" icon="lock" loading={busy} onClick={create}>Create the vault</Button></div>
             </div>
           )}
+          </div>
+          </AutoHeight>
         </div>
       </Card>
-      {problem && <Banner tone="danger" title="Something went wrong">{problem}</Banner>}
+      <Reveal show={!!problem}><Banner tone="danger" title="Something went wrong">{problem}</Banner></Reveal>
     </>
   );
 }

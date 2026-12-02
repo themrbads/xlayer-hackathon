@@ -2,13 +2,14 @@ import { toHexAddress } from "../lookalike";
 // The Latchkey component library. Every screen is built from these, so spacing, colour,
 // states and wording stay the same everywhere. See /design/ for the living sheet.
 import {
-  createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState,
+  createContext, forwardRef, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState,
   type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes,
 } from "react";
 import { ChainMark, Icon, type IconName } from "./icons";
 import { clock, grouped, timeOfDay } from "./format";
 import { blockie } from "./identicon";
 import { usd } from "../fiat";
+import { useNow } from "../clock";
 import "./tokens.css";
 import "./components.css";
 
@@ -24,11 +25,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   block?: boolean;
 }
 export function Button({ variant = "primary", size = "md", icon, loading, block, children, className, disabled, ...rest }: ButtonProps) {
+  const s = size === "sm" ? 16 : 18;
+  // a button keeps its width while it works: the spinner takes the icon's place, or sits over the words
   return (
     <button {...rest} disabled={disabled || loading} aria-busy={loading || undefined}
-      className={cx("lk-btn", `lk-btn-${variant}`, `lk-btn-${size}`, block && "lk-block", className)}>
-      {loading ? <span className="lk-spin" aria-hidden /> : icon && <Icon name={icon} size={size === "sm" ? 16 : 18} />}
-      {children && <span>{children}</span>}
+      className={cx("lk-btn", `lk-btn-${variant}`, `lk-btn-${size}`, block && "lk-block", loading && !icon && "lk-btn-busy", className)}>
+      {icon && (loading ? <span className="lk-spin" style={{ width: s, height: s }} aria-hidden /> : <Icon name={icon} size={s} />)}
+      {children && <span className="lk-btn-tx">{children}</span>}
+      {loading && !icon && <span className="lk-spin lk-btn-over" aria-hidden />}
     </button>
   );
 }
@@ -145,6 +149,7 @@ export function EmptyState({ icon = "lock", title, children, action }: { icon?: 
   return <div className="lk-empty"><span className="lk-empty-ic"><Icon name={icon} size={22} /></span><b>{title}</b>{children && <p>{children}</p>}{action}</div>;
 }
 
+/** A grey placeholder while something loads. It fades in only after a moment, so a quick answer never flashes it. */
 export function Skeleton({ h = 16, w = "100%" }: { h?: number; w?: number | string }) {
   return <span className="lk-skel" style={{ height: h, width: w }} aria-hidden />;
 }
@@ -239,33 +244,112 @@ export function trapTab(e: KeyboardEvent, box: HTMLElement | null) {
 }
 export function Modal({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const state = usePresence(open, 170);
+  // while it closes, the sheet keeps showing what it showed when open (the screen behind may already have moved on)
+  const last = useRef({ title, children, footer });
+  if (open) last.current = { title, children, footer };
+  const shown = last.current;
+  // the latest onClose, so a parent passing a new function on each render does not move the focus around
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
     const esc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") return onClose();
+      if (e.key === "Escape") return closeRef.current();
       if (e.key === "Tab") trapTab(e, ref.current);
     };
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("keydown", esc); prev?.focus?.(); };
-  }, [open, onClose]);
-  if (!open) return null;
+  }, [open]);
+  if (state === "closed") return null;
+  const closing = state === "closing";
   return (
-    <div className="lk-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="lk-modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <header><h3>{title}</h3><IconButton icon="x" label="Close" onClick={onClose} /></header>
-        <div className="lk-modal-body">{children}</div>
-        {footer && <footer>{footer}</footer>}
+    <div className="lk-scrim" data-state={state} onMouseDown={(e) => !closing && e.target === e.currentTarget && onClose()} {...(closing ? { inert: "", "aria-hidden": true } : {})}>
+      <div className="lk-modal" role="dialog" aria-modal="true" aria-label={shown.title} tabIndex={-1} ref={ref}>
+        <header><h3>{shown.title}</h3><IconButton icon="x" label="Close" onClick={onClose} /></header>
+        <div className="lk-modal-body">{shown.children}</div>
+        {shown.footer && <footer>{shown.footer}</footer>}
       </div>
     </div>
   );
 }
 
+// ------------------------------------------------------------------ Motion
+const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** "open" while shown, "closing" for `ms` after it is hidden (so it can animate out), then "closed". Instant with reduced motion. */
+export function usePresence(open: boolean, ms = 180): "open" | "closing" | "closed" {
+  const [state, setState] = useState<"open" | "closing" | "closed">(open ? "open" : "closed");
+  useEffect(() => {
+    if (open) { setState("open"); return; }
+    if (still()) { setState("closed"); return; }
+    setState((s) => (s === "closed" ? s : "closing"));
+    const t = setTimeout(() => setState("closed"), ms);
+    return () => clearTimeout(t);
+  }, [open, ms]);
+  if (open) return "open";
+  return state === "open" ? (still() ? "closed" : "closing") : state;
+}
+
+/** Shows or hides a block by growing or shrinking its height with a fade, instead of popping in and pushing the page. */
+export function Reveal({ show, children, className }: { show: boolean; children: ReactNode; className?: string }) {
+  const state = usePresence(show, 200);
+  const last = useRef(children);
+  if (show) last.current = children;
+  // what is there when the screen opens is simply there; only later changes grow or fold
+  const first = useRef(show);
+  if (!show) first.current = false;
+  if (state === "closed") return null;
+  return (
+    <div className={cx("lk-reveal", first.current && "lk-reveal-still", className)} data-state={state} {...(state === "closing" ? { inert: "", "aria-hidden": true } : {})}>
+      <div>{show ? children : last.current}</div>
+    </div>
+  );
+}
+
+/** A box whose height follows its content smoothly (steps of a form, an answer that grows), so nothing below jumps. */
+export function AutoHeight({ children, className }: { children: ReactNode; className?: string }) {
+  const outer = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const o = outer.current, i = inner.current;
+    if (!o || !i || typeof ResizeObserver === "undefined") return;
+    let h = i.offsetHeight, t: ReturnType<typeof setTimeout> | undefined;
+    const ro = new ResizeObserver(() => {
+      const next = i.offsetHeight;
+      if (next === h) return;
+      const from = o.style.height ? o.getBoundingClientRect().height : h;
+      h = next;
+      if (still()) return;
+      // runs after layout and before paint: pin the old height, then let it slide to the new one
+      o.style.transition = "none"; o.style.overflow = "hidden"; o.style.height = `${from}px`;
+      void o.offsetHeight;
+      o.style.transition = ""; o.style.height = `${next}px`;
+      clearTimeout(t);
+      t = setTimeout(() => { o.style.height = ""; o.style.overflow = ""; }, 260);
+    });
+    ro.observe(i);
+    return () => { ro.disconnect(); clearTimeout(t); };
+  }, []);
+  return <div ref={outer} className={cx("lk-autoh", className)}><div ref={inner}>{children}</div></div>;
+}
+
+/** Text that changes every second (a countdown). Only this small piece redraws on each tick. */
+export function Live({ children }: { children: (now: number) => ReactNode }) {
+  const now = useNow();
+  return <>{children(now)}</>;
+}
+
+/** The hold ring, keeping time by itself: it counts down to `eta` without redrawing the screen around it. */
+export function LiveRing({ eta, total, size, caption }: { eta: number; total: number; size?: number; caption?: string }) {
+  const now = useNow();
+  return <HoldRing remaining={eta - now} total={total} size={size} caption={caption} at={eta} />;
+}
+
 // ------------------------------------------------------------------- Toast
 /** A toast. `spin` shows a spinner (waiting on the wallet or the chain); `sticky` keeps it until it is updated or closed. */
 export interface ToastOpts { tone: Tone; title?: ReactNode; text?: ReactNode; href?: string; hrefLabel?: string; spin?: boolean; sticky?: boolean }
-interface ToastItem extends ToastOpts { id: number; n: number }
+interface ToastItem extends ToastOpts { id: number; n: number; leaving?: boolean }
 export interface ToastApi { show: (o: ToastOpts) => number; update: (id: number, o: ToastOpts) => void; drop: (id: number) => void }
 const ToastCtx = createContext<(tone: Tone, text: ReactNode, href?: string) => void>(() => {});
 const ToastApiCtx = createContext<ToastApi>({ show: () => 0, update: () => {}, drop: () => {} });
@@ -276,7 +360,14 @@ export const useToasts = () => useContext(ToastApiCtx);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
-  const drop = useCallback((id: number) => { clearTimeout(timers.current.get(id)); timers.current.delete(id); setItems((x) => x.filter((i) => i.id !== id)); }, []);
+  // a closed toast first slides away and folds up (so the others glide down), then it is removed
+  const drop = useCallback((id: number) => {
+    clearTimeout(timers.current.get(id));
+    const gone = () => { timers.current.delete(id); setItems((x) => x.filter((i) => i.id !== id)); };
+    if (still()) return gone();
+    setItems((x) => x.map((i) => (i.id === id ? { ...i, leaving: true } : i)));
+    timers.current.set(id, setTimeout(gone, 200));
+  }, []);
   const arm = useCallback((id: number, sticky?: boolean) => {
     clearTimeout(timers.current.get(id)); timers.current.delete(id);
     if (!sticky) timers.current.set(id, setTimeout(() => drop(id), 7000));
@@ -287,7 +378,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const same = !o.title && !o.spin && typeof o.text === "string" ? x.find((i) => !i.title && i.tone === o.tone && i.text === o.text) : undefined;
       if (same) { arm(same.id, o.sticky); return x.map((i) => (i === same ? { ...i, n: i.n + 1, href: o.href ?? i.href } : i)); }
       arm(id, o.sticky);
-      return [...x.slice(-2), { ...o, id, n: 1 }];
+      const live = x.filter((i) => !i.leaving);
+      return [...x.filter((i) => i.leaving), ...live.slice(-2), { ...o, id, n: 1 }];
     });
     return id;
   }, [arm]);
@@ -303,15 +395,20 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {children}
         <div className="lk-toasts" role="status" aria-live="polite">
           {items.map((t) => (
-            <div key={t.id} className={cx("lk-toast", `lk-toast-${t.tone}`, !!t.title && "lk-toast-2")}>
-              {t.spin ? <span className="lk-spin lk-toast-spin" aria-hidden /> : <Icon name={bannerIcon[t.tone]} size={18} />}
-              <span className="lk-toast-tx">
-                {t.title && <b className="lk-toast-t">{t.title}</b>}
-                {t.text && <span>{t.text}{t.n > 1 && <b className="lk-toast-n"> ×{t.n}</b>}</span>}
-                {t.href && t.title && <a href={t.href} target="_blank" rel="noreferrer">{t.hrefLabel ?? "View on OKLink"} <Icon name="external" size={12} /></a>}
-              </span>
-              {t.href && !t.title && <a href={t.href} target="_blank" rel="noreferrer">View</a>}
-              <button aria-label="Dismiss" onClick={() => drop(t.id)}><Icon name="x" size={14} /></button>
+            <div key={t.id} className="lk-toast-slot" data-state={t.leaving ? "closing" : "open"} {...(t.leaving ? { "aria-hidden": true } : {})}>
+              <div className={cx("lk-toast", `lk-toast-${t.tone}`, !!t.title && "lk-toast-2")}>
+                {/* the same toast changes in place (confirm in wallet, submitted, confirmed): only the inside fades to the new words */}
+                <span className="lk-toast-in" key={`${t.tone}:${String(t.title ?? "")}:${t.spin ? 1 : 0}`}>
+                  {t.spin ? <span className="lk-spin lk-toast-spin" aria-hidden /> : <Icon name={bannerIcon[t.tone]} size={18} />}
+                  <span className="lk-toast-tx">
+                    {t.title && <b className="lk-toast-t">{t.title}</b>}
+                    {t.text && <span>{t.text}{t.n > 1 && <b className="lk-toast-n"> ×{t.n}</b>}</span>}
+                    {t.href && t.title && <a href={t.href} target="_blank" rel="noreferrer">{t.hrefLabel ?? "View on OKLink"} <Icon name="external" size={12} /></a>}
+                  </span>
+                  {t.href && !t.title && <a href={t.href} target="_blank" rel="noreferrer">View</a>}
+                </span>
+                <button aria-label="Dismiss" onClick={() => drop(t.id)}><Icon name="x" size={14} /></button>
+              </div>
             </div>
           ))}
         </div>

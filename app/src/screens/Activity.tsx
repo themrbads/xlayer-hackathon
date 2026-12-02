@@ -26,7 +26,7 @@ export function Activity() {
 
   // headings by day, using the chain's clock so "Today" matches the times shown
   const dayOf = (t?: number) => {
-    if (t === undefined) return "Earlier";
+    if (t === undefined) return undefined;
     const d = new Date(t * 1000), n = new Date(now * 1000);
     const same = (x: Date, y: Date) => x.toDateString() === y.toDateString();
     if (same(d, n)) return "Today";
@@ -34,9 +34,10 @@ export function Activity() {
     return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: d.getFullYear() === n.getFullYear() ? undefined : "numeric" });
   };
   const days: { day: string; rows: Entry[] }[] = [];
+  // an event whose time is still loading stays under the heading above it, so nothing regroups when the times arrive
   for (const e of shown) {
-    const day = dayOf(e.time);
     const last = days[days.length - 1];
+    const day = dayOf(e.time) ?? last?.day ?? "Recent";
     if (last && last.day === day) last.rows.push(e); else days.push({ day, rows: [e] });
   }
 
@@ -53,8 +54,8 @@ export function Activity() {
             <EmptyState icon="list" title="Nothing here yet" action={<Button variant="secondary" onClick={() => setFilter("all")}>Show everything</Button>}>
               Rule changes and guardian actions show up here when they happen.
             </EmptyState>
-          ) : days.map((d) => (
-            <section key={d.day} aria-label={d.day}>
+          ) : days.map((d, i) => (
+            <section key={i} aria-label={d.day}>
               <h3 className="lk-day">{d.day}</h3>
               <ul className="lk-list">{d.rows.map((e) => <Event key={e.key} e={e} owner={view.owner} guardian={view.guardian} explorer={explorer} onOpen={() => go("home")} />)}</ul>
             </section>
@@ -98,7 +99,7 @@ function Event({ e, owner, guardian, explorer, onOpen }: { e: Entry; owner: stri
           </ol>
         )}
         <div className="lk-ev-f">
-          <span>{e.time ? when(e.time) : "Time not loaded"}</span>
+          <span key={e.time ? "t" : "n"} className={e.time ? "lk-swap" : "lk-later"}>{e.time ? when(e.time) : "Time not loaded"}</span>
           {e.open !== undefined && <button type="button" className="lk-proof lk-ev-go" onClick={onOpen}>See waiting item #{String(e.open)} <Icon name="chevron" size={13} /></button>}
           <a className="lk-proof" href={`${explorer}/tx/${txHash(e.key)}`} target="_blank" rel="noreferrer" aria-label={`Proof: see "${e.title}" on the block explorer`}>Proof <Icon name="external" size={13} /></a>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatUnits } from "viem";
-import { Badge, Banner, Button, Card, EmptyState, Field, AddressInput, AmountInput, Segmented, AddressChip, TokenAvatar } from "../ui/components";
+import { Badge, Banner, Button, Card, EmptyState, Field, AddressInput, AmountInput, Live, Reveal, Segmented, AddressChip, TokenAvatar } from "../ui/components";
 import { useV } from "../ctx";
 import { vaultAbi } from "../vault";
 import { amountText, short, wait, when, type TokenMeta } from "../words";
@@ -30,14 +30,17 @@ export function Approvals() {
   const amount = useMemo(() => (unlimited ? 0n : parseAmount(amt, m)), [amt, m, unlimited]);
   const secs = BigInt(hours * 3600);
   const [preview, setPreview] = useState<{ ok: boolean; fast?: boolean; text: string } | null>(null);
+  const [checking, setChecking] = useState(false);
 
+  // a new check keeps the last answer on screen (dimmed) until it is back, so the banner does not blink
   useEffect(() => {
-    setPreview(null);
-    if (!isAddress(spender) || amount === 0n || !/^0x[0-9a-fA-F]{40}$/.test(token)) return;
+    if (!isAddress(spender) || amount === 0n || !/^0x[0-9a-fA-F]{40}$/.test(token)) { setPreview(null); setChecking(false); return; }
     let live = true;
+    setChecking(true);
     client.simulateContract({ address: vault, abi: vaultAbi, functionName: "approveSpender", args: [token as any, spender as any, amount, secs], account: view.owner })
       .then((r: any) => live && setPreview({ ok: true, fast: !!r.result[0], text: r.result[0] ? "This goes in right away." : `This will wait ${wait(view.delay)} first. Either key can cancel it while it waits.` }))
-      .catch((e: any) => live && setPreview({ ok: false, text: friendly(e) }));
+      .catch((e: any) => live && setPreview({ ok: false, text: friendly(e) }))
+      .finally(() => live && setChecking(false));
     return () => { live = false; };
   }, [spender, amount, secs, token, vault, client, view.owner, view.delay, m]);
 
@@ -80,7 +83,7 @@ export function Approvals() {
                 </div>
                 <div className="lk-appr-end">
                   <span className="lk-appr-lab">Expires</span>
-                  <Badge tone={done ? "neutral" : "guard"} icon="clock">{done ? "Ended" : `Expires in ${wait(p.expiry - now)}`}</Badge>
+                  <Badge tone={done ? "neutral" : "guard"} icon="clock">{done ? "Ended" : <Live>{(n) => `Expires in ${wait(p.expiry - n)}`}</Live>}</Badge>
                   <small>{done ? "Ended" : "Ends"} {when(p.expiry)}</small>
                 </div>
                 {done
@@ -101,7 +104,7 @@ export function Approvals() {
           <Field label="Most it can spend" children={(id) => (
             <>
               <AmountInput id={id} value={amt} onChange={setAmt} symbol={m?.symbol} />
-              {unlimited && (
+              <Reveal show={unlimited}>
                 <div className="lk-refuse">
                   <Banner tone="danger" title="Unlimited is refused">An app with unlimited approval can empty the vault. Pick the amount this one job needs.</Banner>
                   {offers.length > 0 && (
@@ -113,7 +116,7 @@ export function Approvals() {
                     </>
                   )}
                 </div>
-              )}
+              </Reveal>
             </>
           )} />
           <Field label="For how long" children={() => <Segmented label="Duration" value={hours} onChange={setHours} options={[{ value: 1, label: "1 hour" }, { value: 24, label: "1 day" }, { value: 168, label: "7 days" }]} />} />
@@ -130,9 +133,11 @@ export function Approvals() {
             ) : "Fill in the app, the most it can spend and for how long. What you are allowing is written out here before you confirm."}
           </div>
 
-          {preview && <Banner tone={preview.ok ? (preview.fast ? "safe" : "wait") : "danger"} icon={preview.ok ? (preview.fast ? "check" : "clock") : "warn"}>{preview.text}</Banner>}
+          <Reveal show={!!preview}>
+            {preview && <div className={checking ? "lk-stale" : undefined}><Banner tone={preview.ok ? (preview.fast ? "safe" : "wait") : "danger"} icon={preview.ok ? (preview.fast ? "check" : "clock") : "warn"}>{preview.text}</Banner></div>}
+          </Reveal>
           <div className="lk-actions">
-            <Button size="lg" disabled={busy || role !== "owner" || amount === 0n || !isAddress(spender) || (preview ? !preview.ok : true)} loading={busy}
+            <Button size="lg" disabled={busy || checking || role !== "owner" || amount === 0n || !isAddress(spender) || (preview ? !preview.ok : true)} loading={busy}
               onClick={() => run("Approval", write("approveSpender", [token, spender, amount, secs]))}>Approve with a limit</Button>
             {role !== "owner" && <span className="lk-sub">Only the owner key can approve.</span>}
           </div>

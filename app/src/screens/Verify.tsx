@@ -1,9 +1,9 @@
 // "Verify this decision": the vault's policy circuit, re-run in this browser from the netlist stored on
 // chain, next to the chain's own answer. Shows the eight facts, the verdict, a gate diagram and the rules.
 // With `send` it reads the facts of that send from the vault; without, the facts are switches to try.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Address, Hex } from "viem";
-import { Badge, Banner, Button, Skeleton } from "../ui/components";
+import { AutoHeight, Badge, Banner, Button, Reveal, Skeleton } from "../ui/components";
 import { Icon } from "../ui/icons";
 import { useV } from "../ctx";
 import { vaultAbi } from "../vault";
@@ -15,7 +15,7 @@ export interface SendFacts { token: string; to: string; amount: bigint; isApprov
 
 type Load = { circuit: Circuit; vaultHash?: Hex } | { error: string } | null;
 
-export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?: boolean; why?: string }) {
+export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?: boolean; why?: ReactNode }) {
   const { view, client, vault, explorer, chainId } = useV();
   const policy = view.policy;
   const [load, setLoad] = useState<Load>(null);
@@ -37,17 +37,20 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
     return () => { live = false; };
   }, [client, vault, policy?.processor, policy?.circuit]);
 
-  // the facts of this send, read live from the vault
+  // the facts of this send, read live from the vault. When the vault changes the facts are read again, but the
+  // ones on screen stay until the new ones arrive (only a different send starts from empty)
   const sendKey = send ? `${send.token}:${send.to}:${send.amount}:${!!send.isApproval}` : "";
+  const factsFor = useRef(sendKey);
   useEffect(() => {
     if (!send) return;
     let live = true;
-    setBits(null); setFactsError(null);
+    if (factsFor.current !== sendKey) { factsFor.current = sendKey; setBits(null); }
+    setFactsError(null);
     client.readContract({ address: vault, abi: vaultAbi, functionName: "policyInputs", args: [send.token, send.to, send.amount, !!send.isApproval] } as any)
       .then((b) => live && setBits(Number(b)))
       .catch(() => live && setFactsError("This vault could not list the facts of this send. Older vaults (version 1) do not have that."));
     return () => { live = false; };
-  }, [client, vault, sendKey, view.readAt]);
+  }, [client, vault, sendKey, view]);
 
   // the chain's own answer for the same byte
   useEffect(() => {
@@ -73,6 +76,7 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
   const toggle = (i: number) => !send && setBits((b) => (b ?? 0) ^ (1 << i));
 
   return (
+    <AutoHeight>
     <div className="lk-vf">
       <p className="lk-vf-lead">
         {send
@@ -107,24 +111,28 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
       {circuit && bits !== null && (
         <>
           <section className="lk-vf-verdicts" aria-label="The answer">
+            {/* each answer fades in where the last one was; "Asking the chain" only shows if the chain takes a while,
+                and the boxes keep their height, so flipping a fact never makes the area blink or jump */}
             <div className="lk-vf-v" data-testid="verify-browser" data-verdict={browser ?? ""}>
               <span className="lk-vf-who"><Icon name="eye" size={14} /> Worked out in your browser</span>
-              <Answer v={browser} />
+              <span className="lk-vf-slot"><Answer key={String(browser)} v={browser} /></span>
             </div>
             <div className="lk-vf-v" data-testid="verify-chain" data-verdict={typeof chain === "number" ? chain : ""}>
               <span className="lk-vf-who"><Icon name="link" size={14} /> The chain's answer</span>
-              {chain === "asking" ? <span className="lk-vf-asking" data-testid="verify-asking"><span className="lk-spin" aria-hidden /> Asking the chain…</span> : chain === "error" ? <span className="lk-sub">The processor did not answer.</span> : <Answer v={chain} />}
+              <span className="lk-vf-slot">
+                {chain === "asking" ? <span className="lk-vf-asking lk-later" data-testid="verify-asking"><span className="lk-spin" aria-hidden /> Asking the chain…</span>
+                  : chain === "error" ? <span className="lk-sub lk-swap">The processor did not answer.</span> : <Answer key={chain} v={chain} />}
+              </span>
             </div>
             <div className="lk-vf-match" data-testid="verify-match" data-match={match === null ? "" : String(match)}>
-              {match === null ? <span className="lk-sub">{chain === "error" ? "Cannot compare" : "Comparing…"}</span>
-                : match ? <Badge tone="safe" icon="check">They match</Badge>
-                : <Badge tone="danger" icon="warn">They do not match</Badge>}
+              {match === null ? <span className={"lk-sub " + (chain === "error" ? "lk-swap" : "lk-later")}>{chain === "error" ? "Cannot compare" : "Comparing…"}</span>
+                : <span className="lk-swap" key={String(match)}>{match ? <Badge tone="safe" icon="check">They match</Badge> : <Badge tone="danger" icon="warn">They do not match</Badge>}</span>}
             </div>
           </section>
 
-          {fired.length > 0 && (
+          <Reveal show={fired.length > 0}>
             <p className="lk-vf-why"><b>Why it waits:</b> {fired.map((r) => r.why).join("; ")}.</p>
-          )}
+          </Reveal>
           {send && finalFast !== undefined && (
             <p className="lk-vf-final">
               {finalFast
@@ -168,14 +176,15 @@ export function Verify({ send, finalFast, why }: { send?: SendFacts; finalFast?:
         </>
       )}
     </div>
+    </AutoHeight>
   );
 }
 
 function Answer({ v }: { v: number | null }) {
   if (v === null) return <Skeleton h={22} w={120} />;
   return v === 1
-    ? <b className="lk-vf-ans ok"><Icon name="send" size={16} /> Fast lane allowed</b>
-    : <b className="lk-vf-ans hold"><Icon name="clock" size={16} /> Must wait</b>;
+    ? <b className="lk-vf-ans ok lk-swap"><Icon name="send" size={16} /> Fast lane allowed</b>
+    : <b className="lk-vf-ans hold lk-swap"><Icon name="clock" size={16} /> Must wait</b>;
 }
 
 function NoPolicy() {
@@ -253,7 +262,7 @@ export function VerifyToggle({ fast, children }: { fast: boolean; children: Reac
       <Button size="sm" variant="ghost" icon={open ? "x" : "eye"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {open ? "Hide the check" : fast ? "Why right away? Check it" : "Why does it wait? Check it"}
       </Button>
-      {open && children}
+      <Reveal show={open}>{children}</Reveal>
     </div>
   );
 }

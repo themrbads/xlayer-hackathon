@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { AddressTag, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, HoldRing, Identicon, Modal, TokenAvatar } from "../ui/components";
+import { AddressTag, AutoHeight, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, Identicon, Live, LiveRing, Modal, Reveal, TokenAvatar } from "../ui/components";
 import { Icon, type IconName } from "../ui/icons";
 import { clock, span, timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
@@ -80,9 +80,12 @@ export function Home() {
   return (
     <>
       <div className="lk-stack lk-home" {...lock}>
-        {primary && <GuardianScreen a={primary} onStop={() => setSheet({ t: "stop", a: primary })} onFreeze={() => setSheet({ t: "freeze" })} onLeave={() => setSheet({ t: "leave", a: primary })} onRelease={() => run("Release", write("release", [primary.id]))} />}
+        <Reveal show={!!primary}>
+          {primary && <GuardianScreen a={primary} onStop={() => setSheet({ t: "stop", a: primary })} onFreeze={() => setSheet({ t: "freeze" })} onLeave={() => setSheet({ t: "leave", a: primary })} onRelease={() => run("Release", write("release", [primary.id]))} />}
+        </Reveal>
 
-        {view.frozen && <Status waiting={waiting} keys={keys} fastFor={fastFor} />}
+        {/* frozen goes to the top; the two places fold in and out together, so the card seems to move instead of jumping */}
+        <Reveal show={view.frozen}><Status frozen waiting={waiting} keys={keys} fastFor={fastFor} /></Reveal>
 
         <Balance waiting={waiting} actions={keys && !view.frozen && (role === "owner" || !primary) ? (
           <div className="lk-acts" role="group" aria-label="Actions">
@@ -92,27 +95,27 @@ export function Home() {
           </div>
         ) : null} />
 
-        {!view.frozen && <Status waiting={waiting} keys={keys} fastFor={fastFor} />}
+        <Reveal show={!view.frozen}><Status frozen={false} waiting={waiting} keys={keys} fastFor={fastFor} /></Reveal>
 
-        {result && (
+        <Reveal show={!!result}>
           <Card tone="safe">
             <div className="lk-result" role="status">
               {result}
               <div><Button size="sm" variant="secondary" onClick={() => setResult(null)}>Got it</Button></div>
             </div>
           </Card>
-        )}
+        </Reveal>
 
-        {cards.length > 0 && (
+        <Reveal show={cards.length > 0}>
           <section className="lk-stack" aria-label="Waiting">
             <h2 className="lk-h2">Waiting <Badge tone="wait">{waiting.length}</Badge></h2>
             {cards.map((a) => <WaitingCard key={String(a.id)} a={a} left={left.has(String(a.id))} onStop={() => stopAsk(a)} />)}
           </section>
-        )}
+        </Reveal>
 
-        {waiting.length === 0 && !view.frozen && (
+        <Reveal show={waiting.length === 0 && !view.frozen}>
           <Card><EmptyState icon="clock" title="Nothing is waiting">When a send is not to a saved address, or is over the daily limit, it shows up here with a countdown.</EmptyState></Card>
-        )}
+        </Reveal>
       </div>
 
       <Modal open={sheet?.t === "freeze"} title="Freeze everything?" onClose={close}
@@ -152,10 +155,10 @@ const NOT_COVERS = [
   "What happens outside this vault",
 ];
 
-function Status({ waiting, keys, fastFor }: { waiting: ActionRow[]; keys: boolean; fastFor: number }) {
+function Status({ frozen, waiting, keys, fastFor }: { frozen: boolean; waiting: ActionRow[]; keys: boolean; fastFor: number }) {
   const { view, role, now, busy, run, write } = useV();
 
-  if (view.frozen) {
+  if (frozen) {
     const mine = role === "owner" ? view.ownerUnfreeze : view.guardianUnfreeze;
     const by = view.frozenBy;
     return (
@@ -186,15 +189,18 @@ function Status({ waiting, keys, fastFor }: { waiting: ActionRow[]; keys: boolea
   const started = one ? startedBy(one, view) : undefined;
   return (
     <Card tone={hot ? "wait" : "safe"} className="lk-hero lk-hero-top">
+      {/* waiting <-> protected: the words fade over and the card eases to its new height */}
+      <AutoHeight>
       <div className="lk-hero-in">
         <span className={hot ? "lk-hero-ic wait" : "lk-hero-ic"}><Icon name={hot ? "clock" : "lock"} size={30} /></span>
         <div className="lk-status-body">
+          <div className="lk-status-words lk-swap" key={hot ? "hot" : "calm"}>
           {hot ? (
             <>
               <h2>{one ? `${WORDS[kindOf(one)].a} is waiting` : `${waiting.length} things are waiting`}</h2>
               <p>
                 The latch is holding {one ? "it" : "them"}, and either key can stop {one ? "it" : "them"}.
-                {started?.time ? ` Started ${span(Math.max(0, now - started.time))} ago.` : ""} Look, then cancel or let {one ? "it" : "them"} run.
+                {started?.time ? <Live>{(n) => ` Started ${span(Math.max(0, n - started.time!))} ago.`}</Live> : ""} Look, then cancel or let {one ? "it" : "them"} run.
               </p>
             </>
           ) : (
@@ -208,6 +214,7 @@ function Status({ waiting, keys, fastFor }: { waiting: ActionRow[]; keys: boolea
               </p>
             </>
           )}
+          </div>
           <div className="lk-cover">
             <Disclosure title="What does Protected cover?">
               <div className="lk-cover-cols">
@@ -218,6 +225,7 @@ function Status({ waiting, keys, fastFor }: { waiting: ActionRow[]; keys: boolea
           </div>
         </div>
       </div>
+      </AutoHeight>
     </Card>
   );
 }
@@ -266,11 +274,11 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
     <Card tone={ready ? "safe" : "wait"}>
       <div className="lk-wc">
         <div className="lk-ringrow">
-          <HoldRing remaining={remaining} total={view.delay} size={96} at={a.eta} />
+          <LiveRing eta={a.eta} total={view.delay} size={96} />
           <div className="lk-ringtx">
             <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
             <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
-            <span>{a.held ? "Either key can cancel it. Only the guardian can release it." : ready ? "The wait is over. Either key can still cancel it." : `In ${span(remaining)}. Either key can cancel it before then.`}</span>
+            <span>{a.held ? "Either key can cancel it. Only the guardian can release it." : ready ? "The wait is over. Either key can still cancel it." : <Live>{(n) => `In ${span(a.eta - n)}. Either key can cancel it before then.`}</Live>}</span>
           </div>
         </div>
         {k === "change"
@@ -292,7 +300,7 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
           <div><dt>Where the money is</dt><dd>{WORDS[k].still}</dd></div>
           <div><dt>Who can stop it</dt><dd>{who}, until it runs.</dd></div>
           {a.held ? <div><dt>When it runs</dt><dd><b>Not until the guardian releases it.</b> The wait alone is not enough for a look-alike address.</dd></div> :
-          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : `, in ${span(remaining)}.`}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>}
+          <div><dt>When it runs</dt><dd><b>{ready ? "Now" : clockAt(a.eta, now)}</b>{ready ? "" : <Live>{(n) => `, in ${span(a.eta - n)}.`}</Live>}{why}{view.frozen ? " The vault is frozen, so it cannot run until both keys unfreeze." : ""}</dd></div>}
           <div><dt>If nobody acts</dt><dd>{a.held ? `It never runs. After ${end} it lapses and ${WORDS[k].lapse}.` : <>{ready ? "Anyone can finish it now" : `After ${clockAt(a.eta, now)} anyone can finish it`}, for 7 days (until {end}). After that it lapses and {WORDS[k].lapse}.</>}</dd></div>
         </dl>
         </Disclosure>
@@ -334,16 +342,15 @@ function RoundAction({ icon, label, name, tone, disabled, onClick }: { icon: Ico
 
 /** Today's fast lane for one token: how much can still leave right away. */
 function FastLane({ i, compact }: { i: TokenInfo; compact?: boolean }) {
-  const { now } = useV();
   if (i.cap === 0n) return <p className="lk-lane-t">No fast lane. Every send waits.</p>;
   const used = i.cap > i.remaining ? i.cap - i.remaining : 0n;
   const leftPct = Math.max(0, Math.min(100, Number((i.remaining * 1000n) / i.cap) / 10));
-  const toReset = 86400 - (now % 86400); // the contract's day is timestamp / 86400, so it turns over at midnight UTC
   return (
     <div className="lk-lane">
       <div className="lk-lane-t">
         <span><b>{amountText(i.remaining, i)}</b> left today in the fast lane, of {amountText(i.cap, i)}</span>
-        {!compact && <span className="lk-lane-r">{amountText(used, i)} used · resets in {span(toReset)} (midnight UTC)</span>}
+        {/* the contract's day is timestamp / 86400, so it turns over at midnight UTC */}
+        {!compact && <span className="lk-lane-r">{amountText(used, i)} used · resets in <Live>{(n) => span(86400 - (n % 86400))}</Live> (midnight UTC)</span>}
       </div>
       <div className="lk-meter lk-meter-lane" role="img" aria-label={`Today's fast lane: ${amountText(used, i)} used, ${amountText(i.remaining, i)} left`}><i style={{ width: `${leftPct}%` }} /></div>
     </div>
@@ -413,7 +420,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
           <h2>{WORDS[k].a} is waiting. Was it you?</h2>
           {a.held && <Held twin={twin} />}
           <div className="lk-ringrow">
-            <HoldRing remaining={remaining} total={view.delay} size={88} at={a.eta} />
+            <LiveRing eta={a.eta} total={view.delay} size={88} />
             <div className="lk-ringtx">
               <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
               <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
@@ -439,7 +446,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
               </div>
             )}
             <div><dt>Started by</dt><dd>{by ? <>{by}{started?.time ? `, ${clockAt(started.time, now)}` : ""}</> : "Not shown here. Check Activity."}</dd></div>
-            <div><dt>Runs in</dt><dd>{a.held ? <b>Not until the guardian releases it</b> : ready ? <b>Now</b> : <><b>{clock(remaining)}</b>, at {clockAt(a.eta, now)}</>}</dd></div>
+            <div><dt>Runs in</dt><dd>{a.held ? <b>Not until the guardian releases it</b> : ready ? <b>Now</b> : <><b><Live>{(n) => clock(a.eta - n)}</Live></b>, at {clockAt(a.eta, now)}</>}</dd></div>
             <div><dt>Money is</dt><dd>{k === "send" ? "Still in the vault" : WORDS[k].still}</dd></div>
           </dl>
           <p className="lk-sub">If this was not you or the owner, stop it. Stopping is safe: {WORDS[k].lapse}, and the owner can start it again if it was real.</p>

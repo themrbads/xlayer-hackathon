@@ -1,6 +1,6 @@
 // Names for addresses ("Mum", "Landlord"). The contract only stores addresses, so a name lives in this
 // browser only: it is not on the chain, and another device or another person will not see it.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const key = (vault: string) => `lk-names:${vault.toLowerCase()}`;
 const read = (vault: string): Record<string, string> => {
@@ -26,5 +26,5 @@ export function useNames(vault: string): Names {
     setAll(next);
     window.dispatchEvent(new Event("lk-names"));
   }, [vault]);
-  return { get, set, all };
+  return useMemo(() => ({ get, set, all }), [get, set, all]);
 }

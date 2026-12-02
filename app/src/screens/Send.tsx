@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Banner, Button, Card, Field, GroupedAddress, Modal, TextInput, AddressInput, AmountInput } from "../ui/components";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Banner, Button, Card, Field, GroupedAddress, Live, Modal, Reveal, TextInput, AddressInput, AmountInput } from "../ui/components";
+import { chainNow } from "../clock";
 import { Icon } from "../ui/icons";
 import { timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
@@ -44,15 +45,24 @@ export function Send() {
   const isOwner = role === "owner";
   const fast = !!outcome && "now" in outcome && outcome.now;
   const held = !!outcome && "now" in outcome && !outcome.now;
+  // while a new check runs, the last answer stays on screen (dimmed) instead of vanishing and coming back;
+  // the button still waits for the new answer
+  const shownRef = useRef<Outcome>(null);
+  const valid = isAddress(to) && amount > 0n;
+  if (outcome || !checking || !valid) shownRef.current = valid ? outcome : null;
+  const shown = shownRef.current;
+  const stale = checking && !outcome;
+  const showFast = !!shown && "now" in shown && shown.now;
+  const showHeld = !!shown && "now" in shown && !shown.now;
   const ready = isOwner && amount > 0n && isAddress(to) && (fast || held);
   const nameOf = (a: string) => names.get(a);
 
   // Why a send waits, in the order a person would ask: not saved, still getting ready, over the limit.
-  const whyWaits = () => {
+  const whyWaits = (): ReactNode => {
     const rec = view.recipients.find((x) => same(x.address, to));
     const info = view.tokens[token];
     if (!rec) return known.some((k) => same(k, to)) ? "It is not a saved address." : "It is a new address.";
-    if (rec.activeAt > now) return `This saved address is still getting ready (${countdown(rec.activeAt - now)} left).`;
+    if (rec.activeAt > now) return <Live>{(n) => `This saved address is still getting ready (${countdown(rec.activeAt - n)} left).`}</Live>;
     if (info && amount > info.remaining) return `It is over today's limit. ${amountText(info.remaining, info)} is left for today, so send that much or less to skip the wait.`;
     return view.policy ? "The vault's extra rule (a TapeOut circuit) said it should wait. Review it to see why." : "It is outside the fast lane.";
   };
@@ -70,7 +80,7 @@ export function Send() {
     : checking ? "Checking what will happen." : "";
 
   const start = async () => {
-    const startedAt = now;
+    const startedAt = chainNow();
     const wasFast = fast;
     // One short toast for a held send, because the result card below says the rest.
     const ok = await run("Send", write("send", [token, to, amount]), wasFast ? undefined : { done: "Wait started." });
@@ -89,19 +99,19 @@ export function Send() {
           {isAddress(to) && <XRay address={to} />}
           <Field label="Amount" aside={view.tokens[token] && <>In vault: {amountText(view.tokens[token].balance, view.tokens[token])}</>}
             children={(id) => <AmountInput id={id} value={amt} onChange={setAmt} symbol={m?.symbol} />} />
-          {outcome && "error" in outcome && <Banner tone="danger" title="This cannot be sent">{outcome.error}</Banner>}
-          {fast && (
-            <div className="lk-line lk-line-safe" role="status">
+          <Reveal show={!!shown && "error" in shown}>{shown && "error" in shown && <Banner tone="danger" title="This cannot be sent">{shown.error}</Banner>}</Reveal>
+          <Reveal show={showFast}>
+            <div className={"lk-line lk-line-safe" + (stale ? " lk-stale" : "")} role="status">
               <span className="lk-line-ic"><Icon name="check" size={16} /></span>
               <span><b>Goes right away.</b> A saved address, with room left in today's limit. This goes out right away and cannot be undone.</span>
             </div>
-          )}
-          {held && (
-            <div className="lk-line lk-line-wait" role="status">
+          </Reveal>
+          <Reveal show={showHeld}>
+            <div className={"lk-line lk-line-wait" + (stale ? " lk-stale" : "")} role="status">
               <span className="lk-line-ic"><Icon name="clock" size={16} /></span>
               <span><b>Waits {wait(view.delay)}.</b> {whyWaits()} This will wait, and either key can cancel it before then.</span>
             </div>
-          )}
+          </Reveal>
           <div className="lk-actions lk-send-act">
             <Button size="lg" icon={fast ? "send" : held ? "clock" : "arrow"} disabled={busy || !ready} onClick={() => setReview(true)}>{label}</Button>
             {reason && <span className="lk-sub" id="lk-send-why">{reason}</span>}
@@ -148,7 +158,7 @@ function Result({ sent, again }: { sent: Sent; again: () => void }) {
   const eta = act?.eta ?? sent.startedAt + view.delay;
   const at = eta - now > 20 * 3600 ? when(eta) : timeOfDay(eta);
   return (
-    <div className="lk-stack">
+    <div className="lk-stack lk-swap-soft">
       <div className={`lk-result ${sent.held ? "lk-result-hot" : "lk-result-ok"}`} role="status">
         <span className="lk-result-chip">{sent.held ? <><Icon name="clock" size={14} /> Held by the latch</> : <><Icon name="check" size={14} /> Sent</>}</span>
         {sent.held ? (
@@ -184,7 +194,7 @@ function SaveOffer({ to }: { to: string }) {
     return (
       <div className="lk-line lk-line-safe" role="status">
         <span className="lk-line-ic"><Icon name="check" size={16} /></span>
-        <span><b>{nameOf(to) ?? "This address"} is saved.</b> {rec.activeAt > now ? `Ready in ${countdown(rec.activeAt - now)}. Until then a send to it waits.` : "Sends to it can go right away."}</span>
+        <span><b>{nameOf(to) ?? "This address"} is saved.</b> {rec.activeAt > now ? <Live>{(n) => `Ready in ${countdown(rec.activeAt - n)}. Until then a send to it waits.`}</Live> : "Sends to it can go right away."}</span>
       </div>
     );
   }

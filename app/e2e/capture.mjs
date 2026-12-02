@@ -7,7 +7,8 @@
 //   cd app && node e2e/capture.mjs
 //
 // Uses the installed Google Chrome (never downloads a browser). The wallet is faked the same way as smoke.mjs:
-// it forwards to the node's unlocked test accounts. Clips land in e2e/videos/ (git-ignored), one per scene
+// it forwards to the node's unlocked test accounts. Switching between the owner and the guardian goes through the
+// wallet's "accountsChanged" event, as in a real wallet, so the clips never show a page reload (a white flash). Clips land in e2e/videos/ (git-ignored), one per scene
 // (.webm with Playwright's recorder, .mp4 with the screencast fallback, see below):
 //   01-create-vault, 02-fast-send, 03-waiting-send, 04-guardian-cancel (phone size),
 //   05-lookalike-held-released, 06-freeze
@@ -119,6 +120,7 @@ async function sceneRun(name, { as = owner, size = DESKTOP, mobile = false } = {
   await ctx.exposeFunction("nodeRpc", (m, p) => rpc(m, p));
   await ctx.addInitScript(({ as }) => {
     window.__acct = sessionStorage.getItem("acct") || as;
+    const listeners = {};
     window.ethereum = {
       request: async ({ method, params }) => {
         if (method === "eth_requestAccounts" || method === "eth_accounts") return [window.__acct];
@@ -126,8 +128,11 @@ async function sceneRun(name, { as = owner, size = DESKTOP, mobile = false } = {
         if (method === "eth_sendTransaction") params = [{ ...params[0], from: window.__acct }];
         return window.nodeRpc(method, params);
       },
-      on() {}, removeListener() {},
+      on(event, fn) { (listeners[event] ||= new Set()).add(fn); },
+      removeListener(event, fn) { listeners[event]?.delete(fn); },
     };
+    // switch accounts the way a real wallet does: it tells the page with "accountsChanged", no reload
+    window.__switchAccount = (a) => { window.__acct = a; sessionStorage.setItem("acct", a); listeners.accountsChanged?.forEach((fn) => fn([a])); };
   }, { as });
   const page = await ctx.newPage();
   const video = pwVideo ? page.video() : null;
@@ -156,7 +161,14 @@ const tab = (page, t) => page.getByRole("tab", { name: t }).click();
 const pause = (page, ms) => page.waitForTimeout(ms);
 // the held card is an alert that names the look-alike; plain text search would also find the help list
 const seeHeld = (page) => page.getByRole("alert").filter({ hasText: "Look-alike address" }).first().waitFor({ timeout: T });
-const asAccount = async (page, a) => { await page.evaluate((x) => sessionStorage.setItem("acct", x), a); await page.reload(); await see(page, "Money in the vault"); };
+// the wallet switches account and tells the page; the page follows without reloading
+const asAccount = async (page, a) => {
+  await page.evaluate((x) => window.__switchAccount(x), a);
+  if (a.toLowerCase() === guardian.toLowerCase()) await see(page, "You are the guardian");
+  else await page.locator(".lk-role-guard").waitFor({ state: "detached", timeout: T });
+};
+// the page reads the vault again when its tab gets focus (as when you come back from the wallet app), no reload needed
+const refresh = (page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 const balance = async (a) => BigInt(await rpc("eth_getBalance", [a, "latest"]));
 
 // 1. create a vault: 2 minute wait, 1 OKB daily limit, one saved address (the friend)
@@ -179,8 +191,8 @@ await scene("01-create-vault", {}, async (page) => {
   assert.ok(vault, "the address bar holds the new vault");
   // put 5 test OKB in, so the next scenes have something to protect
   await rpc("eth_sendTransaction", [{ from: owner, to: vault, value: "0x" + (5n * 10n ** 18n).toString(16) }]);
-  await page.reload();
-  await see(page, "Money in the vault");
+  await refresh(page);
+  await page.waitForFunction(() => /^5\b/.test(document.querySelector(".lk-bal-amt > b")?.textContent?.trim() ?? ""), null, { timeout: T });
   await pause(page, 1500);
 });
 console.log("vault", vault);
@@ -235,7 +247,7 @@ await scene("04-guardian-cancel", { as: guardian, size: PHONE, mobile: true }, a
 // 5. the owner pastes a look-alike of the friend's address: the app warns, the vault holds the send
 //    for the guardian. The guardian checks and releases it; after the wait it can run.
 await scene("05-lookalike-held-released", {}, async (page) => {
-  await page.goto(vaultUrl()); // open on the overview, so the reloads below come back to it
+  await page.goto(vaultUrl());
   await see(page, "Money in the vault");
   await tab(page, /^Send/);
   await see(page, "Send money out");
@@ -254,8 +266,9 @@ await scene("05-lookalike-held-released", {}, async (page) => {
   // the wait passing is not enough: move the test chain 3 minutes on and show it still waits for the guardian
   await rpc("evm_increaseTime", [180]);
   await rpc("evm_mine");
-  await page.reload();
-  await seeHeld(page);
+  await refresh(page);
+  await page.locator(".lk-ring.ready").first().waitFor({ timeout: T }); // the wait is over on the ring...
+  await seeHeld(page); // ...and it still waits for the guardian
   await pause(page, 1500);
   await asAccount(page, guardian);
   await seeHeld(page);

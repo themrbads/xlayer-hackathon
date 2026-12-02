@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { parseUnits, isAddress as viemIsAddress } from "viem";
 import type { ReactNode } from "react";
 import { checkAddress, diffMask, isAddress } from "../lookalike";
-import { Button, GroupedAddress, Select, TextInput } from "../ui/components";
+import { Button, GroupedAddress, Live, Select, TextInput } from "../ui/components";
 import { Icon, type IconName } from "../ui/icons";
 import { NATIVE, short, wait, type TokenMeta } from "../words";
 import "./send.css";
@@ -43,7 +43,7 @@ export function AddressVerdict({ target, known, view, now, use = "other", loadin
     if (rec && rec.activeAt > now) {
       return (
         <Verdict tone="wait" mark="clock" title={`${nm ?? "This address"} is saved, but still getting ready`}>
-          Ready in {countdown(rec.activeAt - now)}. Until then a send to it waits {wait(view.delay)}.
+          Ready in <Live>{(n) => countdown(rec.activeAt - n)}</Live>. Until then a send to it waits {wait(view.delay)}.
         </Verdict>
       );
     }

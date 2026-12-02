@@ -4,6 +4,7 @@ import { getAddress, type Address, type PublicClient } from "viem";
 import { vaultAbi } from "./vault";
 import { readInPieces } from "./logs";
 import { NATIVE } from "./words";
+import { setChainTime } from "./clock";
 import type { ActionRow, ActivityItem, TokenInfo, View } from "./types";
 
 export const erc20 = [
@@ -28,23 +29,41 @@ const getActionV1 = [{ type: "function", name: "getAction", stateMutability: "vi
 
 const HISTORY_BLOCKS = 40; // how many blocks with events the first visit walks back through
 
-export function useVault(client: PublicClient, vault: Address | "", fromBlock: bigint) {
-  const [view, setView] = useState<View | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const cache = useRef<{ vault?: string; from?: bigint; next: bigint; logs: any[]; times: Map<bigint, number>; newest: bigint; v2?: boolean }>({ next: 0n, logs: [], times: new Map(), newest: 0n });
-  const busy = useRef(false); // a slow read is never started twice
+type Cache = { next: bigint; logs: any[]; times: Map<bigint, number>; newest: bigint; v2?: boolean; loaded: boolean };
 
-  const load = useCallback(async () => {
-    if (!vault || busy.current) return;
-    busy.current = true;
+/** Two reads of the same vault are the same when everything but the read time matches. */
+function same(a: any, b: any): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const k of ka) if (!same(a[k], b[k])) return false;
+  return true;
+}
+export const sameView = (a: View, b: View) => same({ ...a, now: 0, readAt: 0 }, { ...b, now: 0, readAt: 0 });
+
+export function useVault(client: PublicClient, vault: Address | "", fromBlock: bigint) {
+  // the view belongs to one vault: a new vault starts empty (skeletons once), a refresh keeps the old view on screen
+  const key = `${client.chain?.id}:${vault.toLowerCase()}:${fromBlock}`;
+  const [state, setState] = useState<{ key: string; view: View | null; error: string | null }>({ key, view: null, error: null });
+  const keyNow = useRef(key);
+  keyNow.current = key;
+  const caches = useRef(new Map<string, Cache>());
+  const running = useRef<{ key: string; p: Promise<void> } | null>(null);
+  const queued = useRef<Promise<void> | null>(null);
+
+  const readOnce = useCallback(async (k: string) => {
+    if (!vault) return;
+    const mine = () => keyNow.current === k; // an answer for a vault that is no longer open is dropped
+    let c = caches.current.get(k);
+    if (!c) {
+      c = { next: fromBlock, logs: [], times: new Map(), newest: 0n, loaded: false };
+      try { const saved = localStorage.getItem(keep(client.chain?.id, vault, fromBlock)); if (saved) { const o = load_(saved); c.next = o.next ?? fromBlock; c.logs = o.logs; c.newest = o.newest ?? 0n; } } catch { /* no storage, read it again */ }
+      caches.current.set(k, c);
+    }
     try {
       const read = (functionName: string, args: any[] = []) =>
         (client.readContract as any)({ address: vault, abi: vaultAbi, functionName, args }) as Promise<any>;
-      const c = cache.current;
-      if (c.vault !== vault || c.from !== fromBlock) {
-        c.vault = vault; c.from = fromBlock; c.next = fromBlock; c.logs = []; c.newest = 0n; c.v2 = undefined;
-        try { const saved = localStorage.getItem(keep(client.chain?.id, vault, fromBlock)); if (saved) { const o = load_(saved); c.next = o.next ?? fromBlock; c.logs = o.logs; c.newest = o.newest ?? 0n; } } catch { /* no storage, read it again */ }
-      }
       // Version 2 reads go out in the same round trip as the rest; on a version 1 vault they fail, which is how we tell.
       const tryV2 = c.v2 !== false;
       const r2 = (fn: string, args: any[] = []) => (tryV2 ? read(fn, args).catch(() => undefined) : Promise.resolve(undefined));
@@ -56,6 +75,7 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
       if (c.v2 === undefined) c.v2 = lastEvent !== undefined;
       const v2 = c.v2;
       const head = block.number as bigint;
+      if (mine()) setChainTime(Number(block.timestamp), Date.now(), !c.loaded);
 
       // limits and balances for the tokens the vault lists itself (version 2) start now, alongside the history read
       const readToken = async (t: string): Promise<TokenInfo> => {
@@ -165,28 +185,47 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
         agent: Boolean(agent), version: v2 ? 2 : 1, twins: Object.fromEntries(twins),
         now: Number(block.timestamp), readAt: Date.now(),
       });
-      // draw now; event times (one block read each) fill in a moment later
-      setView(make());
-      setError(null);
+      const commit = (v: View) => mine() && setState((s) => ({ key: k, view: s.key === k && s.view && sameView(s.view, v) ? s.view : v, error: null }));
+      // the first visit draws at once and fills the event times in a moment later; a refresh keeps the
+      // old view on screen and swaps in the new one once, complete, so nothing on screen moves twice
+      const first = !c.loaded;
+      if (first || !need.length) commit(make());
       if (need.length) {
-        await Promise.all(need.map(async (b) => { try { c.times.set(b, Number((await client.getBlock({ blockNumber: b })).timestamp)); } catch { /* shown without a time */ } }));
-        setView(make());
+        await Promise.all(need.map(async (b) => { try { c!.times.set(b, Number((await client.getBlock({ blockNumber: b })).timestamp)); } catch { /* shown without a time */ } }));
+        commit(make());
       }
+      c.loaded = true;
     } catch (e: any) {
-      setError(e.shortMessage || e.message);
-    } finally {
-      busy.current = false;
+      if (mine()) setState((s) => (s.key === k ? { ...s, error: e.shortMessage || e.message } : { key: k, view: null, error: e.shortMessage || e.message }));
     }
   }, [client, vault, fromBlock]);
 
-  useEffect(() => { setView(null); setError(null); }, [vault, client]);
-  useEffect(() => { load(); const t = setInterval(load, 8000); return () => clearInterval(t); }, [load]);
-  return { view, error, reload: load };
-}
+  /** Reads the vault. If a read is already running, one more runs right after it, so a caller always gets fresh data. */
+  const reload = useCallback((): Promise<void> => {
+    if (!vault) return Promise.resolve();
+    const k = key;
+    const cur = running.current;
+    if (cur && cur.key === k) {
+      if (!queued.current) queued.current = cur.p.then(() => { queued.current = null; return reload(); });
+      return queued.current;
+    }
+    const p: Promise<void> = readOnce(k).finally(() => { if (running.current?.p === p) running.current = null; });
+    running.current = { key: k, p };
+    return p;
+  }, [key, vault, readOnce]);
+  // the timer and coming back to the tab only read when nothing is running yet
+  const poll = useCallback(() => { if (!running.current || running.current.key !== key) void reload(); }, [key, reload]);
 
-/** Chain time that keeps ticking between reads, so a countdown moves every second. */
-export function useChainNow(view: View | null): number {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 1000); return () => clearInterval(t); }, []);
-  return view ? view.now + Math.floor((Date.now() - view.readAt) / 1000) : Math.floor(Date.now() / 1000);
+  useEffect(() => {
+    poll();
+    const t = setInterval(poll, 8000);
+    // back from the wallet app or another tab: read now instead of waiting for the timer
+    const back = () => { if (document.visibilityState === "visible") poll(); };
+    window.addEventListener("focus", back);
+    document.addEventListener("visibilitychange", back);
+    return () => { clearInterval(t); window.removeEventListener("focus", back); document.removeEventListener("visibilitychange", back); };
+  }, [poll]);
+
+  const mineNow = state.key === key;
+  return { view: mineNow ? state.view : null, error: mineNow ? state.error : null, reload };
 }
