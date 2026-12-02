@@ -12,8 +12,8 @@ import "./design.css";
 try { document.documentElement.dataset.theme = localStorage.getItem("lk-theme") === "light" ? "light" : "dark"; } catch { document.documentElement.dataset.theme = "dark"; }
 
 const swatches: { group: string; items: [string, string, string][] }[] = [
-  { group: "Paper and ink", items: [["--bg", "Page", "White behind everything"], ["--surface", "Plate", "Cards and inputs"], ["--surface-2", "Inset", "Wells, tabs, chips"], ["--line", "Line", "Hairlines"], ["--ink", "Ink", "Text and primary buttons"], ["--ink-2", "Ink 2", "Body copy"], ["--ink-3", "Ink 3", "Hints and labels"]] },
-  { group: "Meaning", items: [["--latch", "Latch", "Held, waiting, needs a decision"], ["--safe", "Safe", "Protected, done, allowed"], ["--danger", "Stop", "Frozen, cancel, refuse"], ["--guard", "Guardian", "The second key"]] },
+  { group: "Paper and ink", items: [["--bg", "Page", "Near-black (dark, the default) or white"], ["--surface", "Plate", "Cards and inputs"], ["--surface-2", "Inset", "Wells, tabs, chips"], ["--line", "Line", "Hairlines"], ["--ink", "Ink", "Text"], ["--ink-2", "Ink 2", "Body copy"], ["--ink-3", "Ink 3", "Hints and labels"]] },
+  { group: "Meaning", items: [["--latch", "Latch", "Held, waiting, the main button in dark"], ["--safe", "Safe", "Protected, done, allowed"], ["--danger", "Stop", "Frozen, cancel, refuse"], ["--guard", "Guardian", "The second key"]] },
 ];
 const type: [string, string, string][] = [["Display 48", "var(--t-3xl)", "var(--font-display)"], ["Title 30", "var(--t-2xl)", "var(--font-display)"], ["Heading 22", "var(--t-xl)", "var(--font-display)"], ["Body 15.5", "var(--t-md)", "var(--font-ui)"], ["Small 13.5", "var(--t-sm)", "var(--font-ui)"], ["Address 14", "14px", "var(--font-mono)"]];
 const icons: IconName[] = ["lock", "unlock", "key", "shield", "clock", "check", "x", "warn", "info", "copy", "external", "snow", "phone", "plus", "arrow", "send", "user", "link", "eye", "trash", "refresh", "chevron", "book", "list", "sun", "moon"];

@@ -9,7 +9,7 @@
 .lk-vd-body p { margin: 0; }
 .lk-vd-body b { color: var(--ink); }
 .lk-vd-safe { background: var(--safe-bg); border-color: var(--safe-line); } .lk-vd-safe .lk-vd-ic { background: var(--safe); color: #fff; }
-.lk-vd-wait { background: var(--latch-bg); border-color: var(--latch-line); } .lk-vd-wait .lk-vd-ic { background: var(--latch); color: #fff; }
+.lk-vd-wait { background: var(--latch-bg); border-color: var(--latch-line); } .lk-vd-wait .lk-vd-ic { background: var(--latch); color: var(--on-latch); }
 .lk-vd-danger { background: var(--danger-bg); border-color: var(--danger); } .lk-vd-danger .lk-vd-ic { background: var(--danger); color: #fff; }
 .lk-vd-cmp { display: grid; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--danger-line); }
 .lk-vd-who { display: block; font: 600 11px var(--font-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-bottom: 3px; overflow-wrap: anywhere; }
@@ -24,7 +24,7 @@
 .lk-line b { color: var(--ink); }
 .lk-line-ic { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--ink-3); color: var(--surface); margin-top: 1px; }
 .lk-line-safe { background: var(--safe-bg); border-color: var(--safe-line); } .lk-line-safe .lk-line-ic { background: var(--safe); color: #fff; }
-.lk-line-wait { background: var(--latch-bg); border-color: var(--latch-line); } .lk-line-wait .lk-line-ic { background: var(--latch); color: #fff; }
+.lk-line-wait { background: var(--latch-bg); border-color: var(--latch-line); } .lk-line-wait .lk-line-ic { background: var(--latch); color: var(--on-latch); }
 .lk-send-act { display: grid; gap: 8px; justify-items: start; }
 .lk-send-act .lk-btn { max-width: 100%; }
 .lk-send-act .lk-btn span { overflow-wrap: anywhere; text-align: left; }
@@ -34,7 +34,7 @@
 .lk-rv-card { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); }
 .lk-rv-lab { font: 600 11px var(--font-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin-top: 6px; }
 .lk-rv-lab:first-child { margin-top: 0; }
-.lk-rv-amt { font: 700 var(--t-2xl)/1.1 var(--font-display); color: var(--ink); overflow-wrap: anywhere; }
+.lk-rv-amt { font: 600 var(--t-2xl)/1.1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); overflow-wrap: anywhere; }
 .lk-rv-head { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--latch-ink); }
 .lk-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .lk-tl li { position: relative; display: grid; gap: 2px; padding: 0 0 16px 28px; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.5; }

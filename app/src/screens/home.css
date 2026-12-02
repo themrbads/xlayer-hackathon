@@ -71,7 +71,7 @@
 .lk-bal::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 28px 28px; background-position: -1px -1px; -webkit-mask-image: radial-gradient(80% 90% at 100% 0%, #000, transparent 75%); mask-image: radial-gradient(80% 90% at 100% 0%, #000, transparent 75%); }
 .lk-bal-in { display: grid; gap: 16px; padding: 20px 22px 22px; grid-template-columns: minmax(0, 1fr); }
 .lk-bal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
-.lk-bal-tag { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 600; }
+.lk-eyebrow.lk-bal-tag { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 600; }
 .lk-live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--safe); box-shadow: 0 0 0 3px color-mix(in srgb, var(--safe) 22%, transparent), 0 0 10px var(--safe); flex: none; }
 .lk-bal .lk-owns { margin-top: -8px; font: 500 var(--t-xs)/1.3 var(--font-mono); color: var(--ink-3); }
 .lk-bal-main { display: flex; align-items: center; gap: 14px; padding-top: 2px; }

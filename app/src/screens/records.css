@@ -73,7 +73,7 @@
 .lk-ev-when { display: grid; justify-items: end; gap: 1px; }
 .lk-ev-ago { font: 500 var(--t-sm) var(--font-mono); color: var(--ink-2); white-space: nowrap; }
 .lk-ev-at { font-size: var(--t-xs); color: var(--ink-3); white-space: nowrap; }
-.lk-hash { font: 500 var(--t-xs) var(--font-mono); color: var(--ink-3); }
+.lk-hash { display: inline-block; margin-right: 6px; font: 500 var(--t-xs) var(--font-mono); color: var(--ink-3); }
 .lk-ev-f .lk-proof { font-weight: 600; }
 @media (max-width: 600px) {
   .lk-ev { grid-template-columns: 36px minmax(0, 1fr); }

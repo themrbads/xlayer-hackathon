@@ -10,7 +10,7 @@
 .lk-cr-fork legend { font: 600 var(--t-lg) var(--font-display); padding: 0; margin-bottom: 10px; }
 .lk-cr-fork label { display: grid; align-content: start; grid-template-columns: 22px 1fr; gap: 2px 12px; align-items: start; padding: 14px; min-height: 44px; border: 1.5px solid var(--line); border-radius: var(--r-lg); background: var(--surface); cursor: pointer; }
 .lk-cr-fork label:hover { border-color: var(--line-strong); }
-.lk-cr-fork label.on { border-color: var(--ink); box-shadow: var(--plate); }
+.lk-cr-fork label.on { border-color: var(--latch); box-shadow: 0 0 0 1px var(--latch) inset, 0 0 22px -12px var(--latch); }
 .lk-cr-fork label:has(input:focus-visible) { box-shadow: var(--focus); }
 .lk-cr-fork input { margin: 3px 0 0; width: 18px; height: 18px; accent-color: var(--latch); }
 .lk-cr-fork b { font: 700 var(--t-md) var(--font-ui); }
