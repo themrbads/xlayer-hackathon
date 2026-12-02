@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Banner, Button, Card, EmptyState, Field, List, Row, AddressInput, AddressChip, Modal, TextInput } from "../ui/components";
+import { Badge, Banner, Button, Card, EmptyState, Field, List, Live, Row, AddressInput, AddressChip, Modal, TextInput } from "../ui/components";
 import { useV } from "../ctx";
 import { short, wait } from "../words";
 import { AddressVerdict, countdown, isAddress } from "./shared";
@@ -41,7 +41,7 @@ export function People() {
               <Row key={r.address} icon="user" tone={pending ? "wait" : "safe"}
                 title={<span className="lk-pp-t">{nm && <b className="lk-pp-name">{nm}</b>}<AddressChip address={r.address} explorer={explorer} /></span>}
                 meta={pending
-                  ? <span className="lk-pp-m"><Badge tone="wait" icon="clock">Getting ready</Badge> <b>ready in {countdown(r.activeAt - now)}</b>. Until then, sends to it wait too.</span>
+                  ? <span className="lk-pp-m"><Badge tone="wait" icon="clock">Getting ready</Badge> <b>ready in <Live>{(n) => countdown(r.activeAt - n)}</Live></b>. Until then, sends to it wait too.</span>
                   : <span className="lk-pp-m"><Badge tone="safe" icon="check">Active</Badge> Sends up to the daily limit go right away.</span>}
                 right={<>
                   {role === "owner" && <Button size="sm" variant="ghost" className="lk-tap" onClick={() => { setNaming(r.address); setDraft(nm ?? ""); }}>{nm ? "Rename" : "Add a name"}</Button>}

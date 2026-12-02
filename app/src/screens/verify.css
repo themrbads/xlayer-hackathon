@@ -4,7 +4,8 @@
 .lk-vf-lead b { color: var(--ink); }
 .lk-vf-h { font: 600 var(--t-sm) var(--font-ui); color: var(--ink); margin: 0 0 8px; letter-spacing: 0; }
 .lk-vf-wrap { display: grid; gap: 12px; justify-items: start; }
-.lk-vf-wrap > .lk-vf { justify-self: stretch; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.lk-vf-wrap > .lk-reveal { justify-self: stretch; }
+.lk-vf-wrap .lk-vf { justify-self: stretch; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 
 /* facts: one row each, a dot that is lit when the fact is true */
 .lk-vf-facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -15,7 +16,8 @@ button.lk-vf-fact:hover { border-color: var(--line-strong); }
 button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
 .lk-vf-ft { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .lk-vf-ft b { color: var(--ink); font-size: var(--t-sm); }
-.lk-vf-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); }
+.lk-vf-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); transition: background var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out); }
+.lk-vf-yn { transition: color var(--t-fast) var(--ease-out); }
 .lk-vf-yn { flex: none; font: 700 11px var(--font-mono); text-transform: uppercase; color: var(--ink-3); }
 .lk-vf-facts .on .lk-vf-fact { background: var(--latch-bg); border-color: var(--latch-line); }
 .lk-vf-facts .on .lk-vf-dot { background: var(--latch); border-color: var(--latch); }
@@ -29,6 +31,8 @@ button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
 .lk-vf-ans.ok { color: var(--safe-ink); }
 .lk-vf-ans.hold { color: var(--latch-ink); }
 .lk-vf-match { grid-column: 1 / -1; min-height: 24px; }
+/* one line tall whatever it holds (an answer, "Asking the chain", nothing yet), so the boxes never change height */
+.lk-vf-slot { display: flex; align-items: center; min-height: 26px; }
 /* while the chain has not answered the byte on screen: neutral, never a stale verdict */
 .lk-vf-asking { display: flex; gap: 8px; align-items: center; min-height: 22px; font: 500 var(--t-sm) var(--font-ui); color: var(--ink-3); }
 .lk-vf-asking .lk-spin { width: 14px; height: 14px; }
@@ -53,7 +57,7 @@ button.lk-vf-fact:focus-visible { box-shadow: var(--focus); }
 
 /* the written rules */
 .lk-vf-rules { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
-.lk-vf-rules li { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
+.lk-vf-rules li { display: flex; gap: 8px; align-items: flex-start; font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; transition: color var(--t-fast) var(--ease-out); }
 .lk-vf-rules li svg { flex: none; margin-top: 2px; color: var(--ink-3); }
 .lk-vf-rules li.hit { color: var(--ink); }
 .lk-vf-rules li.hit svg { color: var(--latch); }

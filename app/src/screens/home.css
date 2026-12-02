@@ -2,7 +2,8 @@
 
 /* ---------- status card (Protected / waiting / frozen) */
 .lk-status-body { flex: 1; min-width: 220px; display: grid; gap: 8px; }
-.lk-status-body > p { color: var(--ink-2); }
+.lk-status-body > p, .lk-status-words > p { color: var(--ink-2); }
+.lk-status-words { display: grid; gap: 8px; }
 .lk-hero-ic.wait { background: var(--latch); }
 .lk-hero-top .lk-hero-in { flex-wrap: nowrap; align-items: flex-start; }
 .lk-hero-top .lk-hero-ic { margin-top: 2px; }
