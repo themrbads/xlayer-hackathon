@@ -8,7 +8,8 @@ import {
 import { Icon, Mark, type IconName } from "./ui/icons";
 import "./design.css";
 
-try { const t = localStorage.getItem("lk-theme"); if (t) document.documentElement.dataset.theme = t; } catch { /* private mode */ }
+// the same rule as the app: dark unless the person chose light
+try { document.documentElement.dataset.theme = localStorage.getItem("lk-theme") === "light" ? "light" : "dark"; } catch { document.documentElement.dataset.theme = "dark"; }
 
 const swatches: { group: string; items: [string, string, string][] }[] = [
   { group: "Paper and ink", items: [["--bg", "Page", "White behind everything"], ["--surface", "Plate", "Cards and inputs"], ["--surface-2", "Inset", "Wells, tabs, chips"], ["--line", "Line", "Hairlines"], ["--ink", "Ink", "Text and primary buttons"], ["--ink-2", "Ink 2", "Body copy"], ["--ink-3", "Ink 3", "Hints and labels"]] },

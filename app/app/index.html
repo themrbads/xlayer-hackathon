@@ -6,8 +6,10 @@
     <title>Latchkey app: your vault</title>
     <meta name="description" content="Create or open a Latchkey vault on X Layer. Unusual sends wait, and a second key can cancel them." />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1114" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#08090b" />
+    <!-- dark unless the person chose light; set before the first paint so the page never flashes white -->
+    <script>try{document.documentElement.dataset.theme=localStorage.getItem("lk-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+    <style>html[data-theme="dark"]{background:#08090b}</style>
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

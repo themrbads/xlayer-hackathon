@@ -51,10 +51,10 @@ export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: numb
 export function Mark({ size = 28, held = true }: { size?: number; held?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Latchkey" className="lk-mark">
-      <rect width="64" height="64" rx="16" fill="var(--ink)" />
-      <rect x="12" y="24" width="40" height="16" rx="8" fill="var(--ink-2)" />
+      <rect width="64" height="64" rx="16" fill="var(--mark-plate)" />
+      <rect x="12" y="24" width="40" height="16" rx="8" fill="var(--mark-track)" />
       <rect className="lk-mark-bolt" x={held ? 26 : 12} y="26" width={held ? 26 : 22} height="12" rx="6" fill="var(--latch)" />
-      <circle cx="19" cy="32" r="3" fill="var(--on-ink)" />
+      <circle cx="19" cy="32" r="3" fill="var(--mark-dot)" />
     </svg>
   );
 }
