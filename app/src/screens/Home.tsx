@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { AddressTag, AutoHeight, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, Identicon, Live, LiveRing, Modal, Reveal, TokenAvatar } from "../ui/components";
+import { AddressTag, AutoHeight, Badge, Button, Card, Disclosure, EmptyState, Fiat, GroupedAddress, Identicon, Live, LiveRing, Modal, NetworkBadge, Reveal, TokenAvatar } from "../ui/components";
 import { Icon, type IconName } from "../ui/icons";
 import { clock, span, timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
@@ -359,21 +359,23 @@ function FastLane({ i, compact }: { i: TokenInfo; compact?: boolean }) {
 
 /** The first thing on Overview, like every wallet: what the vault holds, today's fast lane, and the main actions. */
 function Balance({ waiting, actions }: { waiting: ActionRow[]; actions: ReactNode }) {
-  const { view } = useV();
+  const { view, chainId } = useV();
   const main = view.tokens[NATIVE];
   const others = Object.entries(view.tokens).filter(([t]) => t !== NATIVE);
   const heldOf = (tok: string) => waiting.filter((a) => a.kind === 0 && same(a.token, tok)).reduce((s, a) => s + a.amount, 0n);
   const heldMain = heldOf(NATIVE);
   return (
-    <section className="lk-card lk-bal" aria-label="Money in the vault">
+    // always a dark panel, like the live vault card on the home page
+    <section className="lk-card lk-bal lk-dark" aria-label="Money in the vault">
       <div className="lk-bal-in">
         <div className="lk-bal-top">
-          <span className="lk-eyebrow">Money in the vault</span>
-          <span className="lk-sub lk-owns"><Identicon address={view.owner} size={16} />{short(view.owner)} owns it</span>
+          <span className="lk-eyebrow lk-bal-tag"><i className="lk-live" aria-hidden="true" />Money in the vault</span>
+          <NetworkBadge chainId={chainId} />
         </div>
+        <span className="lk-sub lk-owns"><Identicon address={view.owner} size={14} />{short(view.owner)} owns it</span>
         {main && (
           <div className="lk-bal-main">
-            <TokenAvatar symbol={main.symbol} size={36} />
+            <TokenAvatar symbol={main.symbol} size={44} />
             <div className="lk-bal-amt">
               <b>{amountText(main.balance, main).replace(/ \S+$/, "")} <small>{main.symbol}</small></b>
               <span className="lk-bal-sub"><Fiat amount={main.balance} symbol={main.symbol} decimals={main.decimals} testNote /></span>
