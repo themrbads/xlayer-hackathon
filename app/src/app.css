@@ -36,6 +36,7 @@
 .lk-hero > .lk-card-body { padding: 0; }
 .lk-hero h2 { display: flex; align-items: center; gap: 10px; font: 650 var(--t-2xl)/1.1 var(--font-display); letter-spacing: -.025em; }
 .lk-hero h2::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--safe)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--dot, var(--safe)) 18%, transparent), 0 0 12px var(--dot, var(--safe)); }
+@media (max-width: 560px) { .lk-hero h2 { font-size: var(--t-xl); } }
 .lk-card-wait.lk-hero { --dot: var(--latch); } .lk-card-danger.lk-hero { --dot: var(--danger); }
 .lk-hero-tx { flex: 1; min-width: 220px; display: grid; gap: 6px; }
 .lk-hero-tx h2 { font-size: var(--t-3xl); }
