@@ -6,6 +6,7 @@ import { useV } from "../ctx";
 import { amountText, describeConfig, NATIVE, rulesNow, wait, when } from "../words";
 import { MAINNET, tapeoutTx } from "../deployments";
 import { Verify } from "./Verify";
+import { AgentBadge } from "./Agent";
 import "./records.css";
 
 const GRACE = 7 * 86400;
@@ -40,7 +41,7 @@ function VaultDetails() {
   const rows = [
     { k: "Vault", v: <AddressLine address={vault} explorer={link} /> },
     { k: "Network", v: <><NetworkBadge chainId={chainId} /><span className="lk-sub lk-mono">chain {chainId}</span></> },
-    { k: "Owner", v: <AddressLine address={view.owner} explorer={link} you={you(view.owner)} tag={view.agent ? <Badge tone="guard">AI agent</Badge> : undefined} /> },
+    { k: "Owner", v: <AddressLine address={view.owner} explorer={link} you={you(view.owner)} tag={view.agent ? <AgentBadge /> : undefined} /> },
     { k: "Guardian", v: <AddressLine address={view.guardian} explorer={link} you={you(view.guardian)} /> },
     { k: "Policy processor", v: p ? <AddressLine address={p.processor} explorer={link} tag={ours ? <NameTag>NFT: Latchkey Policy</NameTag> : undefined} /> : <span className="lk-sub">None. The vault's own checks decide alone.</span> },
     ...(p ? [{ k: "Circuit", v: <>
