@@ -76,9 +76,14 @@
 .lk-hash { display: inline-block; margin-right: 6px; font: 500 var(--t-xs) var(--font-mono); color: var(--ink-3); }
 .lk-ev-f .lk-proof { font-weight: 600; }
 @media (max-width: 600px) {
-  .lk-ev { grid-template-columns: 36px minmax(0, 1fr); }
-  .lk-ev-f { grid-column: 2; display: flex; flex-wrap: wrap; justify-items: start; justify-content: flex-start; text-align: left; gap: 2px 14px; }
+  .lk-ev { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; padding: 12px 10px; }
+  .lk-ev .lk-row-ic { width: 32px; height: 32px; }
+  .lk-ev-f { grid-column: 2; display: flex; flex-wrap: wrap; justify-items: start; justify-content: flex-start; align-items: center; text-align: left; gap: 0 8px; }
   .lk-ev-when { display: flex; gap: 8px; align-items: baseline; }
+  .lk-ev-at { display: none; } /* the full date stays in the hover title; the phone line reads: ago · hash · Proof */
+  .lk-ev-f .lk-proof { min-height: 36px; }
+  .lk-ev-ago { font-size: var(--t-xs); }
+  .lk-hash { margin-right: 4px; }
 }
 .lk-ev-ic { position: relative; }
 .lk-ev-tok { position: absolute; right: -4px; bottom: -4px; box-shadow: 0 0 0 2px var(--surface); }
@@ -139,3 +144,20 @@
 .lk-invite .lk-btn, .lk-invite-act a { min-height: 44px; }
 .lk-invite-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .lk-invite-act a { display: inline-flex; align-items: center; }
+
+/* phones: a row reads as text, not a stack of pills. Method pill, title and who run on as one line that wraps
+   like a sentence; the trail chips are smaller and flow inline (a step moves to the next line whole). */
+@media (max-width: 600px) {
+  .lk-ev-t { display: block; line-height: 1.45; overflow-wrap: break-word; }
+  .lk-ev-t > * { vertical-align: middle; }
+  .lk-ev-t .lk-method { min-height: 20px; padding: 0 6px; margin-right: 6px; }
+  .lk-ev-t .lk-badge { margin-left: 6px; padding: 1px 7px; font-size: var(--t-label); }
+  .lk-ev-t .lk-badge svg { width: 11px; height: 11px; }
+  .lk-trail { display: block; margin-top: 2px; line-height: 1.9; }
+  .lk-trail li { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; margin: 0 4px 0 0; vertical-align: middle; } /* the arrow moves with its step */
+  .lk-trail li + li::before { margin: 0; }
+  .lk-step { display: inline-block; min-width: 0; max-width: 100%; vertical-align: middle; padding: 2px 8px; line-height: 1.35; font-size: var(--t-label); }
+  .lk-step svg { width: 11px; height: 11px; vertical-align: -1px; margin-right: 3px; }
+}
+/* the narrowest phones: the meta line keeps how long ago and Proof; the short hash is on the explorer page */
+@media (max-width: 360px) { .lk-ev-f .lk-hash { display: none; } }
