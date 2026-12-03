@@ -74,6 +74,11 @@
   .lk-hero-in { padding: 18px; gap: 14px; }
   .lk-hero-tx h2 { font-size: var(--t-2xl); }
 }
+/* the smallest phones: the network picker keeps its mark, dot and arrow (the line under the header names the network),
+   so it no longer slides under the account button */
+@media (max-width: 360px) {
+  .lk-top-r .lk-netb-t { display: none; }
+}
 
 /* ---------- context line: network pill + open vault, in one slim row */
 .lk-main { gap: 14px; --reveal-gap: 14px; }
@@ -90,6 +95,16 @@
 .lk-ctx-vault a { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--ink-3); }
 .lk-ctx-vault a:hover { background: var(--surface-2); color: var(--ink); }
 .lk-ctx-vault .lk-btn { padding: 0 8px; }
+/* phones: the network on one line, the vault on the next, as one full-width bar (switch at its right end),
+   so nothing is left hanging on a line of its own */
+@media (max-width: 560px) {
+  .lk-ctx { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lk-netpill { justify-self: start; max-width: 100%; min-width: 0; }
+  .lk-netpill span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lk-ctx-vault { margin-left: 0; min-width: 0; }
+  .lk-ctx-vault code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .lk-ctx-vault .lk-btn { margin-left: auto; flex: none; }
+}
 
 /* ---------- who you are here: one compact line (guardian, or viewing without a key) */
 .lk-role { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; min-height: 48px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); font-size: var(--t-sm); line-height: 1.4; color: var(--ink-2); }

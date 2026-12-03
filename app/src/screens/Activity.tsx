@@ -103,7 +103,7 @@ function Event({ e, owner, guardian, explorer, now, onOpen }: { e: Entry; owner:
       {/* explorer-style right column: how long ago (the full date and time under it), and the transaction */}
       <div className="lk-ev-f">
         <span key={e.time ? "t" : "n"} className={e.time ? "lk-swap lk-ev-when" : "lk-later lk-ev-when"}>
-          {e.time ? <><span className="lk-ev-ago">{span(Math.max(0, now - e.time))} ago</span><span className="lk-ev-at">{when(e.time)}</span></> : "Time not loaded"}
+          {e.time ? <><span className="lk-ev-ago" title={when(e.time)}>{span(Math.max(0, now - e.time))} ago</span><span className="lk-ev-at">{when(e.time)}</span></> : "Time not loaded"}
         </span>
         <a className="lk-proof" href={`${explorer}/tx/${txHash(e.key)}`} target="_blank" rel="noreferrer" aria-label={`Proof: see "${e.title}" on the block explorer`}><span className="lk-hash">{txHash(e.key).slice(0, 8)}…</span> Proof <Icon name="external" size={13} /></a>
       </div>

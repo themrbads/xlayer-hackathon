@@ -219,11 +219,13 @@ export function useVault(client: PublicClient, vault: Address | "", fromBlock: b
   useEffect(() => {
     poll();
     const t = setInterval(poll, 8000);
-    // back from the wallet app or another tab: read now instead of waiting for the timer
+    // back from the wallet app, another tab or the back/forward cache: read now instead of waiting for the timer
+    // (a phone may have paused the timer, and the read also sets the chain clock again)
     const back = () => { if (document.visibilityState === "visible") poll(); };
     window.addEventListener("focus", back);
+    window.addEventListener("pageshow", back);
     document.addEventListener("visibilitychange", back);
-    return () => { clearInterval(t); window.removeEventListener("focus", back); document.removeEventListener("visibilitychange", back); };
+    return () => { clearInterval(t); window.removeEventListener("focus", back); window.removeEventListener("pageshow", back); document.removeEventListener("visibilitychange", back); };
   }, [poll]);
 
   const mineNow = state.key === key;
