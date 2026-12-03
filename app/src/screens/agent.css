@@ -42,6 +42,9 @@
 .lk-feed-v { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .lk-feed-ago { font: 500 var(--t-xs) var(--font-mono); color: var(--ink-3); }
 .lk-feed-why { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
+/* long verdicts and steps wrap inside the row instead of running past it on a narrow phone */
+.lk-feed-v .lk-badge { white-space: normal; max-width: 100%; }
+.lk-feed .lk-trail li, .lk-feed .lk-step { max-width: 100%; min-width: 0; box-sizing: border-box; }
 .lk-trail .t-guard .lk-step { background: var(--guard-bg); color: var(--guard-ink); border-color: var(--guard-line); }
 
 /* ---- can and cannot ---- */
@@ -65,3 +68,11 @@
 }
 
 .lk-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* keep each address whole; on a wide screen the counts sit beside the keys, so the feed starts higher */
+.lk-agent-keys > span { flex-wrap: wrap; }
+.lk-agent-keys a { white-space: nowrap; }
+@media (min-width: 820px) {
+  .lk-agent-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: center; gap: 18px 24px; }
+  .lk-agent-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

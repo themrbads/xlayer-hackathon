@@ -86,6 +86,7 @@ describe("agent feed", () => {
     const saved = ev("RecipientAdded", { to: DELTA, activeAt: 4600, by: AGENT }, 6);
     let f = feedOf(view([q, saved, ...setup], [held({ id: 2n, to: DELTA, amount: OKB / 4n, eta: 4600, held: false })]));
     expect(f[0].verdict).toMatchObject({ text: "Waits 60 minutes", tone: "wait" });
+    expect(f[0].why).toContain("only just saved");
     expect(f[1]).toMatchObject({ title: `Saved a new address: ${short(DELTA)}`, outcome: "saved" });
     expect(f[1].verdict.text).toMatch(/^Usable after/);
     // an hour later anyone runs it: the Sent comes in the same transaction as Executed

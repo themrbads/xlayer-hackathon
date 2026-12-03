@@ -89,10 +89,13 @@ export function agentFeed({ view, now, meta, label, at }: FeedCtx): FeedItem[] {
         const verdict: FeedItem["verdict"] = held
           ? { text: `Held: look-alike${twin ? ` of ${label(twin)}` : ""}`, tone: "danger", icon: "warn" }
           : { text: `Waits ${wait(view.delay)}`, tone: "wait", icon: "clock" };
+        // saved by the agent but not usable yet when it asked: the usual case for a new supplier
+        const notReady = evs.some((x) => x.name === "RecipientAdded" && same(x.args?.to, a.to) && x.block <= e.block && Number(x.args.activeAt) > (e.time ?? 0));
         const why = held
           ? `It starts and ends like ${twin ? label(twin) : "an address this vault knows"}, but the middle is different. Only the guardian can release it.`
           : kind === 1 ? "Approvals asked by an AI agent always wait."
           : kind === 2 ? "Setting changes always wait, so the guardian can stop them."
+          : notReady ? "The address was only just saved and is not usable yet, so it waits and either key can stop it."
           : "Not a saved address, or over today's limit, so it waits and either key can stop it.";
         const trail: FeedStep[] = [];
         const released = ofId("Released", a.id);

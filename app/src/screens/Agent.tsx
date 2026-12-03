@@ -50,7 +50,7 @@ export function Agent() {
             <h2>An AI agent holds the owner key</h2>
             <p className="lk-agent-keys">
               <span><Icon name="bot" size={14} />Agent <a className="mono" href={link ? `${link}/address/${view.owner}` : undefined} target="_blank" rel="noreferrer" title={view.owner}>{short(view.owner)}</a>{you(view.owner) && " (this wallet)"}</span>
-              <span><Icon name="shield" size={14} />Guardian, a person <a className="mono" href={link ? `${link}/address/${view.guardian}` : undefined} target="_blank" rel="noreferrer" title={view.guardian}>{short(view.guardian)}</a>{you(view.guardian) && " (you)"}</span>
+              <span><Icon name="shield" size={14} />Guardian (a person) <a className="mono" href={link ? `${link}/address/${view.guardian}` : undefined} target="_blank" rel="noreferrer" title={view.guardian}>{short(view.guardian)}</a>{you(view.guardian) && " (you)"}</span>
             </p>
             <p className="lk-sub lk-agent-since">
               {since?.known
