@@ -13,7 +13,16 @@ export interface Entry {
   icon: IconName; tone: Tone; title: string; by?: string; detail?: string; diff?: [string | undefined, string]; trail?: Step[];
   token?: string;   // symbol of the token the row is about, for the small token picture
   open?: bigint;    // id of a waiting item this row is about, still open, so the row can point to it
+  method?: string;  // one or two words for the explorer-style pill on the row: "Send", "Cancel", "Approve"
 }
+
+/** The short name of what each event did, for the pill on its row (like a block explorer's "Method"). */
+const METHOD: Record<string, string> = {
+  Executed: "Run", Cancelled: "Cancel", Sent: "Send", Deposited: "Receive", Frozen: "Freeze", UnfreezeRequested: "Unfreeze",
+  Unfrozen: "Unfreeze", RecipientAdded: "Save", RecipientRemoved: "Remove", ApprovalSet: "Approve", ApprovalRevoked: "Revoke",
+  DelaySet: "Set wait", DailyCapSet: "Set limit", GuardianSet: "Guardian", OwnerSet: "Owner", LookalikeHeld: "Hold",
+  LookalikeSaved: "Save", Released: "Release", AgentModeSet: "Agent mode",
+};
 
 const GRACE = 7 * 86400; // how long a held action can still run after its time (the contract's GRACE)
 const MONEY = new Set(["Sent", "Deposited", "ApprovalSet", "ApprovalRevoked"]);
@@ -60,7 +69,7 @@ export function activityEntries({ view, vault, now, meta, label, at }: Ctx): Ent
     const a = e.args ?? {};
     const base = { key: e.key, time: e.time, byGuardian: isGuardian(a.by) };
     const put = (x: Omit<Entry, "key" | "time" | "byGuardian" | "groups"> & { groups?: Group[] }) =>
-      entries.push({ ...base, groups: x.groups ?? (MONEY.has(e.name) ? ["money"] : RULES.has(e.name) ? ["rules"] : []), ...x });
+      entries.push({ ...base, groups: x.groups ?? (MONEY.has(e.name) ? ["money"] : RULES.has(e.name) ? ["rules"] : []), method: METHOD[e.name] ?? "Event", ...x });
     switch (e.name) {
       case "Queued": {
         const end = ends.get(String(a.id));
@@ -94,7 +103,7 @@ export function activityEntries({ view, vault, now, meta, label, at }: Ctx): Ent
         entries.push({
           ...base, groups, byGuardian: base.byGuardian || isGuardian(end?.args.by),
           icon: outcome === "cancelled" ? "x" : outcome === "ran" ? "check" : "clock", tone: outcome === "cancelled" ? "danger" : outcome === "ran" ? "safe" : "wait",
-          title, by: a.by, diff, trail: steps, token: kind < 2 ? meta(a.token)?.symbol : undefined,
+          title, by: a.by, diff, trail: steps, token: kind < 2 ? meta(a.token)?.symbol : undefined, method: kind === 0 ? "Send" : kind === 1 ? "Approve" : "Change",
         });
         return;
       }

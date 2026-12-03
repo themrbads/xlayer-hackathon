@@ -53,6 +53,19 @@
 @media (max-width: 700px) {
   .lk-menu { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; }
 }
+/* ---------- header pills: network and account read like a wallet's, dark pills with a live dot */
+.lk-acctb { background: var(--surface-2); box-shadow: var(--plate); }
+.lk-acctb code { font-weight: 500; letter-spacing: -.01em; }
+.lk-acctb .lk-netdot { box-shadow: 0 0 0 2px color-mix(in srgb, var(--safe) 22%, transparent), 0 0 8px var(--safe); }
+.lk-acctb .lk-netdot.bad { box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 22%, transparent), 0 0 8px var(--danger); }
+.lk-acctb .lk-badge { font: 500 10.5px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; }
+.lk-netsel { border-radius: var(--r-pill); min-height: 38px; padding: 0 12px 0 6px; background: var(--surface-2); box-shadow: var(--plate); }
+.lk-netsel .lk-chainmark { border-radius: 50%; }
+.lk-menu { background: var(--glow), var(--surface); border-color: var(--line-strong); }
+.lk-menu-head code { font-weight: 500; }
+.lk-wp-i { background: var(--surface-2); }
+.lk-wp-i:hover { background: var(--surface-3); }
+
 @media (max-width: 460px) {
   .lk-acctb code { display: none; }
   .lk-acctb:not(:has(.lk-badge)) { padding-right: 8px; }
