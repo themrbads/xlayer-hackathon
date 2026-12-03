@@ -5,6 +5,7 @@ import { clock, span, timeOfDay } from "../ui/format";
 import { useV } from "../ctx";
 import { amountText, describeAction, describeConfig, rulesNow, short, wait, when, NATIVE } from "../words";
 import type { ActionRow, TokenInfo, View } from "../types";
+import { AgentAsked, AgentBadge } from "./Agent";
 import "./home.css";
 
 const GRACE = 7 * 24 * 3600;
@@ -241,7 +242,10 @@ function useAbout(a: ActionRow) {
   const saved = view.recipients.some((r) => same(r.address, a.to) && r.activeAt <= now);
   // the vault holds a send to an address that imitates one it knows; it names the original in LookalikeHeld
   const twin = a.held ? (view.activity.find((i) => i.name === "LookalikeHeld" && i.args?.id === a.id)?.args.twin as string | undefined) ?? "" : undefined;
-  return { k, cfg, head, isNew, saved, twin, name: names.get(a.to), started: startedBy(a, view), t: meta(a.token) };
+  const started = startedBy(a, view);
+  // in agent mode the owner key is the AI agent, so anything the owner started is the agent's request
+  const fromAgent = view.agent && !!started && same(started.by, view.owner);
+  return { k, cfg, head, isNew, saved, twin, name: names.get(a.to), started, t: meta(a.token), fromAgent };
 }
 
 function FullAddress({ a }: { a: ActionRow }) {
@@ -262,7 +266,7 @@ function FullAddress({ a }: { a: ActionRow }) {
 
 function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop: () => void }) {
   const { view, role, now, busy, run, write } = useV();
-  const { k, cfg, head, isNew, twin, t, name } = useAbout(a);
+  const { k, cfg, head, isNew, twin, t, name, fromAgent } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
   const keys = role === "owner" || role === "guardian";
@@ -276,7 +280,7 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
         <div className="lk-ringrow">
           <LiveRing eta={a.eta} total={view.delay} size={96} />
           <div className="lk-ringtx">
-            <Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>
+            <span className="lk-badges"><Badge tone={ready ? "safe" : "wait"} icon={ready ? "check" : "clock"}>{ready ? "Ready to run" : "Held by the latch"}</Badge>{fromAgent && <AgentBadge />}</span>
             <b>{a.held ? "Waits for the guardian" : ready ? "Can run now" : `Runs at ${clockAt(a.eta, now)}`}</b>
             <span>{a.held ? "Either key can cancel it. Only the guardian can release it." : ready ? "The wait is over. Either key can still cancel it." : <Live>{(n) => `In ${span(a.eta - n)}. Either key can cancel it before then.`}</Live>}</span>
           </div>
@@ -293,6 +297,7 @@ function WaitingCard({ a, left, onStop }: { a: ActionRow; left: boolean; onStop:
           )}
         {k === "send" && <Fiat amount={a.amount} symbol={t?.symbol} decimals={t?.decimals} />}
         {a.held && <Held twin={twin} />}
+        {fromAgent && <AgentAsked guardian={role === "guardian"} />}
         {cfg?.old && cfg.next && <p className="lk-sub"><b>{cfg.old}</b> → <b>{cfg.next}</b>{cfg.loosens ? " This gives a thief more room." : ""}</p>}
         {k !== "change" && <FullAddress a={a} />}
         <Disclosure title="Details">
@@ -372,7 +377,7 @@ function Balance({ waiting, actions }: { waiting: ActionRow[]; actions: ReactNod
           <span className="lk-eyebrow lk-bal-tag"><i className="lk-live" aria-hidden="true" />Money in the vault</span>
           <NetworkBadge chainId={chainId} />
         </div>
-        <span className="lk-sub lk-owns"><Identicon address={view.owner} size={14} />{short(view.owner)} owns it</span>
+        <span className="lk-sub lk-owns"><Identicon address={view.owner} size={14} />{view.agent ? <>An AI agent ({short(view.owner)}) holds the owner key</> : <>{short(view.owner)} owns it</>}</span>
         {main && (
           <div className="lk-bal-main">
             <TokenAvatar symbol={main.symbol} size={44} />
@@ -410,7 +415,7 @@ function Balance({ waiting, actions }: { waiting: ActionRow[]; actions: ReactNod
 // ---------------------------------------------- guardian: "was it you?"
 function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: ActionRow; onStop: () => void; onFreeze: () => void; onLeave: () => void; onRelease: () => void }) {
   const { view, now, busy, account, explorer } = useV();
-  const { k, cfg, isNew, saved, name, started, t, twin } = useAbout(a);
+  const { k, cfg, isNew, saved, name, started, t, twin, fromAgent } = useAbout(a);
   const remaining = a.eta - now;
   const ready = remaining <= 0 && !a.held;
   const by = started ? `${keyName(started.by, view)}${account && same(started.by, account) ? " (you)" : ""}` : undefined;
@@ -419,8 +424,9 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
     <div className="lk-gwrap">
       <Card tone={ready ? "safe" : "wait"}>
         <div className="lk-gcard">
-          <h2>{WORDS[k].a} is waiting. Was it you?</h2>
+          <h2>{fromAgent ? `Your AI agent asked for this. ${WORDS[k].a} is waiting.` : `${WORDS[k].a} is waiting. Was it you?`}</h2>
           {a.held && <Held twin={twin} />}
+          {fromAgent && <AgentAsked guardian />}
           <div className="lk-ringrow">
             <LiveRing eta={a.eta} total={view.delay} size={88} />
             <div className="lk-ringtx">
@@ -447,7 +453,7 @@ function GuardianScreen({ a, onStop, onFreeze, onLeave, onRelease }: { a: Action
                 </dd>
               </div>
             )}
-            <div><dt>Started by</dt><dd>{by ? <>{by}{started?.time ? `, ${clockAt(started.time, now)}` : ""}</> : "Not shown here. Check Activity."}</dd></div>
+            <div><dt>Started by</dt><dd>{fromAgent ? <><AgentBadge /> {started?.time ? clockAt(started.time, now) : ""}</> : by ? <>{by}{started?.time ? `, ${clockAt(started.time, now)}` : ""}</> : "Not shown here. Check Activity."}</dd></div>
             <div><dt>Runs in</dt><dd>{a.held ? <b>Not until the guardian releases it</b> : ready ? <b>Now</b> : <><b><Live>{(n) => clock(a.eta - n)}</Live></b>, at {clockAt(a.eta, now)}</>}</dd></div>
             <div><dt>Money is</dt><dd>{k === "send" ? "Still in the vault" : WORDS[k].still}</dd></div>
           </dl>

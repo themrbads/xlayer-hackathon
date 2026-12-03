@@ -5,11 +5,13 @@ import type { IconName } from "./ui/icons";
 import type { Tone } from "./ui/components";
 import type { ActivityItem, View } from "./types";
 import { amountText, describeConfig, rulesNow, short, wait, when, NATIVE, type TokenMeta } from "./words";
+import { agentSince, byAgent } from "./agent";
 
 export type Group = "money" | "waiting" | "rules";
 export interface Step { icon: IconName; tone?: "safe" | "danger" | "wait"; text: string }
 export interface Entry {
   key: string; time?: number; groups: Group[]; byGuardian: boolean;
+  agent?: boolean;  // done by the AI agent that holds the owner key (agent mode only)
   icon: IconName; tone: Tone; title: string; by?: string; detail?: string; diff?: [string | undefined, string]; trail?: Step[];
   token?: string;   // symbol of the token the row is about, for the small token picture
   open?: bigint;    // id of a waiting item this row is about, still open, so the row can point to it
@@ -64,11 +66,12 @@ export function activityEntries({ view, vault, now, meta, label, at }: Ctx): Ent
   // the older value of the same setting, further down this list (newest first). Never guessed: no earlier event, no old value.
   const before = (i: number, match: (e: ActivityItem) => boolean) => evs.slice(i + 1).find((e) => e.name === evs[i].name && match(e));
 
+  const since = agentSince(view);
   const entries: Entry[] = [];
   evs.forEach((e, i) => {
     const a = e.args ?? {};
-    const base = { key: e.key, time: e.time, byGuardian: isGuardian(a.by) };
-    const put = (x: Omit<Entry, "key" | "time" | "byGuardian" | "groups"> & { groups?: Group[] }) =>
+    const base = { key: e.key, time: e.time, byGuardian: isGuardian(a.by), ...(since && byAgent(view, e, since) ? { agent: true } : {}) };
+    const put = (x: Omit<Entry, "key" | "time" | "byGuardian" | "groups" | "agent"> & { groups?: Group[] }) =>
       entries.push({ ...base, groups: x.groups ?? (MONEY.has(e.name) ? ["money"] : RULES.has(e.name) ? ["rules"] : []), method: METHOD[e.name] ?? "Event", ...x });
     switch (e.name) {
       case "Queued": {

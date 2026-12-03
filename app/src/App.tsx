@@ -22,10 +22,11 @@ import { Approvals } from "./screens/Approvals";
 import { People } from "./screens/People";
 import { Activity } from "./screens/Activity";
 import { Rules } from "./screens/Rules";
+import { Agent } from "./screens/Agent";
 import "./app.css";
 
 const params = new URLSearchParams(location.search);
-const tabs0: Tab[] = ["home", "send", "approvals", "people", "activity", "rules"];
+const tabs0: Tab[] = ["home", "send", "approvals", "people", "activity", "agent", "rules"];
 const startTab = tabs0.find((t) => t === params.get("tab")) ?? "home"; // lets the landing page link straight to a tab
 const chainName = chainLabel;
 const GRACE = 7 * 24 * 3600; // a waiting item can be finished for 7 days after its wait
@@ -133,6 +134,7 @@ function Shell() {
     ...(role !== "guardian" ? [{ id: "send" as Tab, label: "Send" }, { id: "approvals" as Tab, label: "Approvals" }] : [{ id: "approvals" as Tab, label: "Approvals" }]),
     { id: "people" as Tab, label: "Saved addresses" },
     { id: "activity" as Tab, label: "Activity" },
+    ...(view?.agent ? [{ id: "agent" as Tab, label: "Agent" }] : []),
     { id: "rules" as Tab, label: "Keys and rules" },
   ];
   // phone bar: the few things people do. The guardian has no Send. Everything else sits under More.
@@ -142,7 +144,7 @@ function Shell() {
     { id: "approvals", label: "Approvals", icon: "key" },
     { id: "more", label: "More", icon: "more" },
   ];
-  const inMore = tab === "people" || tab === "activity" || tab === "rules";
+  const inMore = tab === "people" || tab === "activity" || tab === "agent" || tab === "rules";
   const goTab = useCallback((t: Tab) => { setTab(t); setMore(false); window.scrollTo({ top: 0 }); }, []);
   const test = chainId !== 196;
   const fiat = useMemo(() => ({ price, test }), [price, test]);
@@ -221,13 +223,14 @@ function Shell() {
               {tab === "approvals" && <Approvals />}
               {tab === "people" && <People />}
               {tab === "activity" && <Activity />}
+              {tab === "agent" && <Agent />}
               {tab === "rules" && <Rules />}
             </div>
             <BottomBar label="Sections" value={inMore ? "more" : tab} items={bar}
               onChange={(id) => (id === "more" ? setMore(true) : goTab(id))} />
             <Modal open={more} onClose={() => setMore(false)} title="More">
               <div className="lk-more">
-                {([["people", "Saved addresses", "user"], ["activity", "Activity", "list"], ["rules", "Keys and rules", "key"]] as [Tab, string, IconName][]).map(([id, label, icon]) => (
+                {([["people", "Saved addresses", "user"], ["activity", "Activity", "list"], ...(view.agent ? [["agent", "AI agent", "bot"]] : []), ["rules", "Keys and rules", "key"]] as [Tab, string, IconName][]).map(([id, label, icon]) => (
                   <button key={id} onClick={() => goTab(id)}><Icon name={icon} size={20} />{label}<Icon name="chevron" size={18} /></button>
                 ))}
               </div>

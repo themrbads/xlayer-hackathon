@@ -1,0 +1,67 @@
+/* Agent view and the "AI agent" tags. Tokens only, so both themes work. The agent has no colour of its own:
+   it is the owner key, shown in ink with a small robot mark; colour stays for what the vault did (green, orange, red). */
+
+.lk-badge-agent { background: var(--surface-2); color: var(--ink); border-color: var(--line-strong); font-family: var(--font-ui); }
+
+.lk-agent-asked { display: flex; gap: 10px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: var(--r-md); border: 1px dashed var(--line-strong); background: var(--surface-2); color: var(--ink-2); font-size: var(--t-sm); line-height: 1.45; }
+.lk-agent-asked svg { flex: none; margin-top: 1px; color: var(--ink); }
+.lk-agent-asked b { color: var(--ink); font-weight: 700; }
+
+/* ---- hero: who holds which key ---- */
+.lk-agent-hero { display: grid; gap: 18px; padding: 20px 22px; border-radius: var(--r-xl); background: var(--glow), var(--surface); }
+.lk-agent-head { display: flex; gap: 16px; align-items: flex-start; min-width: 0; }
+.lk-agent-ic { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--ink); }
+.lk-agent-who { display: grid; gap: 6px; min-width: 0; }
+.lk-agent-who h2 { margin: 0; font: 700 var(--t-xl)/1.2 var(--font-display); letter-spacing: -.01em; }
+.lk-eyebrow.lk-agent-tag { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 600; }
+.lk-agent-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; font-size: var(--t-sm); color: var(--ink-2); }
+.lk-agent-keys > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.lk-agent-keys svg { flex: none; color: var(--ink-3); }
+.lk-agent-keys a { color: var(--ink); font: 500 var(--t-sm) var(--font-mono); text-decoration: none; }
+.lk-agent-keys a[href]:hover { text-decoration: underline; }
+.lk-agent-since { margin: 0; }
+.lk-agent-since .mono { font-family: var(--font-mono); }
+
+.lk-agent-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.lk-agent-stats > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+.lk-agent-stats dt { font: 500 var(--t-label)/1.3 var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+.lk-agent-stats dd { margin: 0; font: 500 var(--t-2xl)/1.1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.lk-agent-stats .safe dd { color: var(--safe); }
+.lk-agent-stats .wait dd { color: var(--latch); }
+.lk-agent-stats .danger dd { color: var(--danger); }
+
+/* ---- feed: what the agent asked for, and what the vault did ---- */
+.lk-feed { list-style: none; margin: 0; padding: 0; display: grid; }
+.lk-feed-row { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 14px 0; border-top: 1px solid var(--line); }
+.lk-feed-row:first-child { border-top: 0; padding-top: 4px; }
+.lk-feed-row .lk-row-ic { position: relative; }
+.lk-feed-row.o-held { margin: 0 -12px; padding: 14px 12px; border-radius: var(--r-md); border: 1px solid var(--danger-line); background: color-mix(in srgb, var(--danger-bg) 55%, transparent); }
+.lk-feed-row.o-held + .lk-feed-row { border-top: 0; }
+.lk-feed-tx { display: grid; gap: 6px; min-width: 0; }
+.lk-feed-t b { font-weight: 700; font-size: var(--t-md); overflow-wrap: anywhere; }
+.lk-feed-v { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.lk-feed-ago { font: 500 var(--t-xs) var(--font-mono); color: var(--ink-3); }
+.lk-feed-why { font-size: var(--t-sm); color: var(--ink-2); line-height: 1.45; }
+.lk-trail .t-guard .lk-step { background: var(--guard-bg); color: var(--guard-ink); border-color: var(--guard-line); }
+
+/* ---- can and cannot ---- */
+.lk-agent-rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.lk-agent-rules .lk-can { gap: 8px; }
+.lk-agent-note { margin: 14px 0 0; }
+
+@media (max-width: 700px) {
+  .lk-agent-hero { padding: 16px; }
+  .lk-agent-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lk-agent-rules { grid-template-columns: 1fr; }
+  .lk-feed-row { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; }
+  .lk-feed-row .lk-row-ic { width: 32px; height: 32px; }
+  .lk-feed-row.o-held { margin: 0 -8px; padding: 12px 8px; }
+}
+@media (max-width: 360px) {
+  .lk-agent-head { gap: 12px; }
+  .lk-agent-ic { width: 44px; height: 44px; border-radius: 14px; }
+  .lk-agent-stats > div { padding: 8px 10px; }
+  .lk-agent-stats dd { font-size: var(--t-xl); }
+}
+
+.lk-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }

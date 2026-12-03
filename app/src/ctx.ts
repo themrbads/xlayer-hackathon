@@ -5,7 +5,7 @@ import type { Role, View } from "./types";
 import type { TokenMeta } from "./words";
 import type { Names } from "./names";
 
-export type Tab = "home" | "send" | "approvals" | "people" | "activity" | "rules";
+export type Tab = "home" | "send" | "approvals" | "people" | "activity" | "agent" | "rules";
 
 export interface VaultCtx {
   chainId: ChainId; client: PublicClient; vault: Address; view: View; role: Role; account: Address | "";

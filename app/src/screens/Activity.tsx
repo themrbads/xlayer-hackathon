@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Badge, Button, Card, EmptyState, TokenAvatar } from "../ui/components";
 import { Icon } from "../ui/icons";
+import { AgentBadge } from "./Agent";
 import { useV } from "../ctx";
 import { short, when } from "../words";
 import { span, timeOfDay } from "../ui/format";
@@ -85,7 +86,7 @@ function Event({ e, owner, guardian, explorer, now, onOpen }: { e: Entry; owner:
         {e.token && <TokenAvatar symbol={e.token} size={16} className="lk-ev-tok" />}
       </span>
       <div className="lk-ev-tx">
-        <div className="lk-ev-t">{e.method && <span className={`lk-method lk-method-${e.tone}`}>{e.method}</span>}<span>{e.title}</span>{e.by && <Who by={e.by} owner={owner} guardian={guardian} />}</div>
+        <div className="lk-ev-t">{e.method && <span className={`lk-method lk-method-${e.tone}`}>{e.method}</span>}<span>{e.title}</span>{e.agent ? <AgentBadge /> : e.by && <Who by={e.by} owner={owner} guardian={guardian} />}</div>
         {e.diff && (
           <div className="lk-diff">
             {e.diff[0] ? <><span><span className="lk-sr">from </span>{e.diff[0]}</span><span aria-hidden>→</span><span className="lk-sr">to</span></> : <span className="lk-sr">to</span>}
